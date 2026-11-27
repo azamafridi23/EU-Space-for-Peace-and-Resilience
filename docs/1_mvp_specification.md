@@ -31,13 +31,15 @@ A **3-minute live demo** of one complete loop on a real disaster: **hazard map �
 
 | Item | Value |
 | :--- | :--- |
-| Event | Kakhovka dam breach, **6 June 2023** (exact breach time and Kherson peak-water timing: take from published reports) |
+| Event | Kakhovka dam breach, **6 June 2023**, ~02:54 EEST (UTC+3): seismic signal reported by NORSAR (Wikipedia gives a 02:00–02:54 window) |
+| Kherson water timing (gauge) | Rise start **2023-06-06T04:00+03:00** (Kherson gauge still at the pre-flood 0.31 m); crest **2023-06-08T03:00+03:00** at 5.68 m (UN OCHA Flash Update #6 / IOM give a ~5.6 m peak on 8 June). The 8 June peak date is confirmed by several sources; the 04:00 / 03:00 hours and the 0.31 m / 5.68 m readings come from one paper (ResearchGate 373313347, also quoted by Truth Hounds) that we have **not read directly yet**; confirm before the pitch. Rise window: **47 h** |
+| Scenario clock ("now") | `scenario_now` = the moment the operator sees the console. Demo parameter, default **2023-06-06T12:00+03:00** (8 h into the rise), tuned in Phase 1 so that some roads are already flooded and the hero conditions (§6.7) hold. This is a demo choice, not a historical claim, and the UI shows it as "Scenario time" |
 | Sector bbox `[min_lon, min_lat, max_lon, max_lat]` | `[32.55, 46.58, 32.70, 46.68]` (~11.5 × 11 km, Kherson city + Dnipro floodplain) |
 | Sentinel-1 | Collection `sentinel-1-grd`, IW, VV, `SIGMA0_ELLIPSOID`, orthorectified, ~10 m (1150 × 1110 px) |
-| Before / after | Most recent pass in 2023-05-20 → 2023-06-05 / first pass in 2023-06-06T06:00 → 2023-06-11 |
+| Before / after | **Pinned scenes on the same ascending relative orbit:** before `2023-05-28T15:36:57Z`, after `2023-06-09T15:36:57Z` (from the CDSE Catalog, 27 Nov 2026). The verification run used the unpinned windows, which picked a before scene on a different track (`2023-06-02T15:45:09Z`). Same-track pairs avoid false change from the incidence angle. The 6 June 04:05Z pass comes before the water reached Kherson, and there is no pass on 7–8 June |
 | Water rule | VV < **−18 dB** |
-| Verified result (27 Nov 2026) | ~21.5 km² new water in bbox; ~11 km² on the right (city) bank; radar flagged only ~28% of low-lying (< 5 m) city-bank land |
-| DEM | Copernicus DEM GLO-30 via the Sentinel Hub Process API (`type: "dem"`) |
+| Verified result (27 Nov 2026) | ~21.5 km² new water in bbox; ~11 km² on the right (city) bank; radar flagged only ~28% of low-lying (< 5 m) city-bank land. Measured with the `2023-06-02` before scene; **re-check with the pinned pair in Phase 1** (numbers may shift slightly) |
+| DEM | Copernicus DEM GLO-30 via the Sentinel Hub Process API (`type: "dem"`), resampled **bilinearly** onto the 10 m Sentinel-1 grid (`processing.upsampling: "BILINEAR"`; if the API rejects it, fetch at 30 m and resample with Rasterio `Resampling.bilinear`) |
 | Validation reference | UNOSAT flood extent, Kherson Oblast, event `FL20230606UKR`, 10 June 2023 (use CEMS instead if an activation is found) |
 | Roads | OSM drive network for the bbox via `osmnx.graph_from_bbox(..., network_type="drive")` (Overpass) |
 | People placement | Right (city) bank only, weighted toward low-lying districts |
@@ -54,13 +56,20 @@ CDSE credentials are in `.env` as `client_id` and `client_secret` (OAuth2 client
 
 Produces everything in `backend/data/kherson/`:
 
-1. Fetch Sentinel-1 before/after VV (dB) as **GeoTIFF** and the DEM. Export `s1_before.png` / `s1_after.png` overlays and their 4 corner coordinates.
-2. **Radar mask:** `after < -18 && before >= -18` → morphological opening → drop blobs < ~0.5 ha → polygons with `evidence = "radar"`.
-3. **Terrain mask:** choose the peak water level whose DEM-flooded area (cells connected to the river) best matches the radar extent in open areas. Cells below that level that radar missed → `evidence = "terrain"`.
-4. **Time to impact:** raise the water level linearly from normal to peak over the event timeline. `t_impact_min` per cell = minutes after the warning when the level passes the cell's elevation → `t_impact.tif` and a property on hazard polygons.
-5. **Roads:** download and cache `roads.graphml`. **Blocked roads** = edges intersecting the hazard (GeoPandas `sjoin`) → `blocked_roads.geojson`.
+1. Fetch the pinned Sentinel-1 before/after scenes (§4) as VV (dB) **GeoTIFF**, and the DEM resampled bilinearly onto the same grid. Record the acquisition timestamps in `sector.json`. Export `s1_before.png` / `s1_after.png` overlays and their 4 corner coordinates.
+2. **Radar mask:** `after < -18 && before >= -18` → morphological opening → drop blobs < ~0.5 ha → candidate radar polygons.
+3. **Terrain mask and evidence:** choose the water level `peak_level_m` (DEM datum) whose DEM-flooded area (cells connected to the river) best matches the radar extent in open areas. The after scene is from 9 June, about 1.5 days after the crest, while the water was falling, so this level is a **lower bound** on the true peak. Clean the terrain mask with a morphological closing, drop blobs < ~0.5 ha and simplify polygon edges (~10 m) to hide the 30 m DEM's blockiness. Evidence per cell: radar and below the level → `"both"`; radar only → `"radar"`; below the level, connected, missed by radar → `"terrain"`.
+4. **Time to impact (relative to `scenario_now`):** `normal_level_m` = median DEM over permanent water (water in the before scene). Between `rise_start` and `peak_time` (§4, 47 h) the level rises linearly from `normal_level_m` to `peak_level_m`. For each hazard cell, `t_impact_min` = minutes from `scenario_now` until the level passes the cell's elevation, clamped to ≥ 0. **0 means already flooded at `scenario_now`.** Hazard cells whose DEM value is above `peak_level_m` (radar-only cells, where DSM noise and rooftops are common) get the time to peak. Outputs: `t_impact.tif`, and on each hazard polygon the minimum `t_impact_min` over its cells. Only the gauge's *timing* is used; its absolute levels (gauge datum) are not mixed with DEM heights.
+5. **Roads:** download and cache `roads.graphml`. **Blocked roads (option a: flooded at `scenario_now`)** = drive edges that intersect cells with `t_impact_min == 0` → `blocked_roads.geojson`. Hazard edges that are not flooded yet stay routable; the map can show their `t_flood_min` (amber, optional).
 6. **Facilities:** OSM hospitals/clinics + shelters/schools outside the hazard → `facilities.geojson`.
-7. **Synthetic people and responders:** 150 people on OSM residential buildings; ~15 silent inside the hazard; 8 responders. Pick hero `P-001` (Olena Koval, 78, wheelchair user) so that her red route crosses a blocked road and a green route exists.
+7. **Synthetic people and responders:** 150 people on OSM residential buildings; ~15 silent inside the hazard; 8 responders. **Hero `P-001` (Olena Koval, 78, wheelchair user, walking speed 0.45 m/s, silent 22 min) is placed by the seed script.** It searches residential buildings inside the hazard for one where *all* of these hold, and fails loudly if none does:
+   - `t_impact_min` at the building is between 15 and 45 (not flooded yet, but soon);
+   - `T_evacuate > T_impact` (survivability gap);
+   - the red route from the nearest authenticated responder crosses ≥ 1 blocked edge;
+   - a green route exists and ends at a facility;
+   - she ranks #1 after check-in.
+
+   Her age, tags, speed and silence are synthetic inputs. Her `T_impact` and `T_evacuate` are **outputs** of the pipeline and backend, so the pitch quotes the numbers the console shows rather than a script.
 8. **Metrics:** compute `metrics.json` (Section 8). IoU with the UNOSAT reference if available, otherwise `null`.
 
 ## 7. Operator Flow & API
@@ -85,8 +94,19 @@ Also `GET /api/health`. Static overlays are served from `/static/kherson/...`.
 {"sector_id": "kherson", "name": "Kakhovka Dam Breach → Kherson, 6 Jun 2023",
  "bbox": [32.55, 46.58, 32.70, 46.68],
  "overlay_corners": [[32.55, 46.68], [32.70, 46.68], [32.70, 46.58], [32.55, 46.58]],
- "event": {"date": "2023-06-06", "peak_level_m": null, "hours_to_peak": null}}
+ "event": {"date": "2023-06-06",
+           "breach_time": "2023-06-06T02:54:00+03:00",
+           "rise_start": "2023-06-06T04:00:00+03:00",
+           "peak_time": "2023-06-08T03:00:00+03:00",
+           "hours_to_peak": 47,
+           "scenario_now": "2023-06-06T12:00:00+03:00",
+           "normal_level_m": null, "peak_level_m": null,
+           "s1_before": "2023-05-28T15:36:57Z", "s1_after": "2023-06-09T15:36:57Z",
+           "sources": ["NORSAR seismic detection (breach time)",
+                       "ResearchGate 373313347 / Truth Hounds (Kherson gauge 0.31 m → 5.68 m)",
+                       "UN OCHA Flash Update #6, 14 Jun 2023 (5.6 m peak on 8 June)"]}}
 ```
+`normal_level_m` and `peak_level_m` are in the DEM datum and filled by the pipeline. JSON has no comments, so sources go in `sources` (full URLs in `README.md`).
 
 **Person (`registered_people.json`)**
 ```json
@@ -110,7 +130,9 @@ Also `GET /api/health`. Static overlays are served from `/static/kherson/...`.
 - `osnma_status` ∈ `AUTHENTICATED`, `FAILED`, `UNAVAILABLE`
 - `status` ∈ `AVAILABLE`, `DISPATCHED`
 
-**Hazard feature properties (`hazard.geojson`):** `{"evidence": "radar" | "terrain" | "both", "t_impact_min": 25}`
+**Hazard feature properties (`hazard.geojson`):** `{"evidence": "radar" | "terrain" | "both", "t_impact_min": 25}` (minimum over the polygon; minutes after `scenario_now`, 0 = already flooded)
+
+**Blocked road properties (`blocked_roads.geojson`):** `{"u": 123, "v": 456, "key": 0, "t_flood_min": 0}` (graph edge ids; every edge in this file is flooded at `scenario_now`)
 
 **`metrics.json`**
 ```json
@@ -123,9 +145,9 @@ Also `GET /api/health`. Static overlays are served from `/static/kherson/...`.
 ## 9. Triage Logic (`backend/app/triage.py`)
 
 - **In zone:** person inside a hazard polygon, or within **300 m** of one.
-- **T_impact:** `t_impact_min` at the person's location (0 if already flooded).
+- **T_impact:** `t_impact_min` at the person's location, in minutes after `scenario_now` (0 if already flooded). For near-zone people outside the polygons, use the nearest hazard cell's value.
 - **T_evacuate:** straight-line distance to the nearest point outside the hazard ÷ `walking_speed_mps`, in minutes (network distance optional later).
-- **Factors** (each 0–1): `hazard` (radar = 1.0, terrain = 0.7, near-zone = 0.4), `vulnerability` (max over tags), `silence` = `min(minutes_silent / 30, 1)`, `no_reply` = 1 if `NO_RESPONSE`, `survivability_gap` = 1 if `T_evacuate > T_impact`.
+- **Factors** (each 0–1): `hazard` (radar or both = 1.0, terrain = 0.7, near-zone = 0.4), `vulnerability` (max over tags), `silence` = `min(minutes_silent / 30, 1)`, `no_reply` = 1 if `NO_RESPONSE`, `survivability_gap` = 1 if `T_evacuate > T_impact`.
 - **Score:** `sigmoid(w · factors + b)`. Start with weights `hazard 1.5, vulnerability 1.5, silence 1.0, no_reply 1.0, survivability_gap 2.0`, `b = -3`. Hand-set and tunable; return each factor's contribution as `reasons`.
 - **Status:** `SAFE_CONFIRMED` (replied SAFE, or outside the zone); `UNREACHABLE_HIGH_PRIORITY` (in zone, `NO_RESPONSE`, and score ≥ 0.7 or survivability gap); otherwise `AT_RISK_REACHABLE`. `NEED_HELP` always ranks above `NO_RESPONSE` at an equal score.
 - **Uncertainty:** `HIGH` when `NO_RESPONSE` (state unknown), else `LOW`.
@@ -134,6 +156,7 @@ Also `GET /api/health`. Static overlays are served from `/static/kherson/...`.
 ## 10. Routing Logic (`backend/app/router.py`)
 
 - Pick the nearest `AVAILABLE` responder with `osnma_status == "AUTHENTICATED"`; show others as "UNVERIFIED".
+- **Blocked edges** = the edges in `blocked_roads.geojson`, i.e. flooded at `scenario_now` (§6.5). Edges inside the hazard that will flood later stay routable, so a green route can reach people in the zone before the water does.
 - **Red route:** shortest path (by length) on the full graph, responder → person. Report how many blocked edges it crosses.
 - **Green route:** shortest path on the graph with blocked edges removed, responder → person → nearest facility.
 - **ETA:** route length ÷ assumed **25 km/h** (state the assumption in the UI tooltip).
@@ -163,7 +186,7 @@ Also `GET /api/health`. Static overlays are served from `/static/kherson/...`.
 | "sent via SMS / Kinéis tracker"; "Signal lost" button)                   |
 +--------------------------------------------------------------------------+
 ```
-A visible "SYNTHETIC DATA" badge sits next to people counts. Clicking a queue card centres the map on that person.
+A visible "SYNTHETIC DATA" badge sits next to people counts. Clicking a queue card centres the map on that person. The header shows "Scenario time" (`scenario_now` from `sector.json`); every `T_impact` is relative to it. Show `T_impact` as approximate (e.g. "≈ 25 min", rounded to 5 min) with the tooltip "model estimate: linear rise, 30 m DEM".
 
 ## 12. Folder Structure
 
@@ -195,7 +218,19 @@ AGENTS.md   CLAUDE.md   PROGRESS.md   README.md   docs/
 - [ ] The hazard shows radar and terrain evidence differently; the Sentinel-1 overlay lines up with the basemap.
 - [ ] All KPIs and status-bar values come from `metrics.json` or backend computation; no hard-coded numbers.
 - [ ] Olena (`P-001`) ranks #1 after check-in, and her card shows a survivability gap and a reason breakdown.
-- [ ] Her red route crosses at least one blocked road; the green route crosses none and ends at a facility.
+- [ ] Her red route crosses at least one blocked road (flooded at `scenario_now`); the green route crosses none and ends at a facility.
 - [ ] No UI text claims EWSS replies, "spoof-proof" positions, or sub-metre accuracy for citizens.
 - [ ] The app runs fully offline from precomputed files (except basemap tiles).
 - [ ] No secrets are committed (`.env` ignored; `.env.example` present).
+
+## 15. Known Limitations (state them if judges ask; never hide them in the UI)
+
+| Area | Limitation | Why we accept it for the demo |
+| :--- | :--- | :--- |
+| Radar timing | The only usable after scene is 9 June 15:37 UTC, about 1.5 days **after** the crest, while the water was falling. The radar extent under-states the peak, and the calibrated `peak_level_m` is a lower bound | No Sentinel-1 pass over Kherson on 7–8 June. UNOSAT's reference (10 June) is also post-peak, so the comparison is fair |
+| Rise model | A linear rise between two gauge timestamps. The real hydrograph probably rose fastest in the first hours. Gauge hours come from one paper we have not read directly yet | Simple, explainable and sourced. Shown as an estimate ("≈", rounded, tooltip) |
+| DEM | GLO-30 is a 30 m **surface** model (rooftops, trees) with metre-level vertical error. Over a ~47 h rise, 25 min is only a few cm of water, so per-street `T_impact` is far less precise than the number suggests | Terrain evidence is hatched, gets hazard weight 0.7 and is labelled "predicted". Bilinear resampling and mask cleaning reduce visual blockiness, not error |
+| Blocked roads | Fixed at `scenario_now` (option a). A route can cross an edge that floods *during* the drive (at 25 km/h a 5 km route takes ~12 min) | Keeps routing static and under 200 ms. Possible later step: block edges with `t_flood_min` < ETA to that edge |
+| Evacuation time | Straight-line walk to the hazard edge; ignores the street network and water already on the way | Spec'd as optional later (network distance) |
+| Hero placement | The seed script chooses `P-001`'s location so that she illustrates the survivability gap | All people are synthetic and labelled; her numbers are computed, not typed in |
+| Scenario clock | `scenario_now` is a chosen demo time, not the time a real warning was issued | Labelled "Scenario time" in the UI |

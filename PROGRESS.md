@@ -3,7 +3,7 @@
 - **Last Updated:** 2026-11-27
 - **Current Phase:** Phase 0 — Scaffolding (starts after the Friday 18:00 kick-off)
 - **Next Up (code):** (1) scaffold `backend/` + `frontend/` with a `uv` env and Vite app; (2) write `backend/scripts/seed_kherson.py`, starting from the existing Sentinel-1 flood check; (3) download and cache the Kherson road graph.
-- **Next Up (admin, user):** At the 18:10 briefing, confirm the judging criteria, whether pre-weekend code is allowed, and Kinéis sandbox access. Confirm all teammates are registered under `Italy` on TAIKAI. Download the UNOSAT Kherson flood extent (`FL20230606UKR`). Find published sources for the breach time and Kherson peak-water timing.
+- **Next Up (admin, user):** At the 18:10 briefing, confirm the judging criteria, whether pre-weekend code is allowed, and Kinéis sandbox access. Confirm all teammates are registered under `Italy` on TAIKAI. Download the UNOSAT Kherson flood extent (`FL20230606UKR`). Confirm the Kherson gauge hours (6 June 04:00 at 0.31 m, 8 June 03:00 at 5.68 m) from a source we can read (ResearchGate 373313347 blocked automated fetches; Truth Hounds rate-limited).
 
 ---
 
@@ -59,10 +59,10 @@
 - [ ] Sentinel-1 before/after VV (dB) as GeoTIFF + PNG overlays with corner coordinates
 - [ ] Radar new-water mask (VV < −18 dB after, not before; cleaned) → `evidence = "radar"`
 - [ ] DEM terrain mask (peak level calibrated to the radar extent) → `evidence = "terrain"`
-- [ ] Time-to-impact raster (`t_impact.tif`) and `t_impact_min` on hazard polygons
-- [ ] Kherson road graph via Overpass (`network_type="drive"`) → `roads.graphml`; blocked roads → `blocked_roads.geojson`
+- [ ] Time-to-impact raster (`t_impact.tif`, minutes after `scenario_now`, linear 47 h rise) and `t_impact_min` on hazard polygons
+- [ ] Kherson road graph via Overpass (`network_type="drive"`) → `roads.graphml`; blocked roads (flooded at `scenario_now`) → `blocked_roads.geojson`
 - [ ] Facilities (hospitals, shelters outside the hazard) → `facilities.geojson`
-- [ ] Synthetic registry (150 people, right bank) + 8 responders; hero `P-001` whose red route crosses a blocked road
+- [ ] Synthetic registry (150 people, right bank) + 8 responders; hero `P-001` placed by search (spec §6.7: T_impact 15–45 min, survivability gap, red crosses a blocked edge, green exists, ranks #1)
 - [ ] `metrics.json` (impact km², radar-confirmed share, people in zone; IoU vs. UNOSAT if available)
 - [ ] Quick visual check: hazard sits along the Dnipro's low-lying districts; blocked roads look plausible
 
@@ -97,6 +97,13 @@
 ---
 
 ## Changelog
+- **2026-11-27:** Resolved pre-Phase-1 spec gaps:
+  - blocked roads = edges flooded at a labelled `scenario_now` (option a), so green routes can reach people in the zone;
+  - linear 47 h rise model anchored to the Kherson gauge timing;
+  - Sentinel-1 scenes pinned to the same ascending track (after = 9 June, post-crest);
+  - hero `P-001` placed by constraint search, with her times computed rather than scripted;
+  - bilinear DEM resampling with mask cleaning, and the `"both"` evidence defined;
+  - added spec §15 Known Limitations.
 - **2026-11-27:** Wrote `docs/` (project description, MVP spec), `AGENTS.md` and `PROGRESS.md` for the build directory.
 - **2026-11-27:** Cut scope into MUST / SHOULD / STRETCH tiers with a weekend time budget, a Saturday 22:00 checkpoint and a Sunday 12:00 code freeze; dropped the second sector, live CDSE calls during the demo, and Makefile tooling.
 - **2026-11-27:** Locked the demo scenario to Kakhovka → Kherson (6 June 2023) and verified Sentinel-1 (VV < −18 dB): ~21.5 km² new water in the bbox, ~11 km² on the city bank, ~28% of low-lying city-bank land flagged by radar. Replaced the hard-coded "94% confidence" with computed metrics (radar-confirmed share, IoU vs. UNOSAT).

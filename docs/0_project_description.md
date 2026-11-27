@@ -42,9 +42,9 @@ When a dam is destroyed, a city is shelled or a flash flood hits:
 Real event, synthetic people: the **Kakhovka dam breach, 6 June 2023**, which flooded low-lying parts of **Kherson, Ukraine**.
 
 1. **Warning:** The operator learns the dam has been breached upstream and selects the Kherson sector. No public alert has been sent yet.
-2. **Scan:** The console shows Sentinel-1 radar before and after the breach. The hazard area appears along the Dnipro river, solid where radar confirms water and hatched where the elevation model predicts it. Blocked roads turn red. The status bar shows how much of the area radar confirms and how well our flood map agrees with the UN's official one (UNOSAT).
+2. **Scan:** The console shows Sentinel-1 radar before and after the breach. The hazard area appears along the Dnipro river, solid where radar confirms water and hatched where the elevation model predicts it. Roads already under water at the scenario time turn red. The status bar shows how much of the area radar confirms and how well our flood map agrees with the UN's official one (UNOSAT).
 3. **Check-in:** The operator confirms and sends a targeted warning. Of 150 registered people, most reply "safe". Fifteen inside the hazard area stay silent.
-4. **Triage:** First in the queue is **Olena, 78, wheelchair user**: inside the flood area, no reply for 22 minutes, needs 52 minutes to get out, and the water reaches her street in 25.
+4. **Triage:** First in the queue is **Olena, 78, wheelchair user**: inside the flood area, no reply for 22 minutes, and she needs longer to get out than the water needs to reach her street (e.g. ~50 min vs. ~25 min). Her two times are computed by the pipeline, not scripted, so the pitch quotes whatever the console shows.
 5. **Dispatch:** The operator clicks *Dispatch*. A red dashed line shows the normal route across a flooded road; a green line shows the safe detour for the nearest trusted responder, then on to the nearest open hospital.
 
 All registered people and responders are **synthetic** and labelled as such. They sit on the right (city) bank, because in June 2023 the left bank was under Russian occupation and Ukrainian civil protection couldn't operate there.
