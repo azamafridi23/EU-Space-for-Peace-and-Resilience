@@ -1,0 +1,1715 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-01",
+        "name": "Реєстратура",
+        "type": "hospital",
+        "osm_id": "node/6040047129",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.621851,
+          46.631822
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-02",
+        "name": "Психіатрична МСЕК",
+        "type": "hospital",
+        "osm_id": "node/6040047130",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.619322,
+          46.63119
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-03",
+        "name": "Центр спортивної медицини",
+        "type": "hospital",
+        "osm_id": "node/8019732585",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.661579,
+          46.662387
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-04",
+        "name": "Перша приватна",
+        "type": "hospital",
+        "osm_id": "node/9465127476",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.616778,
+          46.670586
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-05",
+        "name": "Поліклінника УМВС",
+        "type": "hospital",
+        "osm_id": "node/9976215038",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.62704,
+          46.649967
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-06",
+        "name": "Unnamed hospital",
+        "type": "hospital",
+        "osm_id": "way/1167097827",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.614172,
+          46.652165
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-07",
+        "name": "Херсонський обласний онкологічний диспансер",
+        "type": "hospital",
+        "osm_id": "way/1232451900",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.67675,
+          46.672658
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-08",
+        "name": "Херсонська міська психоневрологічна поліклініка",
+        "type": "hospital",
+        "osm_id": "way/1232508764",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.621851,
+          46.631822
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-09",
+        "name": "КНП «Херсонський обласний кардіологічний центр» ХОР",
+        "type": "hospital",
+        "osm_id": "way/1290509644",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.608705,
+          46.630598
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-10",
+        "name": "Unnamed hospital",
+        "type": "hospital",
+        "osm_id": "way/1293507032",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.604056,
+          46.63193
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-11",
+        "name": "Херсонський міський перинатальний центр II рівня імені З.С. Клименко",
+        "type": "hospital",
+        "osm_id": "way/1301550888",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.615398,
+          46.633595
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-12",
+        "name": "Обласний наркологічний диспансер",
+        "type": "hospital",
+        "osm_id": "way/1468025060",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.589697,
+          46.649632
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-13",
+        "name": "Центр діагностики Херсонської обласної клінічної лікарні",
+        "type": "hospital",
+        "osm_id": "way/1472944639",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.613413,
+          46.644048
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-14",
+        "name": "Медичний пансіонат \"Медик\" ХОР",
+        "type": "hospital",
+        "osm_id": "way/1472944645",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.615695,
+          46.644704
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-15",
+        "name": "Поліклініка № 1 Херсонська міська клінічна лікарня ім. Є.Є.Карабелеша",
+        "type": "hospital",
+        "osm_id": "way/1481681737",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.617594,
+          46.634175
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-16",
+        "name": "Хоспис",
+        "type": "hospital",
+        "osm_id": "way/262106330",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.621851,
+          46.631822
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-17",
+        "name": "Херсонська обласна клінічна лікарня Херсонської обласної ради",
+        "type": "hospital",
+        "osm_id": "way/340194891",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.608506,
+          46.644766
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-18",
+        "name": "Херсонська дитяча обласна клінічна лікарня",
+        "type": "hospital",
+        "osm_id": "way/340195293",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.628347,
+          46.649793
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-19",
+        "name": "Лікарня ім. О. С. Лучанського",
+        "type": "hospital",
+        "osm_id": "way/931781036",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.649496,
+          46.663857
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-20",
+        "name": "Обласний протитуберкульозний диспансер",
+        "type": "hospital",
+        "osm_id": "way/931935127",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.579376,
+          46.677156
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-21",
+        "name": "Херсонська обласна інфекційна лікарня ім. Г.І. Горбачевського",
+        "type": "hospital",
+        "osm_id": "way/931935128",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.586808,
+          46.678007
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-22",
+        "name": "Обласна лікарня відновного лікування",
+        "type": "hospital",
+        "osm_id": "way/931935132",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.588097,
+          46.67588
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-23",
+        "name": "Міська клінічна Лікарня ім.А. і О.Тропіних",
+        "type": "hospital",
+        "osm_id": "way/931977723",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.601505,
+          46.646381
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-24",
+        "name": "Поліклініка N3",
+        "type": "hospital",
+        "osm_id": "way/932328009",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.610942,
+          46.667588
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-25",
+        "name": "Херсонська міська клінічна лікарня ім. Є.Є.Карабелеша",
+        "type": "hospital",
+        "osm_id": "way/932328013",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.615409,
+          46.637963
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-26",
+        "name": "Unnamed clinic",
+        "type": "clinic",
+        "osm_id": "node/11513636766",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.633643,
+          46.657961
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-27",
+        "name": "Херсонський Центр Профілактичних Оглядів",
+        "type": "clinic",
+        "osm_id": "node/4778408828",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.658652,
+          46.667617
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-28",
+        "name": "Центр терапії ока",
+        "type": "clinic",
+        "osm_id": "node/7570240911",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.610942,
+          46.667588
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-29",
+        "name": "Мікрохірургія ока",
+        "type": "clinic",
+        "osm_id": "node/7575096400",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.609347,
+          46.667135
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-30",
+        "name": "Перша приватна",
+        "type": "clinic",
+        "osm_id": "node/8459460223",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.64755,
+          46.658872
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-31",
+        "name": "Медицина та діагностика",
+        "type": "clinic",
+        "osm_id": "node/8671629785",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.65036,
+          46.660912
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-32",
+        "name": "МРЦ \"Атлант\"",
+        "type": "clinic",
+        "osm_id": "node/9484477547",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.604119,
+          46.635025
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-33",
+        "name": "Поликлиника водников №2",
+        "type": "clinic",
+        "osm_id": "way/1167083791",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.614172,
+          46.652165
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-34",
+        "name": "Unnamed clinic",
+        "type": "clinic",
+        "osm_id": "way/1167083792",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.614172,
+          46.652165
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-35",
+        "name": "Дитяча поліклініка №1",
+        "type": "clinic",
+        "osm_id": "way/1167083793",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.614172,
+          46.652165
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-36",
+        "name": "Unnamed clinic",
+        "type": "clinic",
+        "osm_id": "way/1167083794",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.616587,
+          46.652848
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-37",
+        "name": "Ортопедо-вертебрологічний центр",
+        "type": "clinic",
+        "osm_id": "way/1172771823",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.608506,
+          46.644766
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-38",
+        "name": "Unnamed clinic",
+        "type": "clinic",
+        "osm_id": "way/130740852",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.608506,
+          46.644766
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-39",
+        "name": "Поліклініка №2 Лікарня ім.А. і О.Тропіних",
+        "type": "clinic",
+        "osm_id": "way/130987462",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.564189,
+          46.652529
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-40",
+        "name": "Unnamed clinic",
+        "type": "clinic",
+        "osm_id": "way/261825473",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.604266,
+          46.675515
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-41",
+        "name": "Taurt Medical",
+        "type": "clinic",
+        "osm_id": "way/270851740",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.61148,
+          46.651389
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-42",
+        "name": "Поліклініка №1 Лікарня ім.А. і О.Тропіних",
+        "type": "clinic",
+        "osm_id": "way/333421826",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.602167,
+          46.647244
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-43",
+        "name": "Дитячий будинок \"Теремок\"",
+        "type": "school",
+        "osm_id": "node/4756976021",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.567939,
+          46.646482
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-44",
+        "name": "Херсонський ліцей Херсонської обласної ради",
+        "type": "school",
+        "osm_id": "node/8474014017",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.563752,
+          46.638779
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-45",
+        "name": "Херсонська загальноосвітня школа І-ІІІ ступенів №55",
+        "type": "school",
+        "osm_id": "way/1018513541",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.55912,
+          46.645056
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-46",
+        "name": "Unnamed school",
+        "type": "school",
+        "osm_id": "way/1018513568",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.559401,
+          46.643583
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-47",
+        "name": "Приватна школа \"ДієСлово\"",
+        "type": "school",
+        "osm_id": "way/1018513640",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.565492,
+          46.651004
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-48",
+        "name": "Дитячий садок ЗДО №42",
+        "type": "school",
+        "osm_id": "way/1018639155",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.558612,
+          46.645296
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-49",
+        "name": "Херсонський ліцей №31 Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/1073129002",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.607239,
+          46.652092
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-50",
+        "name": "Школа 1 ступеню №32",
+        "type": "school",
+        "osm_id": "way/1073135349",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.65036,
+          46.660912
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-51",
+        "name": "Школа №11",
+        "type": "school",
+        "osm_id": "way/1126986101",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.568716,
+          46.653012
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-52",
+        "name": "Дитячий садок ЗДО №85",
+        "type": "school",
+        "osm_id": "way/1167097828",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.618822,
+          46.650843
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-53",
+        "name": "Unnamed school",
+        "type": "school",
+        "osm_id": "way/1168490444",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.623206,
+          46.654671
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-54",
+        "name": "Херсонський заклад загальної середньої освіти \"Центр освіти молоді\" Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/1173623242",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.64062,
+          46.655309
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-55",
+        "name": "Херсонський ЗЗСО №12",
+        "type": "school",
+        "osm_id": "way/1232422928",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.685958,
+          46.674319
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-56",
+        "name": "Херсонський ЗЗСО №37",
+        "type": "school",
+        "osm_id": "way/1232446297",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.682961,
+          46.676366
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-57",
+        "name": "Навчально-виховний комплекс № 15 Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/1232462956",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.604261,
+          46.653147
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-58",
+        "name": "Unnamed school",
+        "type": "school",
+        "osm_id": "way/1232505950",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.61609,
+          46.669092
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-59",
+        "name": "\"Школа гуманітарної праці\" Херсонської обласної ради",
+        "type": "school",
+        "osm_id": "way/1238392695",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.622789,
+          46.649748
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-60",
+        "name": "Херсонська гімназія № 14 Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/1290621941",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.604707,
+          46.634112
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-61",
+        "name": "Херсонський науковий ліцей Херсонської обласної ради",
+        "type": "school",
+        "osm_id": "way/1359849705",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.561278,
+          46.638793
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-62",
+        "name": "Херсонський НВК №33 Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/1364052940",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.597808,
+          46.669127
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-63",
+        "name": "Музична школа № 4",
+        "type": "school",
+        "osm_id": "way/1364052947",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.596906,
+          46.67085
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-64",
+        "name": "Школа №4",
+        "type": "school",
+        "osm_id": "way/1365328189",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.605612,
+          46.673321
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-65",
+        "name": "Херсонський Таврійський ліцей Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/1365507254",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.604531,
+          46.678124
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-66",
+        "name": "Херсонський багатопрофільний ліцей №20 Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/1376756930",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.617096,
+          46.630619
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-67",
+        "name": "Херсонська дитячо-юнацька спортивна школа з шахів та шашок Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/1377238422",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.61375,
+          46.630603
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-68",
+        "name": "Школа №56",
+        "type": "school",
+        "osm_id": "way/151525418",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.619401,
+          46.668257
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-69",
+        "name": "Школа № 1",
+        "type": "school",
+        "osm_id": "way/152196950",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.558612,
+          46.645296
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-70",
+        "name": "Херсонська спеціальна загальноосвітня школа №1 Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/1527212086",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.613913,
+          46.637569
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-71",
+        "name": "Херсонська гімназія №5 Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/159061254",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.581269,
+          46.637858
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-72",
+        "name": "Школа №46",
+        "type": "school",
+        "osm_id": "way/159208940",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.578104,
+          46.642889
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-73",
+        "name": "Херсонський ліцей №6 Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/203248898",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.619027,
+          46.638978
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-74",
+        "name": "Херсонська загальноосвітня школа І-ІІІ ступенів № 45 Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/331732779",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.612558,
+          46.677592
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-75",
+        "name": "Загальноосвітня школа ІІ ст-ліцей журналістики, економіки та правознавства",
+        "type": "school",
+        "osm_id": "way/35266367",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.584196,
+          46.644047
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-76",
+        "name": "Херсонський НВК №48",
+        "type": "school",
+        "osm_id": "way/557041261",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.64514,
+          46.665092
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-77",
+        "name": "Херсонська гімназія № 41 Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/689114350",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.616778,
+          46.670586
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-78",
+        "name": "Херсонська спеціалізована школа І-ІІІ ступенів № 24 із поглибленим вивченням математики, фізики та англійської мови Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/689114351",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.607067,
+          46.670922
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-79",
+        "name": "КЗ \"Школа гуманітарної праці\"",
+        "type": "school",
+        "osm_id": "way/930680637",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.618081,
+          46.646347
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-80",
+        "name": "Школа №30",
+        "type": "school",
+        "osm_id": "way/930680639",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.616977,
+          46.648187
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-81",
+        "name": "Херсонська ЗОШ №13",
+        "type": "school",
+        "osm_id": "way/930680640",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.634958,
+          46.645916
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-82",
+        "name": "Херсонський ліцей №51",
+        "type": "school",
+        "osm_id": "way/930680652",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.565492,
+          46.651004
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-83",
+        "name": "Школа №50",
+        "type": "school",
+        "osm_id": "way/931345941",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.642355,
+          46.65868
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-84",
+        "name": "Спеціалізована школа №52",
+        "type": "school",
+        "osm_id": "way/931345942",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.642355,
+          46.65868
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-85",
+        "name": "Херсонська ЗОШ №32",
+        "type": "school",
+        "osm_id": "way/931345945",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.650877,
+          46.656829
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-86",
+        "name": "Херсонська гімназія №16 із вивченням мов національних меншин Херсонської міської ради",
+        "type": "school",
+        "osm_id": "way/931407580",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.616039,
+          46.632529
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-87",
+        "name": "Школа № 53",
+        "type": "school",
+        "osm_id": "way/931781028",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.632659,
+          46.662876
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-88",
+        "name": "Дитячий садок Садок-інтернат №29",
+        "type": "school",
+        "osm_id": "way/931781035",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.644428,
+          46.664524
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-89",
+        "name": "Херсонська початкова школа № 7",
+        "type": "school",
+        "osm_id": "way/931781038",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.653549,
+          46.658914
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-90",
+        "name": "Херсонська ЗОШ №36",
+        "type": "school",
+        "osm_id": "way/931781039",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.656352,
+          46.661119
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-91",
+        "name": "Херсонська спеціалізована школа № 27",
+        "type": "school",
+        "osm_id": "way/931935102",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.598565,
+          46.661564
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-92",
+        "name": "Школа №8",
+        "type": "school",
+        "osm_id": "way/931935114",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.572577,
+          46.656681
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-93",
+        "name": "Школа №47",
+        "type": "school",
+        "osm_id": "way/931988007",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.593595,
+          46.648074
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-94",
+        "name": "Гімназія №28 Херсон",
+        "type": "school",
+        "osm_id": "way/932382965",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.61368,
+          46.640983
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "facility_id": "F-95",
+        "name": "КЗ \"Гімназія ім. Т.Г.Шевченка\" ХОР",
+        "type": "school",
+        "osm_id": "way/932510565",
+        "source": "OSM",
+        "status_verified": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.631171,
+          46.654623
+        ]
+      }
+    }
+  ]
+}

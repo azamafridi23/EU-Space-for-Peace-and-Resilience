@@ -39,7 +39,7 @@ An operator console for civil protection agencies and humanitarian NGOs that con
   ```bash
   cd frontend && npm run dev
   ```
-- **Backend tests:**
+- **Backend tests (API health + offline seed output validation in `backend/tests/test_seed_data.py`):**
   ```bash
   uv run pytest backend/tests
   ```
@@ -47,10 +47,13 @@ An operator console for civil protection agencies and humanitarian NGOs that con
   ```bash
   cd frontend && npm run build && npm run lint
   ```
-- **Offline seed pipeline (Phase 1 — generates `backend/data/kherson/`):**
+- **Offline seed pipeline (generates `backend/data/kherson/`):**
   ```bash
   uv run python backend/scripts/seed_kherson.py
   ```
+  - The **first run** requires network access and `.env` (`client_id` / `client_secret`) to download and cache CDSE Sentinel-1 GeoTIFFs, the AWS Open Data GLO-30 DEM window, and OpenStreetMap layers under `backend/data/raw/kherson/` (git-ignored). **Subsequent runs** read only from `backend/data/raw/kherson/` with zero network calls (~23 s).
+  - Flags: `--refresh` ignores `backend/data/raw/kherson/` caches and re-downloads; `--scenario-now ISO8601` overrides the hourly `scenario_now` search (`2023-06-06T08:00+03:00` .. `2023-06-07T09:00+03:00`) for debugging.
+  - Outputs written to `backend/data/kherson/`: `sector.json`, `s1_before.png`, `s1_after.png`, `hazard.geojson`, `t_impact.tif`, `evac_dist_m.tif`, `roads.graphml`, `blocked_roads.geojson`, `facilities.geojson`, `registered_people.json`, `responders.json`, `metrics.json`, and `reference_flood.geojson` (when the UNOSAT shapefile is present in `backend/data/raw/unosat/`), plus visual check `backend/data/raw/kherson/debug_quicklook.png`.
 - **Sentinel-1 flood signal check (pre-Phase-1 verification script):**
   ```bash
   uv run python backend/scripts/verify_kherson_flood.py . backend/data/raw/kherson_check
@@ -68,8 +71,9 @@ An operator console for civil protection agencies and humanitarian NGOs that con
 
 ## Scenario & Data Sources
 
-- **Copernicus Data Space Ecosystem (CDSE):** Sentinel-1 IW GRD (`SIGMA0_ELLIPSOID`, pinned ascending scenes `2023-05-28T15:36:57Z` and `2023-06-09T15:36:57Z`) and Copernicus DEM GLO-30 via Sentinel Hub Process API (`https://sh.dataspace.copernicus.eu/api/v1/process`).
-- **Validation reference:** UNOSAT Kherson Oblast flood extent, activation `FL20230606UKR` (10 June 2023, `https://unosat.org/products`).
+- **Copernicus Data Space Ecosystem (CDSE):** Sentinel-1 IW GRD (`SIGMA0_ELLIPSOID`, pinned ascending scenes `2023-05-28T15:36:57Z` and `2023-06-09T15:36:57Z`) via Sentinel Hub Process API (`https://sh.dataspace.copernicus.eu/api/v1/process`).
+- **Copernicus DEM GLO-30:** tile `N46_00_E032_00` from the public Copernicus DEM mirror on AWS Open Data (`https://copernicus-dem-30m.s3.amazonaws.com/`). CDSE's Process API denies GLO-30 to our account and defaults to GLO-90. Credit: Copernicus DEM, produced using Copernicus WorldDEM™ (© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018), provided under COPERNICUS by the European Union and ESA.
+- **Validation reference:** UNOSAT activation `FL20230606UKR`, layer `ICEYE_20230607_FloodExtent_KhersonskaOblast_UKR` (ICEYE SAR, 7 June 2023), from `https://unosat.org/static/unosat_filesystem/3617/FL20230606UKR_SHP.zip`. Place the unzipped `FL20230606UKR_SHP/` folder in `backend/data/raw/unosat/` (git-ignored). Credit UNOSAT when showing it.
 - **Breach timing (~02:54 EEST, 6 June 2023):** NORSAR seismic detection (`https://www.norsar.no/`).
 - **Kherson flood peak & gauge timing:** UN OCHA Ukraine *Kakhovka Dam — Flash Update #6* (14 June 2023, ~5.6 m peak on 8 June, `https://www.unocha.org/`) and ResearchGate publication `373313347` (`https://www.researchgate.net/publication/373313347`, also cited by Truth Hounds, for the 6 June 04:00 EEST 0.31 m → 8 June 03:00 EEST 5.68 m gauge window).
 - **Road network & facilities:** OpenStreetMap contributors via Overpass API / OSMnx (`https://www.openstreetmap.org/copyright`).
@@ -79,3 +83,4 @@ An operator console for civil protection agencies and humanitarian NGOs that con
 - [Project Description](docs/0_project_description.md)
 - [MVP Specification](docs/1_mvp_specification.md)
 - [Phase 0 Explainer — Scaffolding](docs/2_phase0_scaffolding.md)
+- [Phase 1 Explainer — Offline Seed Pipeline](docs/3_phase1_seed_pipeline.md)

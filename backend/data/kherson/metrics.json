@@ -1,0 +1,15 @@
+{
+  "impact_area_km2": 65.94,
+  "radar_confirmed_share": 0.101,
+  "reference_name": "UNOSAT FL20230606UKR (ICEYE, 7 Jun 2023)",
+  "reference_iou": 0.893,
+  "reference_iou_city_bank": 0.736,
+  "people_in_zone": 76,
+  "unreachable_high_priority": null,
+  "verified_units": 6,
+  "impact_area_city_bank_km2": 14.39,
+  "flooded_now_share": 0.615,
+  "blocked_roads_count": 16,
+  "blocked_roads_km": 4.39,
+  "radar_recall_city_bank": 1.0
+}

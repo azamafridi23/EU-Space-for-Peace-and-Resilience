@@ -1,9 +1,9 @@
 # Progress
 
 - **Last Updated:** 2026-11-27
-- **Current Phase:** Phase 1 — Offline Seed Pipeline: Kherson (Fri night, ~3–4 h, highest risk)
-- **Next Up (code):** (1) write `backend/scripts/seed_kherson.py`, starting from `backend/scripts/verify_kherson_flood.py` (pinned Sentinel-1 pair + bilinear DEM + radar/terrain masks + `t_impact.tif`); (2) download and cache Kherson `roads.graphml`, `blocked_roads.geojson`, and `facilities.geojson`; (3) place 150 synthetic people (hero `P-001` by constraint search), 8 responders, and compute `metrics.json`.
-- **Next Up (admin, user):** At the 18:10 briefing, confirm the judging criteria, whether pre-weekend code is allowed, and Kinéis sandbox access. Confirm all teammates are registered under `Italy` on TAIKAI. Download the UNOSAT Kherson flood extent (`FL20230606UKR`). Confirm the Kherson gauge hours (6 June 04:00 at 0.31 m, 8 June 03:00 at 5.68 m) from a source we can read (ResearchGate 373313347 blocked automated fetches; Truth Hounds rate-limited).
+- **Current Phase:** Phase 2 — Backend: Triage & Routing (Sat morning, ~3 h)
+- **Next Up (code):** (1) load all `backend/data/kherson/` files at startup and define Pydantic contracts in `backend/app/schemas.py`; (2) implement `backend/app/triage.py` (in-zone join, `t_impact.tif` + `evac_dist_m.tif` lookups, explainable factor breakdown) and `backend/app/router.py` (nearest OSNMA-authenticated road responder, red vs. green routes, 25 km/h ETA); (3) wire `/api/sector/kherson`, `/api/scan`, `/api/checkin`, `/api/dispatch`, `/api/reset` in `backend/app/routes.py` with `< 200 ms` tests.
+- **Next Up (admin, user):** At the 18:10 briefing, confirm the judging criteria, whether pre-weekend code is allowed, and Kinéis sandbox access. Confirm all teammates are registered under `Italy` on TAIKAI. Confirm the Kherson gauge hours (6 June 04:00 at 0.31 m, 8 June 03:00 at 5.68 m) from a source we can read (ResearchGate 373313347 blocked automated fetches; Truth Hounds rate-limited).
 
 ---
 
@@ -13,9 +13,9 @@
 
 | | Decision | Status |
 | :--- | :--- | :--- |
-| **Scenario** | Kakhovka dam breach → Kherson, 6 June 2023, bbox `[32.55, 46.58, 32.70, 46.68]`, one sector only | Locked; Sentinel-1 signal verified (~21.5 km² new water) |
-| **Hazard** | Sentinel-1 radar mask + Copernicus DEM terrain mask, tagged by evidence; $T_{\text{impact}}$ from a rising-water-level model | Not built |
-| **Confidence** | Computed only: radar-confirmed share + IoU vs. UNOSAT reference. No hard-coded numbers | Not built |
+| **Scenario** | Kakhovka dam breach → Kherson, 6 June 2023, bbox `[32.55, 46.58, 32.70, 46.68]`, one sector only | Seeded (`scenario_now = 2023-06-06T18:00:00+03:00`; 18.28 km² raw S1 new water) |
+| **Hazard** | Sentinel-1 radar mask + Copernicus GLO-30 spill-level terrain mask (+5.37 m gauge rise), tagged by evidence; $T_{\text{impact}}$ from linear 47 h rise | Precomputed (`65.94 km²` total, `14.39 km²` city bank) |
+| **Confidence** | Computed only: radar-confirmed share + IoU vs. UNOSAT ICEYE reference. No hard-coded numbers | Precomputed (`radar_confirmed_share = 0.101`, `reference_iou = 0.893`, `radar_recall_city_bank = 1.0`) |
 | **Triage** | Explainable rule-based priority score with survivability gap | Not built |
 | **Routing** | Red (full graph) vs. green (blocked edges removed) for the nearest OSNMA-trusted responder | Not built |
 
@@ -56,15 +56,15 @@
 - [x] Write the first `README.md` with run commands
 
 ## Phase 1 — Offline Seed Pipeline: Kherson (Fri night, ~3–4 h, highest risk)
-- [ ] Sentinel-1 before/after VV (dB) as GeoTIFF + PNG overlays with corner coordinates
-- [ ] Radar new-water mask (VV < −18 dB after, not before; cleaned) → `evidence = "radar"`
-- [ ] DEM terrain mask (peak level calibrated to the radar extent) → `evidence = "terrain"`
-- [ ] Time-to-impact raster (`t_impact.tif`, minutes after `scenario_now`, linear 47 h rise) and `t_impact_min` on hazard polygons
-- [ ] Kherson road graph via Overpass (`network_type="drive"`) → `roads.graphml`; blocked roads (flooded at `scenario_now`) → `blocked_roads.geojson`
-- [ ] Facilities (hospitals, shelters outside the hazard) → `facilities.geojson`
-- [ ] Synthetic registry (150 people, right bank) + 8 responders; hero `P-001` placed by search (spec §6.7: T_impact 15–45 min, survivability gap, red crosses a blocked edge, green exists, ranks #1)
-- [ ] `metrics.json` (impact km², radar-confirmed share, people in zone; IoU vs. UNOSAT if available)
-- [ ] Quick visual check: hazard sits along the Dnipro's low-lying districts; blocked roads look plausible
+- [x] Sentinel-1 before/after VV (dB) as GeoTIFF + PNG overlays with corner coordinates
+- [x] Radar new-water mask (VV < −18 dB after, not before; cleaned) → `evidence = "radar"` / `"both"`
+- [x] DEM terrain mask (priority-flood spill level, peak = river DEM + 5.37 m gauge rise) → `evidence = "terrain"`
+- [x] Time-to-impact raster (`t_impact.tif`, minutes after `scenario_now`, linear 47 h rise), `evac_dist_m.tif`, and `t_impact_min` on hazard polygons
+- [x] Kherson road graph via Overpass (`network_type="drive"`) → `roads.graphml`; blocked roads (flooded at `scenario_now`) → `blocked_roads.geojson`
+- [x] Facilities (hospitals, clinics, schools outside the hazard) → `facilities.geojson`
+- [x] Synthetic registry (150 people, right bank) + 8 responders; hero `P-001` placed by search (spec §6.7: T_impact 10–60 min, ≤ 100 m from a road node, survivability gap, red crosses a blocked edge, green exists, ranks #1)
+- [x] `metrics.json` (impact km², radar-confirmed share, people in zone; IoU vs. UNOSAT ICEYE)
+- [x] Quick visual check: hazard sits along the Dnipro's low-lying districts; blocked roads look plausible
 
 ## Phase 2 — Backend: Triage & Routing (Sat morning, ~3 h)
 - [ ] Load all `data/kherson/` files at startup; Pydantic schemas match the spec
@@ -97,6 +97,7 @@
 ---
 
 ## Changelog
+- **2026-11-27:** Completed **Phase 1 — Offline Seed Pipeline: Kherson** ([docs/3_phase1_seed_pipeline.md](docs/3_phase1_seed_pipeline.md)): built `backend/scripts/seed_kherson.py` and `backend/tests/test_seed_data.py` (`8 passed` in `1.46 s`; warm-cache rerun `22.6 s` with zero network calls). Key run numbers: pinned S1 raw new water `18.28 km²` (`2.39 km²` city bank), cleaned `R` `6.65 km²` (`0.32 km²` city bank); `normal_level_m = 0.00 m`, `peak_level_m = 5.37 m` (AWS GLO-30 + 5.37 m gauge rise), `radar_recall_city_bank = 1.000`; combined hazard `65.94 km²` (`14.39 km²` city bank), independent UNOSAT ICEYE `reference_iou = 0.893` (`0.736` city bank); hourly search picked `scenario_now = 2023-06-06T18:00:00+03:00` (`61.5%` flooded now, `16` blocked road edges / `4.39 km`, `95` facilities); hero `P-001` (`t_impact = 58.5 min`, `T_evacuate = 105.5 min`, 37 m from her route's end node, responder `R-06` reaches her in ~15 min on the safe route, red crosses `1` blocked edge, green `11.90 km` → `F-10`). Review fixes: the hero must be ≤ 100 m from a road node (she was 453 m away), so the hero `T_impact` window widened from 15–45 to 10–60 min; the green-route test now checks nodes against `t_impact.tif`; explainer overclaims corrected.
 - **2026-11-27:** Completed **Phase 0 — Scaffolding** ([docs/2_phase0_scaffolding.md](docs/2_phase0_scaffolding.md)): initialized Python 3.14 `uv` workspace with geospatial + FastAPI stack (`backend/app/main.py` with `GET /api/health` and `/static` mount, plus `pytest` checks), scaffolded Vite + React + TypeScript + Tailwind CSS v4 + MapLibre GL frontend with `/api` and `/static` proxies, verified both servers and builds, and wrote `README.md`.
 - **2026-11-27:** Resolved pre-Phase-1 spec gaps:
   - blocked roads = edges flooded at a labelled `scenario_now` (option a), so green routes can reach people in the zone;

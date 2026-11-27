@@ -1,0 +1,90 @@
+[
+  {
+    "unit_id": "R-01",
+    "type": "ambulance",
+    "lat": 46.630598,
+    "lon": 32.608705,
+    "position_accuracy_m": 0.3,
+    "osnma_status": "AUTHENTICATED",
+    "kineis_iot_online": true,
+    "status": "AVAILABLE",
+    "synthetic": true
+  },
+  {
+    "unit_id": "R-02",
+    "type": "ambulance",
+    "lat": 46.662387,
+    "lon": 32.661579,
+    "position_accuracy_m": 0.3,
+    "osnma_status": "AUTHENTICATED",
+    "kineis_iot_online": true,
+    "status": "AVAILABLE",
+    "synthetic": true
+  },
+  {
+    "unit_id": "R-03",
+    "type": "ambulance",
+    "lat": 46.631822,
+    "lon": 32.621851,
+    "position_accuracy_m": 0.3,
+    "osnma_status": "FAILED",
+    "kineis_iot_online": true,
+    "status": "AVAILABLE",
+    "synthetic": true
+  },
+  {
+    "unit_id": "R-04",
+    "type": "boat",
+    "lat": 46.656029,
+    "lon": 32.550114,
+    "position_accuracy_m": 0.3,
+    "osnma_status": "AUTHENTICATED",
+    "kineis_iot_online": true,
+    "status": "AVAILABLE",
+    "synthetic": true
+  },
+  {
+    "unit_id": "R-05",
+    "type": "boat",
+    "lat": 46.627372,
+    "lon": 32.613992,
+    "position_accuracy_m": 0.3,
+    "osnma_status": "AUTHENTICATED",
+    "kineis_iot_online": true,
+    "status": "AVAILABLE",
+    "synthetic": true
+  },
+  {
+    "unit_id": "R-06",
+    "type": "warden",
+    "lat": 46.637177,
+    "lon": 32.602911,
+    "position_accuracy_m": 4.7,
+    "osnma_status": "AUTHENTICATED",
+    "kineis_iot_online": true,
+    "status": "AVAILABLE",
+    "synthetic": true
+  },
+  {
+    "unit_id": "R-07",
+    "type": "warden",
+    "lat": 46.678327,
+    "lon": 32.670912,
+    "position_accuracy_m": 4.4,
+    "osnma_status": "UNAVAILABLE",
+    "kineis_iot_online": false,
+    "status": "AVAILABLE",
+    "synthetic": true
+  },
+  {
+    "unit_id": "R-08",
+    "type": "ngo_team",
+    "lat": 46.645296,
+    "lon": 32.558612,
+    "position_accuracy_m": 3.2,
+    "osnma_status": "AUTHENTICATED",
+    "kineis_iot_online": true,
+    "status": "AVAILABLE",
+    "synthetic": true
+  }
+]

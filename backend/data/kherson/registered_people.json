@@ -1,0 +1,2296 @@
+[
+  {
+    "person_id": "P-001",
+    "name": "Olena Koval",
+    "age": 78,
+    "vulnerability_tags": [
+      "wheelchair",
+      "lives_alone"
+    ],
+    "walking_speed_mps": 0.45,
+    "lat": 46.601261,
+    "lon": 32.558686,
+    "position_accuracy_m": 6.0,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 22,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-002",
+    "name": "Tetiana Shevchuk",
+    "age": 92,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.623448,
+    "lon": 32.600424,
+    "position_accuracy_m": 7.7,
+    "checkin_status": "NEED_HELP",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-003",
+    "name": "Oleksandr Vasylenko",
+    "age": 28,
+    "vulnerability_tags": [
+      "oxygen_dependent"
+    ],
+    "walking_speed_mps": 0.6,
+    "lat": 46.617476,
+    "lon": 32.586786,
+    "position_accuracy_m": 9.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-004",
+    "name": "Larysa Kharchenko",
+    "age": 66,
+    "vulnerability_tags": [
+      "lives_alone",
+      "oxygen_dependent"
+    ],
+    "walking_speed_mps": 0.6,
+    "lat": 46.621682,
+    "lon": 32.582044,
+    "position_accuracy_m": 8.6,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 17,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-005",
+    "name": "Nadiia Ponomarenko",
+    "age": 63,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.602419,
+    "lon": 32.554842,
+    "position_accuracy_m": 8.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-006",
+    "name": "Nataliia Pavlenko",
+    "age": 81,
+    "vulnerability_tags": [
+      "elderly",
+      "lives_alone"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.617422,
+    "lon": 32.591507,
+    "position_accuracy_m": 6.5,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 15,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-007",
+    "name": "Dmytro Polishchuk",
+    "age": 58,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.602747,
+    "lon": 32.576326,
+    "position_accuracy_m": 9.9,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-008",
+    "name": "Dmytro Tkachuk",
+    "age": 73,
+    "vulnerability_tags": [
+      "elderly",
+      "lives_alone"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.613274,
+    "lon": 32.573531,
+    "position_accuracy_m": 8.0,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-009",
+    "name": "Nadiia Oliinyk",
+    "age": 48,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.670546,
+    "lon": 32.692113,
+    "position_accuracy_m": 4.0,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-010",
+    "name": "Mariia Boyko",
+    "age": 30,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.625885,
+    "lon": 32.606924,
+    "position_accuracy_m": 6.6,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 6,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-011",
+    "name": "Hanna Polishchuk",
+    "age": 29,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.626738,
+    "lon": 32.597003,
+    "position_accuracy_m": 7.3,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-012",
+    "name": "Volodymyr Kuzmenko",
+    "age": 48,
+    "vulnerability_tags": [
+      "aid_worker"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.608227,
+    "lon": 32.578225,
+    "position_accuracy_m": 5.9,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 14,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-013",
+    "name": "Oksana Klymenko",
+    "age": 53,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.624341,
+    "lon": 32.601446,
+    "position_accuracy_m": 8.5,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-014",
+    "name": "Andrii Boyko",
+    "age": 53,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.619544,
+    "lon": 32.575969,
+    "position_accuracy_m": 9.4,
+    "checkin_status": "NEED_HELP",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-015",
+    "name": "Kateryna Rudenko",
+    "age": 81,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.616399,
+    "lon": 32.585478,
+    "position_accuracy_m": 6.5,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 12,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-016",
+    "name": "Larysa Bondar",
+    "age": 21,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.624085,
+    "lon": 32.601418,
+    "position_accuracy_m": 8.2,
+    "checkin_status": "NEED_HELP",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-017",
+    "name": "Mariia Polishchuk",
+    "age": 26,
+    "vulnerability_tags": [
+      "wheelchair"
+    ],
+    "walking_speed_mps": 0.5,
+    "lat": 46.623245,
+    "lon": 32.597043,
+    "position_accuracy_m": 5.6,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-018",
+    "name": "Yuliia Petrenko",
+    "age": 55,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.623926,
+    "lon": 32.597462,
+    "position_accuracy_m": 3.1,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-019",
+    "name": "Svitlana Lysenko",
+    "age": 89,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.638597,
+    "lon": 32.556174,
+    "position_accuracy_m": 9.9,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-020",
+    "name": "Volodymyr Lysenko",
+    "age": 89,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.616634,
+    "lon": 32.574544,
+    "position_accuracy_m": 3.6,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-021",
+    "name": "Kateryna Klymenko",
+    "age": 59,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.603564,
+    "lon": 32.575293,
+    "position_accuracy_m": 4.6,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-022",
+    "name": "Ihor Petrenko",
+    "age": 32,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.618051,
+    "lon": 32.589236,
+    "position_accuracy_m": 7.5,
+    "checkin_status": "NEED_HELP",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-023",
+    "name": "Vira Polishchuk",
+    "age": 39,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.640074,
+    "lon": 32.55635,
+    "position_accuracy_m": 6.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-024",
+    "name": "Maksym Melnyk",
+    "age": 57,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.617995,
+    "lon": 32.586591,
+    "position_accuracy_m": 6.7,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-025",
+    "name": "Hanna Tkachenko",
+    "age": 75,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.640746,
+    "lon": 32.556407,
+    "position_accuracy_m": 5.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-026",
+    "name": "Oleksandr Ponomarenko",
+    "age": 41,
+    "vulnerability_tags": [
+      "wheelchair",
+      "aid_worker"
+    ],
+    "walking_speed_mps": 0.5,
+    "lat": 46.603492,
+    "lon": 32.554517,
+    "position_accuracy_m": 7.9,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-027",
+    "name": "Larysa Lysenko",
+    "age": 32,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.619289,
+    "lon": 32.593219,
+    "position_accuracy_m": 9.7,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-028",
+    "name": "Dmytro Vasylenko",
+    "age": 64,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.599213,
+    "lon": 32.553236,
+    "position_accuracy_m": 7.6,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-029",
+    "name": "Larysa Bondarenko",
+    "age": 76,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.623413,
+    "lon": 32.595672,
+    "position_accuracy_m": 5.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-030",
+    "name": "Pavlo Lysenko",
+    "age": 18,
+    "vulnerability_tags": [
+      "wheelchair"
+    ],
+    "walking_speed_mps": 0.5,
+    "lat": 46.623935,
+    "lon": 32.596355,
+    "position_accuracy_m": 5.9,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 6,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-031",
+    "name": "Kateryna Shevchenko",
+    "age": 23,
+    "vulnerability_tags": [
+      "aid_worker"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.620775,
+    "lon": 32.609406,
+    "position_accuracy_m": 3.3,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-032",
+    "name": "Halyna Boyko",
+    "age": 77,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.602555,
+    "lon": 32.555111,
+    "position_accuracy_m": 8.2,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-033",
+    "name": "Tetiana Kovalenko",
+    "age": 47,
+    "vulnerability_tags": [
+      "wheelchair",
+      "lives_alone",
+      "child_care"
+    ],
+    "walking_speed_mps": 0.5,
+    "lat": 46.639424,
+    "lon": 32.556163,
+    "position_accuracy_m": 7.7,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 17,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-034",
+    "name": "Oleksandr Lysenko",
+    "age": 57,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.601684,
+    "lon": 32.560092,
+    "position_accuracy_m": 9.0,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 4,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-035",
+    "name": "Taras Pavlenko",
+    "age": 85,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.602818,
+    "lon": 32.574061,
+    "position_accuracy_m": 3.6,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-036",
+    "name": "Larysa Melnyk",
+    "age": 40,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.631514,
+    "lon": 32.627898,
+    "position_accuracy_m": 7.0,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 13,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-037",
+    "name": "Serhii Levchenko",
+    "age": 28,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.662194,
+    "lon": 32.558335,
+    "position_accuracy_m": 5.6,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-038",
+    "name": "Viktor Vasylenko",
+    "age": 24,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.621961,
+    "lon": 32.598382,
+    "position_accuracy_m": 8.3,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-039",
+    "name": "Petro Shevchenko",
+    "age": 23,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.62607,
+    "lon": 32.605154,
+    "position_accuracy_m": 8.2,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-040",
+    "name": "Bohdan Lysenko",
+    "age": 34,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.627338,
+    "lon": 32.602902,
+    "position_accuracy_m": 6.9,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-041",
+    "name": "Hanna Vasylenko",
+    "age": 62,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.608441,
+    "lon": 32.576235,
+    "position_accuracy_m": 7.7,
+    "checkin_status": "NEED_HELP",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-042",
+    "name": "Larysa Kravchenko",
+    "age": 37,
+    "vulnerability_tags": [
+      "child_care"
+    ],
+    "walking_speed_mps": 0.9,
+    "lat": 46.639599,
+    "lon": 32.555897,
+    "position_accuracy_m": 9.7,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 17,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-043",
+    "name": "Taras Klymenko",
+    "age": 76,
+    "vulnerability_tags": [
+      "elderly",
+      "lives_alone"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.639749,
+    "lon": 32.55622,
+    "position_accuracy_m": 4.7,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-044",
+    "name": "Halyna Kharchenko",
+    "age": 56,
+    "vulnerability_tags": [
+      "child_care"
+    ],
+    "walking_speed_mps": 0.9,
+    "lat": 46.628438,
+    "lon": 32.606301,
+    "position_accuracy_m": 3.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-045",
+    "name": "Halyna Rudenko",
+    "age": 85,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.62726,
+    "lon": 32.587926,
+    "position_accuracy_m": 3.8,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-046",
+    "name": "Valentyna Bondarenko",
+    "age": 70,
+    "vulnerability_tags": [
+      "elderly",
+      "lives_alone"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.600122,
+    "lon": 32.551145,
+    "position_accuracy_m": 6.0,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 4,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-047",
+    "name": "Taras Savchenko",
+    "age": 42,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.601548,
+    "lon": 32.55564,
+    "position_accuracy_m": 4.6,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-048",
+    "name": "Vira Rudenko",
+    "age": 73,
+    "vulnerability_tags": [
+      "elderly",
+      "lives_alone"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.627089,
+    "lon": 32.585653,
+    "position_accuracy_m": 3.3,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-049",
+    "name": "Taras Levchenko",
+    "age": 42,
+    "vulnerability_tags": [
+      "oxygen_dependent",
+      "child_care"
+    ],
+    "walking_speed_mps": 0.6,
+    "lat": 46.655626,
+    "lon": 32.550818,
+    "position_accuracy_m": 4.7,
+    "checkin_status": "NEED_HELP",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-050",
+    "name": "Mykola Lysenko",
+    "age": 24,
+    "vulnerability_tags": [
+      "oxygen_dependent"
+    ],
+    "walking_speed_mps": 0.6,
+    "lat": 46.609943,
+    "lon": 32.583282,
+    "position_accuracy_m": 8.4,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 13,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-051",
+    "name": "Ihor Rudenko",
+    "age": 92,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.605336,
+    "lon": 32.575748,
+    "position_accuracy_m": 5.5,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-052",
+    "name": "Nadiia Bondar",
+    "age": 82,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.602023,
+    "lon": 32.555783,
+    "position_accuracy_m": 5.9,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-053",
+    "name": "Liudmyla Rudenko",
+    "age": 65,
+    "vulnerability_tags": [
+      "lives_alone",
+      "dialysis"
+    ],
+    "walking_speed_mps": 0.7,
+    "lat": 46.619358,
+    "lon": 32.603782,
+    "position_accuracy_m": 4.2,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 9,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-054",
+    "name": "Nataliia Ponomarenko",
+    "age": 67,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.622462,
+    "lon": 32.61075,
+    "position_accuracy_m": 3.9,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-055",
+    "name": "Vasyl Tkachenko",
+    "age": 72,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.625258,
+    "lon": 32.597147,
+    "position_accuracy_m": 3.0,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 6,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-056",
+    "name": "Valentyna Ponomarenko",
+    "age": 92,
+    "vulnerability_tags": [
+      "elderly",
+      "wheelchair"
+    ],
+    "walking_speed_mps": 0.5,
+    "lat": 46.627792,
+    "lon": 32.596189,
+    "position_accuracy_m": 9.2,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-057",
+    "name": "Serhii Tkachuk",
+    "age": 49,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.637959,
+    "lon": 32.559313,
+    "position_accuracy_m": 3.1,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-058",
+    "name": "Vira Savchenko",
+    "age": 58,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.632595,
+    "lon": 32.625568,
+    "position_accuracy_m": 7.7,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-059",
+    "name": "Liudmyla Vasylenko",
+    "age": 57,
+    "vulnerability_tags": [
+      "aid_worker"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.626743,
+    "lon": 32.614096,
+    "position_accuracy_m": 6.6,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-060",
+    "name": "Andrii Pavlenko",
+    "age": 72,
+    "vulnerability_tags": [
+      "elderly",
+      "lives_alone"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.639042,
+    "lon": 32.558095,
+    "position_accuracy_m": 4.0,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-061",
+    "name": "Dmytro Tkachenko",
+    "age": 44,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.638933,
+    "lon": 32.558405,
+    "position_accuracy_m": 9.1,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-062",
+    "name": "Valentyna Melnyk",
+    "age": 90,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.640632,
+    "lon": 32.556761,
+    "position_accuracy_m": 7.0,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-063",
+    "name": "Mykola Boyko",
+    "age": 51,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.631302,
+    "lon": 32.602731,
+    "position_accuracy_m": 9.9,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-064",
+    "name": "Serhii Tkachenko",
+    "age": 25,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.650253,
+    "lon": 32.647605,
+    "position_accuracy_m": 5.9,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-065",
+    "name": "Vasyl Levchenko",
+    "age": 18,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.63869,
+    "lon": 32.55851,
+    "position_accuracy_m": 7.8,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-066",
+    "name": "Ihor Kharchenko",
+    "age": 63,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.638259,
+    "lon": 32.557057,
+    "position_accuracy_m": 9.2,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-067",
+    "name": "Oleksandr Marchenko",
+    "age": 43,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.640445,
+    "lon": 32.560888,
+    "position_accuracy_m": 9.7,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-068",
+    "name": "Tetiana Pavlenko",
+    "age": 38,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.628899,
+    "lon": 32.617198,
+    "position_accuracy_m": 9.3,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 9,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-069",
+    "name": "Halyna Shevchenko",
+    "age": 83,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.637775,
+    "lon": 32.558676,
+    "position_accuracy_m": 5.1,
+    "checkin_status": "NEED_HELP",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-070",
+    "name": "Mariia Oliinyk",
+    "age": 34,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.638414,
+    "lon": 32.558377,
+    "position_accuracy_m": 9.0,
+    "checkin_status": "NEED_HELP",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-071",
+    "name": "Pavlo Pavlenko",
+    "age": 59,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.630348,
+    "lon": 32.623901,
+    "position_accuracy_m": 4.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-072",
+    "name": "Oksana Levchenko",
+    "age": 63,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.639819,
+    "lon": 32.55629,
+    "position_accuracy_m": 4.3,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-073",
+    "name": "Yuliia Oliinyk",
+    "age": 88,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.640928,
+    "lon": 32.55913,
+    "position_accuracy_m": 9.1,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 6,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-074",
+    "name": "Liudmyla Tkachuk",
+    "age": 81,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.629882,
+    "lon": 32.618277,
+    "position_accuracy_m": 9.6,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-075",
+    "name": "Bohdan Moroz",
+    "age": 23,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.671084,
+    "lon": 32.682724,
+    "position_accuracy_m": 3.9,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-076",
+    "name": "Viktor Moroz",
+    "age": 84,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.623365,
+    "lon": 32.579491,
+    "position_accuracy_m": 4.5,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 10,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-077",
+    "name": "Nataliia Lysenko",
+    "age": 59,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.660484,
+    "lon": 32.647939,
+    "position_accuracy_m": 5.8,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-078",
+    "name": "Svitlana Bondarenko",
+    "age": 57,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.65405,
+    "lon": 32.569348,
+    "position_accuracy_m": 5.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-079",
+    "name": "Halyna Lysenko",
+    "age": 57,
+    "vulnerability_tags": [
+      "wheelchair"
+    ],
+    "walking_speed_mps": 0.5,
+    "lat": 46.678147,
+    "lon": 32.61969,
+    "position_accuracy_m": 9.5,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-080",
+    "name": "Tetiana Polishchuk",
+    "age": 57,
+    "vulnerability_tags": [
+      "lives_alone",
+      "child_care"
+    ],
+    "walking_speed_mps": 0.9,
+    "lat": 46.638741,
+    "lon": 32.560882,
+    "position_accuracy_m": 4.1,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-081",
+    "name": "Kateryna Polishchuk",
+    "age": 50,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.666224,
+    "lon": 32.609399,
+    "position_accuracy_m": 7.2,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-082",
+    "name": "Volodymyr Kravchenko",
+    "age": 23,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.650135,
+    "lon": 32.576279,
+    "position_accuracy_m": 9.2,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-083",
+    "name": "Larysa Oliinyk",
+    "age": 53,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.647321,
+    "lon": 32.578816,
+    "position_accuracy_m": 8.2,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-084",
+    "name": "Dmytro Marchenko",
+    "age": 47,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.654474,
+    "lon": 32.574543,
+    "position_accuracy_m": 5.9,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-085",
+    "name": "Svitlana Moroz",
+    "age": 48,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.65569,
+    "lon": 32.570002,
+    "position_accuracy_m": 5.3,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-086",
+    "name": "Nataliia Rudenko",
+    "age": 78,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.659148,
+    "lon": 32.576854,
+    "position_accuracy_m": 4.9,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-087",
+    "name": "Yurii Kharchenko",
+    "age": 32,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.659313,
+    "lon": 32.625056,
+    "position_accuracy_m": 9.7,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-088",
+    "name": "Pavlo Klymenko",
+    "age": 61,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.654342,
+    "lon": 32.607364,
+    "position_accuracy_m": 7.8,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-089",
+    "name": "Yuliia Vasylenko",
+    "age": 63,
+    "vulnerability_tags": [
+      "wheelchair"
+    ],
+    "walking_speed_mps": 0.5,
+    "lat": 46.66307,
+    "lon": 32.656443,
+    "position_accuracy_m": 9.6,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 10,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-090",
+    "name": "Volodymyr Petrenko",
+    "age": 51,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.635233,
+    "lon": 32.624095,
+    "position_accuracy_m": 9.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-091",
+    "name": "Svitlana Kuzmenko",
+    "age": 89,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.648421,
+    "lon": 32.5807,
+    "position_accuracy_m": 6.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-092",
+    "name": "Mariia Tkachenko",
+    "age": 87,
+    "vulnerability_tags": [
+      "elderly",
+      "lives_alone"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.656701,
+    "lon": 32.569763,
+    "position_accuracy_m": 7.1,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-093",
+    "name": "Andrii Savchenko",
+    "age": 45,
+    "vulnerability_tags": [
+      "child_care"
+    ],
+    "walking_speed_mps": 0.9,
+    "lat": 46.648531,
+    "lon": 32.589426,
+    "position_accuracy_m": 8.6,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 10,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-094",
+    "name": "Taras Petrenko",
+    "age": 28,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.655543,
+    "lon": 32.567548,
+    "position_accuracy_m": 6.0,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-095",
+    "name": "Vasyl Kuzmenko",
+    "age": 80,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.659759,
+    "lon": 32.62668,
+    "position_accuracy_m": 8.5,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-096",
+    "name": "Oleksandr Klymenko",
+    "age": 36,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.642316,
+    "lon": 32.616559,
+    "position_accuracy_m": 6.5,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-097",
+    "name": "Nadiia Shevchenko",
+    "age": 38,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.667407,
+    "lon": 32.626077,
+    "position_accuracy_m": 9.8,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-098",
+    "name": "Petro Petrenko",
+    "age": 42,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.641666,
+    "lon": 32.599744,
+    "position_accuracy_m": 8.7,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-099",
+    "name": "Maksym Vasylenko",
+    "age": 41,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.665866,
+    "lon": 32.616742,
+    "position_accuracy_m": 9.2,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-100",
+    "name": "Serhii Pavlenko",
+    "age": 86,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.657564,
+    "lon": 32.562588,
+    "position_accuracy_m": 6.1,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-101",
+    "name": "Yurii Shevchuk",
+    "age": 25,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.659414,
+    "lon": 32.609579,
+    "position_accuracy_m": 8.8,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-102",
+    "name": "Taras Tkachenko",
+    "age": 59,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.669338,
+    "lon": 32.63348,
+    "position_accuracy_m": 8.3,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-103",
+    "name": "Halyna Levchenko",
+    "age": 58,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.677322,
+    "lon": 32.647159,
+    "position_accuracy_m": 4.2,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-104",
+    "name": "Hanna Bondarenko",
+    "age": 30,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.650755,
+    "lon": 32.605798,
+    "position_accuracy_m": 9.1,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-105",
+    "name": "Bohdan Oliinyk",
+    "age": 31,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.679539,
+    "lon": 32.622369,
+    "position_accuracy_m": 7.0,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-106",
+    "name": "Liudmyla Shevchenko",
+    "age": 73,
+    "vulnerability_tags": [
+      "elderly",
+      "oxygen_dependent"
+    ],
+    "walking_speed_mps": 0.6,
+    "lat": 46.665282,
+    "lon": 32.625897,
+    "position_accuracy_m": 6.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-107",
+    "name": "Pavlo Polishchuk",
+    "age": 59,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.632721,
+    "lon": 32.586616,
+    "position_accuracy_m": 6.7,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-108",
+    "name": "Nataliia Kharchenko",
+    "age": 30,
+    "vulnerability_tags": [
+      "dialysis"
+    ],
+    "walking_speed_mps": 0.7,
+    "lat": 46.660051,
+    "lon": 32.569537,
+    "position_accuracy_m": 4.2,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-109",
+    "name": "Volodymyr Shevchenko",
+    "age": 41,
+    "vulnerability_tags": [
+      "child_care"
+    ],
+    "walking_speed_mps": 0.9,
+    "lat": 46.646504,
+    "lon": 32.608019,
+    "position_accuracy_m": 4.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-110",
+    "name": "Oleksandr Pavlenko",
+    "age": 40,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.679755,
+    "lon": 32.60295,
+    "position_accuracy_m": 5.2,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-111",
+    "name": "Maksym Polishchuk",
+    "age": 68,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.67313,
+    "lon": 32.679817,
+    "position_accuracy_m": 4.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-112",
+    "name": "Vasyl Lysenko",
+    "age": 78,
+    "vulnerability_tags": [
+      "elderly",
+      "lives_alone"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.644024,
+    "lon": 32.576011,
+    "position_accuracy_m": 3.9,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-113",
+    "name": "Vira Levchenko",
+    "age": 84,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.663232,
+    "lon": 32.642099,
+    "position_accuracy_m": 3.3,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-114",
+    "name": "Mariia Ponomarenko",
+    "age": 33,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.663179,
+    "lon": 32.618263,
+    "position_accuracy_m": 6.5,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-115",
+    "name": "Andrii Melnyk",
+    "age": 48,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.647086,
+    "lon": 32.578373,
+    "position_accuracy_m": 3.7,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-116",
+    "name": "Oleksandr Boyko",
+    "age": 77,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.654141,
+    "lon": 32.572937,
+    "position_accuracy_m": 9.5,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-117",
+    "name": "Serhii Klymenko",
+    "age": 82,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.652032,
+    "lon": 32.603652,
+    "position_accuracy_m": 6.2,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-118",
+    "name": "Pavlo Moroz",
+    "age": 39,
+    "vulnerability_tags": [
+      "child_care"
+    ],
+    "walking_speed_mps": 0.9,
+    "lat": 46.679618,
+    "lon": 32.613658,
+    "position_accuracy_m": 5.7,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-119",
+    "name": "Vira Kharchenko",
+    "age": 67,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.665699,
+    "lon": 32.577745,
+    "position_accuracy_m": 9.5,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-120",
+    "name": "Yurii Lysenko",
+    "age": 31,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.670491,
+    "lon": 32.620709,
+    "position_accuracy_m": 3.3,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-121",
+    "name": "Oksana Moroz",
+    "age": 62,
+    "vulnerability_tags": [
+      "oxygen_dependent"
+    ],
+    "walking_speed_mps": 0.6,
+    "lat": 46.649954,
+    "lon": 32.586476,
+    "position_accuracy_m": 6.5,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-122",
+    "name": "Vira Kravchenko",
+    "age": 33,
+    "vulnerability_tags": [
+      "wheelchair"
+    ],
+    "walking_speed_mps": 0.5,
+    "lat": 46.658787,
+    "lon": 32.643075,
+    "position_accuracy_m": 4.1,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-123",
+    "name": "Iryna Kharchenko",
+    "age": 52,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.641264,
+    "lon": 32.576462,
+    "position_accuracy_m": 7.2,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 18,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-124",
+    "name": "Maksym Kharchenko",
+    "age": 32,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.634604,
+    "lon": 32.608375,
+    "position_accuracy_m": 7.3,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-125",
+    "name": "Yurii Ponomarenko",
+    "age": 86,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.663031,
+    "lon": 32.622825,
+    "position_accuracy_m": 5.0,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-126",
+    "name": "Taras Ponomarenko",
+    "age": 49,
+    "vulnerability_tags": [
+      "oxygen_dependent"
+    ],
+    "walking_speed_mps": 0.6,
+    "lat": 46.643665,
+    "lon": 32.592856,
+    "position_accuracy_m": 7.7,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-127",
+    "name": "Svitlana Tkachenko",
+    "age": 26,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.661982,
+    "lon": 32.56738,
+    "position_accuracy_m": 5.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-128",
+    "name": "Vasyl Kharchenko",
+    "age": 46,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.652312,
+    "lon": 32.564389,
+    "position_accuracy_m": 9.1,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-129",
+    "name": "Mariia Vasylenko",
+    "age": 84,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.653723,
+    "lon": 32.621171,
+    "position_accuracy_m": 9.7,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-130",
+    "name": "Taras Kuzmenko",
+    "age": 65,
+    "vulnerability_tags": [
+      "wheelchair"
+    ],
+    "walking_speed_mps": 0.5,
+    "lat": 46.652205,
+    "lon": 32.564453,
+    "position_accuracy_m": 9.6,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-131",
+    "name": "Andrii Kharchenko",
+    "age": 75,
+    "vulnerability_tags": [
+      "elderly",
+      "lives_alone"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.644663,
+    "lon": 32.608955,
+    "position_accuracy_m": 9.4,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-132",
+    "name": "Iryna Shevchuk",
+    "age": 80,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.666117,
+    "lon": 32.61259,
+    "position_accuracy_m": 5.2,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 6,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-133",
+    "name": "Taras Bondar",
+    "age": 90,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.648254,
+    "lon": 32.579044,
+    "position_accuracy_m": 8.0,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-134",
+    "name": "Bohdan Kravchenko",
+    "age": 58,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.640171,
+    "lon": 32.573642,
+    "position_accuracy_m": 9.3,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-135",
+    "name": "Taras Vasylenko",
+    "age": 80,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.666576,
+    "lon": 32.587186,
+    "position_accuracy_m": 5.5,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-136",
+    "name": "Mariia Kharchenko",
+    "age": 32,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.667153,
+    "lon": 32.597696,
+    "position_accuracy_m": 4.1,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-137",
+    "name": "Valentyna Vasylenko",
+    "age": 47,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.664772,
+    "lon": 32.620315,
+    "position_accuracy_m": 3.3,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-138",
+    "name": "Svitlana Savchenko",
+    "age": 44,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.656338,
+    "lon": 32.628488,
+    "position_accuracy_m": 8.6,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-139",
+    "name": "Petro Vasylenko",
+    "age": 29,
+    "vulnerability_tags": [
+      "child_care"
+    ],
+    "walking_speed_mps": 0.9,
+    "lat": 46.651773,
+    "lon": 32.602555,
+    "position_accuracy_m": 9.6,
+    "checkin_status": "NO_RESPONSE",
+    "checkin_channel": "none",
+    "minutes_silent": 10,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-140",
+    "name": "Larysa Tkachuk",
+    "age": 50,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.633357,
+    "lon": 32.603508,
+    "position_accuracy_m": 6.0,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-141",
+    "name": "Oksana Petrenko",
+    "age": 78,
+    "vulnerability_tags": [
+      "elderly",
+      "lives_alone"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.655389,
+    "lon": 32.566884,
+    "position_accuracy_m": 6.5,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-142",
+    "name": "Dmytro Ponomarenko",
+    "age": 35,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.657353,
+    "lon": 32.564902,
+    "position_accuracy_m": 3.5,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-143",
+    "name": "Hanna Shevchenko",
+    "age": 73,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.636034,
+    "lon": 32.587213,
+    "position_accuracy_m": 9.3,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-144",
+    "name": "Kateryna Vasylenko",
+    "age": 62,
+    "vulnerability_tags": [
+      "lives_alone"
+    ],
+    "walking_speed_mps": 1.2,
+    "lat": 46.677011,
+    "lon": 32.684502,
+    "position_accuracy_m": 6.0,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-145",
+    "name": "Vasyl Vasylenko",
+    "age": 52,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.659421,
+    "lon": 32.647697,
+    "position_accuracy_m": 6.0,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-146",
+    "name": "Taras Shevchenko",
+    "age": 65,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.6332,
+    "lon": 32.589744,
+    "position_accuracy_m": 8.2,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-147",
+    "name": "Nadiia Klymenko",
+    "age": 44,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.6495,
+    "lon": 32.58608,
+    "position_accuracy_m": 4.1,
+    "checkin_status": "SAFE",
+    "checkin_channel": "warden",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-148",
+    "name": "Tetiana Bondar",
+    "age": 27,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.677588,
+    "lon": 32.597249,
+    "position_accuracy_m": 5.5,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-149",
+    "name": "Tetiana Savchenko",
+    "age": 77,
+    "vulnerability_tags": [
+      "elderly"
+    ],
+    "walking_speed_mps": 0.8,
+    "lat": 46.65583,
+    "lon": 32.647385,
+    "position_accuracy_m": 7.9,
+    "checkin_status": "SAFE",
+    "checkin_channel": "cell_sms",
+    "minutes_silent": 0,
+    "synthetic": true
+  },
+  {
+    "person_id": "P-150",
+    "name": "Pavlo Tkachuk",
+    "age": 53,
+    "vulnerability_tags": [],
+    "walking_speed_mps": 1.2,
+    "lat": 46.64791,
+    "lon": 32.630212,
+    "position_accuracy_m": 4.7,
+    "checkin_status": "SAFE",
+    "checkin_channel": "kineis",
+    "minutes_silent": 0,
+    "synthetic": true
+  }
+]
