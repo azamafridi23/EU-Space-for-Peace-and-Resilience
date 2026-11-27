@@ -1,0 +1,201 @@
+# AEGIS-EU: MVP Specification
+
+> Read `0_project_description.md` first for the what and why. This file defines **exactly what to build** for the 48-hour demo.
+
+## 1. Goal
+
+A **3-minute live demo** of one complete loop on a real disaster: **hazard map → ranked rescue queue → red vs. green route**, driven by an operator in a 4-step web console. Reliability beats breadth: every on-screen element must work every time.
+
+## 2. Hard Rules (Do Not Break)
+
+1. **One sector only:** Kherson after the Kakhovka dam breach. No sector switcher.
+2. **Precompute all satellite processing offline.** A seed script writes static files; the backend only loads them and runs triage and routing. **No live Copernicus/CDSE calls while the app runs.**
+3. **No hard-coded metrics.** Every number in the UI (area, percentages, counts, ETAs) comes from computed data. If a value is missing, hide it rather than inventing it.
+4. **Synthetic people data**, labelled "SYNTHETIC" in the UI and marked `"synthetic": true` in the data.
+5. **Galileo is simulated** and must be described accurately in labels and copy:
+   - EWSS *broadcasts the warning* (one-way). Never "EWSS check-in" or "EWSS acknowledgement". Replies come via `cell_sms`, `kineis` or `warden`.
+   - OSNMA status belongs to **responder/convoy receivers** only and is shown as a trust signal. Never "spoof-proof".
+   - Citizens' positions show a **3–10 m** accuracy radius. Never "±0.2 m HAS" for citizens.
+6. **Explainable triage:** every score comes with its per-factor breakdown. Call it a "priority score", not "AI prediction".
+
+## 3. Scope
+
+| Tier | Items |
+| :--- | :--- |
+| **MUST** | Warning button; precomputed hazard scan with evidence tags; triage queue with survivability gap; red vs. green routing; 4-step operator flow; computed KPIs |
+| **SHOULD** | Simple citizen phone card (reply Safe / Need Help / Signal lost → live re-score); `POST /api/citizen-status` |
+| **STRETCH** (max one) | Convoy "Track & Protect" search zone; Sentinel-2 layer; 3D camera fly-to; LLM one-line triage summary |
+| **OUT** | Second sector; live satellite calls; real SMS/Kinéis/Galileo integration; auth; native mobile apps; ML model training |
+
+## 4. Locked Scenario Data
+
+| Item | Value |
+| :--- | :--- |
+| Event | Kakhovka dam breach, **6 June 2023** (exact breach time and Kherson peak-water timing: take from published reports) |
+| Sector bbox `[min_lon, min_lat, max_lon, max_lat]` | `[32.55, 46.58, 32.70, 46.68]` (~11.5 × 11 km, Kherson city + Dnipro floodplain) |
+| Sentinel-1 | Collection `sentinel-1-grd`, IW, VV, `SIGMA0_ELLIPSOID`, orthorectified, ~10 m (1150 × 1110 px) |
+| Before / after | Most recent pass in 2023-05-20 → 2023-06-05 / first pass in 2023-06-06T06:00 → 2023-06-11 |
+| Water rule | VV < **−18 dB** |
+| Verified result (27 Nov 2026) | ~21.5 km² new water in bbox; ~11 km² on the right (city) bank; radar flagged only ~28% of low-lying (< 5 m) city-bank land |
+| DEM | Copernicus DEM GLO-30 via the Sentinel Hub Process API (`type: "dem"`) |
+| Validation reference | UNOSAT flood extent, Kherson Oblast, event `FL20230606UKR`, 10 June 2023 (use CEMS instead if an activation is found) |
+| Roads | OSM drive network for the bbox via `osmnx.graph_from_bbox(..., network_type="drive")` (Overpass) |
+| People placement | Right (city) bank only, weighted toward low-lying districts |
+
+CDSE credentials are in `.env` as `client_id` and `client_secret` (OAuth2 client-credentials at `https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token`; Process API at `https://sh.dataspace.copernicus.eu/api/v1/process`). Used only by the seed script.
+
+## 5. Tech Stack
+
+- **Backend:** Python 3.14, FastAPI, Uvicorn, Pydantic, NumPy, Rasterio, GeoPandas, Shapely, OSMnx, NetworkX. Port `8000`.
+- **Frontend:** React + Vite + TypeScript + Tailwind CSS, MapLibre GL JS via `react-map-gl`, `lucide-react` icons, CARTO dark-matter basemap (`https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json`, no API key). Port `5173`; Vite proxies `/api` and `/static` to `8000`.
+- **No database:** files loaded into memory at startup; demo state held in memory and reset via `/api/reset`.
+
+## 6. Offline Seed Pipeline (`backend/scripts/seed_kherson.py`)
+
+Produces everything in `backend/data/kherson/`:
+
+1. Fetch Sentinel-1 before/after VV (dB) as **GeoTIFF** and the DEM. Export `s1_before.png` / `s1_after.png` overlays and their 4 corner coordinates.
+2. **Radar mask:** `after < -18 && before >= -18` → morphological opening → drop blobs < ~0.5 ha → polygons with `evidence = "radar"`.
+3. **Terrain mask:** choose the peak water level whose DEM-flooded area (cells connected to the river) best matches the radar extent in open areas. Cells below that level that radar missed → `evidence = "terrain"`.
+4. **Time to impact:** raise the water level linearly from normal to peak over the event timeline. `t_impact_min` per cell = minutes after the warning when the level passes the cell's elevation → `t_impact.tif` and a property on hazard polygons.
+5. **Roads:** download and cache `roads.graphml`. **Blocked roads** = edges intersecting the hazard (GeoPandas `sjoin`) → `blocked_roads.geojson`.
+6. **Facilities:** OSM hospitals/clinics + shelters/schools outside the hazard → `facilities.geojson`.
+7. **Synthetic people and responders:** 150 people on OSM residential buildings; ~15 silent inside the hazard; 8 responders. Pick hero `P-001` (Olena Koval, 78, wheelchair user) so that her red route crosses a blocked road and a green route exists.
+8. **Metrics:** compute `metrics.json` (Section 8). IoU with the UNOSAT reference if available, otherwise `null`.
+
+## 7. Operator Flow & API
+
+States: `IDLE → WARNING_RECEIVED → HAZARD_CONFIRMED → CHECK_IN_ACTIVE → RESCUE_DISPATCHED` (Reset returns to `IDLE`).
+
+| Step | Operator action | Endpoint | Returns |
+| :--- | :--- | :--- | :--- |
+| 1 Warning | `Simulate Warning` | `GET /api/sector/kherson` | `sector`, `people` (positions only, status `NOT_ASKED`), `responders`, `facilities` |
+| 2 Verify | `Scan & Verify Sector` | `POST /api/scan` | `hazard` (GeoJSON), `blocked_roads` (GeoJSON), `overlays {before_url, after_url, corners}`, `metrics` |
+| 3 Check-in | `Confirm & Send Warning` | `POST /api/checkin` | `people` with check-in results, `triage_queue` (ranked), `counts` |
+| 4 Dispatch | `Dispatch Nearest Unit` on a card | `POST /api/dispatch {person_id}` | `unit_id`, `red_route`, `green_route` (GeoJSON LineStrings), `blocked_crossed` (count), `eta_min`, `destination_facility` |
+| — | Reset | `POST /api/reset` | `{ok: true}` |
+| SHOULD | Citizen phone card reply | `POST /api/citizen-status {person_id, status, channel}` | Updated `triage_queue` |
+
+Also `GET /api/health`. Static overlays are served from `/static/kherson/...`.
+
+## 8. Data Schemas
+
+**`sector.json`**
+```json
+{"sector_id": "kherson", "name": "Kakhovka Dam Breach → Kherson, 6 Jun 2023",
+ "bbox": [32.55, 46.58, 32.70, 46.68],
+ "overlay_corners": [[32.55, 46.68], [32.70, 46.68], [32.70, 46.58], [32.55, 46.58]],
+ "event": {"date": "2023-06-06", "peak_level_m": null, "hours_to_peak": null}}
+```
+
+**Person (`registered_people.json`)**
+```json
+{"person_id": "P-001", "name": "Olena Koval", "age": 78,
+ "vulnerability_tags": ["wheelchair", "lives_alone"], "walking_speed_mps": 0.45,
+ "lat": 46.62, "lon": 32.60, "position_accuracy_m": 6.0,
+ "checkin_status": "NO_RESPONSE", "checkin_channel": "none", "minutes_silent": 22,
+ "synthetic": true}
+```
+- `vulnerability_tags` ∈ `wheelchair`, `elderly`, `lives_alone`, `oxygen_dependent`, `dialysis`, `child_care`, `aid_worker`
+- `checkin_status` ∈ `NOT_ASKED`, `SAFE`, `NEED_HELP`, `NO_RESPONSE`
+- `checkin_channel` ∈ `cell_sms`, `kineis`, `warden`, `none`
+
+**Responder (`responders.json`)**
+```json
+{"unit_id": "R-03", "type": "ambulance", "lat": 46.65, "lon": 32.61,
+ "position_accuracy_m": 0.3, "osnma_status": "AUTHENTICATED",
+ "kineis_iot_online": true, "status": "AVAILABLE", "synthetic": true}
+```
+- `type` ∈ `ambulance`, `boat`, `warden`, `ngo_team`
+- `osnma_status` ∈ `AUTHENTICATED`, `FAILED`, `UNAVAILABLE`
+- `status` ∈ `AVAILABLE`, `DISPATCHED`
+
+**Hazard feature properties (`hazard.geojson`):** `{"evidence": "radar" | "terrain" | "both", "t_impact_min": 25}`
+
+**`metrics.json`**
+```json
+{"impact_area_km2": 0.0, "radar_confirmed_share": 0.0,
+ "reference_name": "UNOSAT FL20230606UKR", "reference_iou": null,
+ "people_in_zone": 0, "unreachable_high_priority": 0, "verified_units": 0}
+```
+(The zeros are placeholders; all values are filled by the pipeline or backend.)
+
+## 9. Triage Logic (`backend/app/triage.py`)
+
+- **In zone:** person inside a hazard polygon, or within **300 m** of one.
+- **T_impact:** `t_impact_min` at the person's location (0 if already flooded).
+- **T_evacuate:** straight-line distance to the nearest point outside the hazard ÷ `walking_speed_mps`, in minutes (network distance optional later).
+- **Factors** (each 0–1): `hazard` (radar = 1.0, terrain = 0.7, near-zone = 0.4), `vulnerability` (max over tags), `silence` = `min(minutes_silent / 30, 1)`, `no_reply` = 1 if `NO_RESPONSE`, `survivability_gap` = 1 if `T_evacuate > T_impact`.
+- **Score:** `sigmoid(w · factors + b)`. Start with weights `hazard 1.5, vulnerability 1.5, silence 1.0, no_reply 1.0, survivability_gap 2.0`, `b = -3`. Hand-set and tunable; return each factor's contribution as `reasons`.
+- **Status:** `SAFE_CONFIRMED` (replied SAFE, or outside the zone); `UNREACHABLE_HIGH_PRIORITY` (in zone, `NO_RESPONSE`, and score ≥ 0.7 or survivability gap); otherwise `AT_RISK_REACHABLE`. `NEED_HELP` always ranks above `NO_RESPONSE` at an equal score.
+- **Uncertainty:** `HIGH` when `NO_RESPONSE` (state unknown), else `LOW`.
+- **Queue item:** `{person_id, name, age, vulnerability_tags, score, status, uncertainty, reasons: [{factor, value, contribution}], t_evacuate_min, t_impact_min, minutes_silent, checkin_channel}`
+
+## 10. Routing Logic (`backend/app/router.py`)
+
+- Pick the nearest `AVAILABLE` responder with `osnma_status == "AUTHENTICATED"`; show others as "UNVERIFIED".
+- **Red route:** shortest path (by length) on the full graph, responder → person. Report how many blocked edges it crosses.
+- **Green route:** shortest path on the graph with blocked edges removed, responder → person → nearest facility.
+- **ETA:** route length ÷ assumed **25 km/h** (state the assumption in the UI tooltip).
+- If no green route exists, return `green_route: null` and the reason; the UI shows "No safe road route — boat unit needed".
+- Target response time: under 200 ms (graph preloaded).
+
+## 11. UI Layout
+
+```
++--------------------------------------------------------------------------+
+| HEADER: event name (fixed) | step status banner | [Simulate Warning] [Reset] |
+| KPIs: Impact km² | People in zone | Unreachable high-priority | Verified units |
++---------------------------------------------+----------------------------+
+| MAP (MapLibre, dark)                        | ACTION GATE: current step  |
+| Layers: S1 before/after overlay + opacity   | button                     |
+|   Hazard: solid red = radar,                +----------------------------+
+|           hatched = terrain                 | FILTERS: All | Wheelchair/ |
+|   Blocked roads (red) | Facilities          | Med | Silent | Can't Outrun|
+|   People pins by status + accuracy radius   +----------------------------+
+|   Responders (OSNMA badge)                  | PRIORITY RESCUE QUEUE      |
+|   Red dashed = normal route                 | card: name, age, tags,     |
+|   Green solid = safe route                  | score, "why" breakdown,    |
+| Status bar: Radar-confirmed XX% |          | T_evac vs T_impact, silent |
+|   Agreement with UNOSAT XX% (if available)  | min, [Dispatch]            |
++---------------------------------------------+----------------------------+
+| SHOULD: Citizen phone card drawer (EWSS alert text; replies labelled     |
+| "sent via SMS / Kinéis tracker"; "Signal lost" button)                   |
++--------------------------------------------------------------------------+
+```
+A visible "SYNTHETIC DATA" badge sits next to people counts. Clicking a queue card centres the map on that person.
+
+## 12. Folder Structure
+
+```
+backend/
+  app/        main.py, schemas.py, routes.py, triage.py, router.py
+  scripts/    seed_kherson.py
+  tests/      test_triage.py, test_router.py
+  data/kherson/  sector.json, s1_before.png, s1_after.png, hazard.geojson, t_impact.tif,
+                 roads.graphml, blocked_roads.geojson, facilities.geojson,
+                 registered_people.json, responders.json, reference_flood.geojson, metrics.json
+frontend/
+  src/        App.tsx, api.ts, types.ts
+  src/components/  HeaderBar.tsx, KpiStrip.tsx, TacticalMap.tsx, TriageQueue.tsx, MobileDrawer.tsx
+.env (secrets, untracked)   .env.example   .gitignore   pyproject.toml   uv.lock   .python-version
+AGENTS.md   CLAUDE.md   PROGRESS.md   README.md   docs/
+```
+
+## 13. Build Priority
+
+1. Seed pipeline (riskiest; everything depends on its files).
+2. Backend triage + routing + endpoints, with small tests.
+3. Frontend map + 4-step flow.
+4. SHOULD tier (citizen phone card), then at most one STRETCH item.
+
+## 14. Acceptance Criteria (Definition of Done)
+
+- [ ] Steps 1 → 4 click through without errors; Reset returns to a clean state.
+- [ ] The hazard shows radar and terrain evidence differently; the Sentinel-1 overlay lines up with the basemap.
+- [ ] All KPIs and status-bar values come from `metrics.json` or backend computation; no hard-coded numbers.
+- [ ] Olena (`P-001`) ranks #1 after check-in, and her card shows a survivability gap and a reason breakdown.
+- [ ] Her red route crosses at least one blocked road; the green route crosses none and ends at a facility.
+- [ ] No UI text claims EWSS replies, "spoof-proof" positions, or sub-metre accuracy for citizens.
+- [ ] The app runs fully offline from precomputed files (except basemap tiles).
+- [ ] No secrets are committed (`.env` ignored; `.env.example` present).

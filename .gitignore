@@ -1,0 +1,20 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# Raw downloads and scratch outputs (precomputed demo files in backend/data/kherson/ are committed)
+backend/data/raw/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
