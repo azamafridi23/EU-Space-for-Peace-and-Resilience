@@ -39,7 +39,7 @@ An operator console for civil protection agencies and humanitarian NGOs that con
   ```bash
   cd frontend && npm run dev
   ```
-- **Backend tests (API health + offline seed output validation in `backend/tests/test_seed_data.py`):**
+- **Backend tests (`test_health.py`, `test_seed_data.py`, `test_triage.py`, `test_router.py`, `test_api.py`):**
   ```bash
   uv run pytest backend/tests
   ```
@@ -58,6 +58,40 @@ An operator console for civil protection agencies and humanitarian NGOs that con
   ```bash
   uv run python backend/scripts/verify_kherson_flood.py . backend/data/raw/kherson_check
   ```
+
+## Operator Flow API (`http://localhost:8000`)
+
+All sector datasets (`backend/data/kherson/`) load once into memory at FastAPI startup; the running server makes zero external network calls.
+
+| Endpoint | Purpose & Guards |
+| :--- | :--- |
+| `GET /api/health` | Liveness check (`{"status": "ok"}`). |
+| `GET /api/sector/kherson` | **Step 1 — Warning:** returns `sector`, `people` (positions + `NOT_ASKED` only before check-in; full records + triage status after), `responders`, and `facilities`. Never mutates state. |
+| `POST /api/scan` | **Step 2 — Scan & Verify:** unlocks `hazard` and `blocked_roads` GeoJSONs, Sentinel-1 `/static/kherson/s1_{before,after}.png` overlay metadata, and `metrics`. |
+| `POST /api/checkin` | **Step 3 — Check-in & Triage:** unlocks check-in replies, computes the explainable ranked `triage_queue`, `counts`, and updated `metrics` (`409` if called before `/api/scan`). |
+| `POST /api/dispatch` | **Step 4 — Dispatch:** body `{"person_id": "P-001"}`. Selects nearest `AVAILABLE` `AUTHENTICATED` non-boat responder on the safe graph, returning `red_route`, `green_route`, `blocked_crossed`, `eta_min`, `eta_total_min`, `destination_facility`, and `skipped_unverified` (`409` before check-in, `404` on unknown ID; idempotent on repeat calls). If no safe road route exists, it returns `unit_id: null`, `green_route: null`, the reason "No safe road route — boat unit needed" and a `suggested_boat_unit`. |
+| `POST /api/reset` | Resets scan, check-in, and responder `DISPATCHED` states back to `IDLE` (`{"ok": true}`). |
+
+Example 4-step `curl` walkthrough (with the backend running on `:8000`):
+
+```bash
+# 1. Load Kherson sector (positions only, checkin_status = NOT_ASKED)
+curl -s http://localhost:8000/api/sector/kherson | head -c 300
+
+# 2. Scan & verify hazard + blocked roads
+curl -s -X POST http://localhost:8000/api/scan | head -c 300
+
+# 3. Trigger warning & multi-channel check-in -> ranked rescue queue
+curl -s -X POST http://localhost:8000/api/checkin | head -c 400
+
+# 4. Dispatch nearest OSNMA-authenticated responder to hero P-001 (Olena Koval)
+curl -s -X POST http://localhost:8000/api/dispatch \
+  -H "Content-Type: application/json" \
+  -d '{"person_id": "P-001"}' | head -c 400
+
+# Reset back to clean IDLE state
+curl -s -X POST http://localhost:8000/api/reset
+```
 
 ## Scope & Simulation Honesty
 
@@ -84,3 +118,4 @@ An operator console for civil protection agencies and humanitarian NGOs that con
 - [MVP Specification](docs/1_mvp_specification.md)
 - [Phase 0 Explainer — Scaffolding](docs/2_phase0_scaffolding.md)
 - [Phase 1 Explainer — Offline Seed Pipeline](docs/3_phase1_seed_pipeline.md)
+- [Phase 2 Explainer — Backend Triage, Routing & API](docs/4_phase2_backend.md)

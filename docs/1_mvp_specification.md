@@ -79,14 +79,14 @@ States: `IDLE → WARNING_RECEIVED → HAZARD_CONFIRMED → CHECK_IN_ACTIVE → 
 
 | Step | Operator action | Endpoint | Returns |
 | :--- | :--- | :--- | :--- |
-| 1 Warning | `Simulate Warning` | `GET /api/sector/kherson` | `sector`, `people` (positions only, status `NOT_ASKED`), `responders`, `facilities` |
+| 1 Warning | `Simulate Warning` | `GET /api/sector/kherson` | `sector`, `people` (positions only, status `NOT_ASKED` before check-in; full records + `triage_status`, `in_zone`, `score` after), `responders`, `facilities` |
 | 2 Verify | `Scan & Verify Sector` | `POST /api/scan` | `hazard` (GeoJSON), `blocked_roads` (GeoJSON), `overlays {before_url, after_url, corners}`, `metrics` |
-| 3 Check-in | `Confirm & Send Warning` | `POST /api/checkin` | `people` with check-in results, `triage_queue` (ranked), `counts` |
-| 4 Dispatch | `Dispatch Nearest Unit` on a card | `POST /api/dispatch {person_id}` | `unit_id`, `red_route`, `green_route` (GeoJSON LineStrings), `blocked_crossed` (count), `eta_min`, `destination_facility` |
+| 3 Check-in | `Confirm & Send Warning` | `POST /api/checkin` | `people` (with `triage_status`, `in_zone`, `score`), `triage_queue` (ranked), `counts`, `metrics` (with `unreachable_high_priority` filled) |
+| 4 Dispatch | `Dispatch Nearest Unit` on a card | `POST /api/dispatch {person_id}` | `unit_id`, `unit_type`, `red_route`, `green_route` (GeoJSON Features), `green_leg_to_person_m`, `blocked_crossed`, `eta_min`, `eta_total_min`, `eta_assumption`, `destination_facility`, `person_snap_m`, `skipped_unverified`, optional `reason` / `suggested_boat_unit` |
 | — | Reset | `POST /api/reset` | `{ok: true}` |
 | SHOULD | Citizen phone card reply | `POST /api/citizen-status {person_id, status, channel}` | Updated `triage_queue` |
 
-Also `GET /api/health`. Static overlays are served from `/static/kherson/...`.
+Order & error guards: `POST /api/checkin` before `POST /api/scan` returns `409`; `POST /api/dispatch` before `POST /api/checkin` returns `409`; unknown `person_id` returns `404`. `GET /api/sector/kherson` never mutates state, and dispatching the same `person_id` twice is idempotent. Also `GET /api/health`. Static overlays are served from `/static/kherson/...`.
 
 ## 8. Data Schemas
 
@@ -156,21 +156,27 @@ Also `GET /api/health`. Static overlays are served from `/static/kherson/...`.
   - **Mainland safe ground** = the largest 4-connected component of dry land (`~hazard & ~permanent_water & valid`) on the right bank.
   - Dry islands inside the hazard (often DSM rooftops) and the river edge don't count as safe.
   - The seed script precomputes this distance as `evac_dist_m.tif` (float32, metres, S1 grid; 0 on mainland safe ground; Euclidean distance transform with metric pixel spacing). The backend reads the value at the person's location, so Phase 1 and Phase 2 can't disagree.
-- **Factors** (each 0–1): `hazard` (radar or both = 1.0, terrain = 0.7, near-zone = 0.4), `vulnerability` (max over tags), `silence` = `min(minutes_silent / 30, 1)`, `no_reply` = 1 if `NO_RESPONSE`, `survivability_gap` = 1 if `T_evacuate > T_impact`.
-- **Score:** `sigmoid(w · factors + b)`. Start with weights `hazard 1.5, vulnerability 1.5, silence 1.0, no_reply 1.0, survivability_gap 2.0`, `b = -3`. Hand-set and tunable; return each factor's contribution as `reasons`.
-- **Status:** `SAFE_CONFIRMED` (replied SAFE, or outside the zone); `UNREACHABLE_HIGH_PRIORITY` (in zone, `NO_RESPONSE`, and score ≥ 0.7 or survivability gap); otherwise `AT_RISK_REACHABLE`. `NEED_HELP` always ranks above `NO_RESPONSE` at an equal score.
+- **Factors** (each 0–1):
+  - `hazard`: `radar` or `both` polygon = `1.0`, `terrain` polygon = `0.7`, near-zone (≤ 300 m) = `0.4`, out of zone = `0.0`.
+  - `vulnerability`: max over `vulnerability_tags` (`wheelchair 1.0`, `oxygen_dependent 1.0`, `dialysis 0.9`, `elderly 0.6`, `child_care 0.5`, `lives_alone 0.4`, `aid_worker 0.3`; empty = `0.0`).
+  - `silence` = `min(minutes_silent / 30, 1)`.
+  - `no_reply` = `1` if `NO_RESPONSE` else `0`.
+  - `survivability_gap` = `1` if `T_evacuate > T_impact` else `0`.
+- **Score:** `sigmoid(w · factors + b)`. Start with weights `hazard 1.5, vulnerability 1.5, silence 1.0, no_reply 1.0, survivability_gap 2.0`, `b = -3` (rounded to 3 decimals). Hand-set and tunable; return each factor's contribution (`w · value`, rounded to 3 decimals) as `reasons` ordered by contribution descending.
+- **Status:** `SAFE_CONFIRMED` (replied `SAFE`, or outside the zone); `UNREACHABLE_HIGH_PRIORITY` (in zone, `NO_RESPONSE`, and score ≥ 0.7 or survivability gap); otherwise `AT_RISK_REACHABLE`.
+- **Queue membership & sort:** `triage_queue` contains every **in-zone** person whose status is not `SAFE_CONFIRMED`, sorted by `score` descending, then `NEED_HELP` before `NO_RESPONSE`, then `person_id`.
 - **Uncertainty:** `HIGH` when `NO_RESPONSE` (state unknown), else `LOW`.
-- **Queue item:** `{person_id, name, age, vulnerability_tags, score, status, uncertainty, reasons: [{factor, value, contribution}], t_evacuate_min, t_impact_min, minutes_silent, checkin_channel}`
+- **Queue item:** `{person_id, name, age, vulnerability_tags, score, status, uncertainty, reasons: [{factor, value, contribution}], t_evacuate_min, t_impact_min, minutes_silent, checkin_channel, checkin_status, lat, lon, hazard_evidence}` (`T_impact` / `T_evacuate` rounded to 1 decimal; `hazard_evidence` ∈ `radar | terrain | both | near_zone`).
 
 ## 10. Routing Logic (`backend/app/router.py`)
 
-- Pick the nearest `AVAILABLE` responder with `osnma_status == "AUTHENTICATED"` and `type != "boat"` measured by shortest **safe-graph** path length (blocked edges removed) from the responder's node to the person's node; boats are not road-routed and serve as the fallback for `"No safe road route — boat unit needed"`; show non-authenticated units as `"UNVERIFIED"`.
+- Pick the nearest `AVAILABLE` responder with `osnma_status == "AUTHENTICATED"` and `type != "boat"` measured by shortest **safe-graph** path length (blocked edges removed) from the responder's node to the person's node (ties break on `unit_id`); boats are not road-routed and serve as the fallback for `"No safe road route — boat unit needed"`; non-authenticated available road units with a shorter safe distance than the chosen unit are returned in `skipped_unverified` as `"UNVERIFIED"`.
 - **Blocked edges** = the edges in `blocked_roads.geojson`, i.e. flooded at `scenario_now` (§6.5). Edges inside the hazard that will flood later stay routable, so a green route can reach people in the zone before the water does.
-- **Red route:** shortest path (by length) on the full graph, responder → person. Report how many blocked edges it crosses.
-- **Green route:** shortest path on the graph with blocked edges removed, responder → person → nearest facility.
-- **ETA:** route length ÷ assumed **25 km/h** (state the assumption in the UI tooltip).
-- If no green route exists, return `green_route: null` and the reason; the UI shows "No safe road route — boat unit needed".
-- Target response time: under 200 ms (graph preloaded).
+- **Red route:** shortest path (by length) on the full graph, responder → person (GeoJSON Feature with `{length_m}`). Report `blocked_crossed` using the min-length parallel edge key per consecutive node pair.
+- **Green route:** shortest path on the graph with blocked edges removed, responder → person → nearest facility (by safe-graph distance from the person, any facility type), returned as a single GeoJSON Feature (`{length_m}`) plus `green_leg_to_person_m` and `destination_facility {facility_id, name, type}`.
+- **ETA:** `eta_min` (responder → person) and `eta_total_min` (responder → person → facility) = route length ÷ assumed **25 km/h** (1 decimal), accompanied by `eta_assumption: "25 km/h average road speed (assumed)"` and `person_snap_m`.
+- If no green route exists, return `green_route: null`, `reason: "No safe road route — boat unit needed"`, `unit_id: null` and `unit_type: null` (no road unit is sent), the red route from the nearest available authenticated road responder on the full graph for context (that unit is named only in `red_route.properties.unit_id`), and the nearest available `AUTHENTICATED` boat (straight-line metres) as `suggested_boat_unit`. In the current data this applies to `P-046`. If no eligible road responder is available at all, return `unit_id: null` with a `reason`.
+- Dispatched units become `DISPATCHED` until `POST /api/reset`. Target response time: under 200 ms (graph preloaded).
 
 ## 11. UI Layout
 
@@ -201,9 +207,9 @@ A visible "SYNTHETIC DATA" badge sits next to people counts. Clicking a queue ca
 
 ```
 backend/
-  app/        main.py, schemas.py, routes.py, triage.py, router.py
+  app/        main.py, data.py, schemas.py, routes.py, triage.py, router.py
   scripts/    seed_kherson.py
-  tests/      test_triage.py, test_router.py
+  tests/      test_health.py, test_seed_data.py, test_triage.py, test_router.py, test_api.py
   data/kherson/  sector.json, s1_before.png, s1_after.png, hazard.geojson, t_impact.tif, evac_dist_m.tif,
                  roads.graphml, blocked_roads.geojson, facilities.geojson,
                  registered_people.json, responders.json, reference_flood.geojson, metrics.json

@@ -1,8 +1,8 @@
 # Progress
 
 - **Last Updated:** 2026-11-27
-- **Current Phase:** Phase 2 — Backend: Triage & Routing (Sat morning, ~3 h)
-- **Next Up (code):** (1) load all `backend/data/kherson/` files at startup and define Pydantic contracts in `backend/app/schemas.py`; (2) implement `backend/app/triage.py` (in-zone join, `t_impact.tif` + `evac_dist_m.tif` lookups, explainable factor breakdown) and `backend/app/router.py` (nearest OSNMA-authenticated road responder, red vs. green routes, 25 km/h ETA); (3) wire `/api/sector/kherson`, `/api/scan`, `/api/checkin`, `/api/dispatch`, `/api/reset` in `backend/app/routes.py` with `< 200 ms` tests.
+- **Current Phase:** Phase 3 — Frontend: Map & 4-Step Flow (Sat afternoon/evening, ~4–5 h)
+- **Next Up (code):** (1) define `frontend/src/types.ts` and `frontend/src/api.ts` matching `backend/app/schemas.py`; (2) build `HeaderBar`, `KpiStrip`, `TacticalMap` (CARTO dark-matter + S1 before/after opacity slider + radar/terrain hazard + blocked roads + people accuracy circles + OSNMA responders + red/green routes), and `TriageQueue` (filters, per-factor "why" breakdown, Dispatch); (3) wire the 5-state operator flow and Reset in `App.tsx`.
 - **Next Up (admin, user):** At the 18:10 briefing, confirm the judging criteria, whether pre-weekend code is allowed, and Kinéis sandbox access. Confirm all teammates are registered under `Italy` on TAIKAI. Confirm the Kherson gauge hours (6 June 04:00 at 0.31 m, 8 June 03:00 at 5.68 m) from a source we can read (ResearchGate 373313347 blocked automated fetches; Truth Hounds rate-limited).
 
 ---
@@ -16,8 +16,8 @@
 | **Scenario** | Kakhovka dam breach → Kherson, 6 June 2023, bbox `[32.55, 46.58, 32.70, 46.68]`, one sector only | Seeded (`scenario_now = 2023-06-06T18:00:00+03:00`; 18.28 km² raw S1 new water) |
 | **Hazard** | Sentinel-1 radar mask + Copernicus GLO-30 spill-level terrain mask (+5.37 m gauge rise), tagged by evidence; $T_{\text{impact}}$ from linear 47 h rise | Precomputed (`65.94 km²` total, `14.39 km²` city bank) |
 | **Confidence** | Computed only: radar-confirmed share + IoU vs. UNOSAT ICEYE reference. No hard-coded numbers | Precomputed (`radar_confirmed_share = 0.101`, `reference_iou = 0.893`, `radar_recall_city_bank = 1.0`) |
-| **Triage** | Explainable rule-based priority score with survivability gap | Not built |
-| **Routing** | Red (full graph) vs. green (blocked edges removed) for the nearest OSNMA-trusted responder | Not built |
+| **Triage** | Explainable rule-based priority score with survivability gap | Built & tested (`P-001` ranks #1 at `0.964`, `26` queued, `4` `UNREACHABLE_HIGH_PRIORITY`) |
+| **Routing** | Red (full graph) vs. green (blocked edges removed) for the nearest OSNMA-trusted responder | Built & tested (`R-06 → P-001 → F-10`, `eta_min = 14.7 min`, median `6.5 ms`) |
 
 **Scope tiers:** MUST = warning, hazard scan, triage, routing, 4-step flow · SHOULD = citizen phone card · STRETCH (max one) = convoy search zone / Sentinel-2 / 3D camera / LLM summary.
 
@@ -67,11 +67,11 @@
 - [x] Quick visual check: hazard sits along the Dnipro's low-lying districts; blocked roads look plausible
 
 ## Phase 2 — Backend: Triage & Routing (Sat morning, ~3 h)
-- [ ] Load all `data/kherson/` files at startup; Pydantic schemas match the spec
-- [ ] `triage.py`: in-zone join, $T_{\text{impact}}$ lookup, $T_{\text{evac}}$, factor scores with reasons, status + uncertainty
-- [ ] `router.py`: nearest OSNMA-authenticated responder; red vs. green routes; ETA at 25 km/h; "no safe road route" case
-- [ ] Endpoints: `/api/sector/kherson`, `/api/scan`, `/api/checkin`, `/api/dispatch`, `/api/reset`
-- [ ] Tests: hero ranks #1; the green route avoids every blocked edge; dispatch < 200 ms
+- [x] Load all `data/kherson/` files at startup; Pydantic schemas match the spec
+- [x] `triage.py`: in-zone join, $T_{\text{impact}}$ lookup, $T_{\text{evac}}$, factor scores with reasons, status + uncertainty
+- [x] `router.py`: nearest OSNMA-authenticated responder; red vs. green routes; ETA at 25 km/h; "no safe road route" case
+- [x] Endpoints: `/api/sector/kherson`, `/api/scan`, `/api/checkin`, `/api/dispatch`, `/api/reset`
+- [x] Tests: hero ranks #1; the green route avoids every blocked edge; dispatch < 200 ms
 
 ## Phase 3 — Frontend: Map & 4-Step Flow (Sat afternoon/evening, ~4–5 h)
 - [ ] `HeaderBar` (fixed event title, Simulate Warning, Reset) + `KpiStrip` (API values only)
@@ -97,6 +97,7 @@
 ---
 
 ## Changelog
+- **2026-11-27:** Completed **Phase 2 — Backend: Triage & Routing** ([docs/4_phase2_backend.md](docs/4_phase2_backend.md)): implemented startup loader (`data.py`, `453.9 ms`), Pydantic v2 contracts (`schemas.py`), pure explainable priority scoring (`triage.py`), damage-aware OSNMA-filtered routing (`router.py`), and stateful `/api/*` endpoints with 409/404 guards (`routes.py`, `main.py`), verified by `18` offline tests (`~2.0 s`). Measured results: hero `P-001` ranks `#1` (`score = 0.964`, `T_impact = 58.5 min`, `T_evacuate = 105.5 min`, `UNREACHABLE_HIGH_PRIORITY`); `26` residents queued (`4` `UNREACHABLE_HIGH_PRIORITY`, `22` `AT_RISK_REACHABLE`, `124` `SAFE_CONFIRMED`); `P-001` dispatch selects `R-06` (`6,113.1 m` safe leg / `14.7 min` ETA at 25 km/h, `11,902.0 m` total / `28.6 min` → `F-10`, vs. `5,955.1 m` red route crossing `1` blocked edge) in `6.52 ms` median (`6.68 ms` max).
 - **2026-11-27:** Completed **Phase 1 — Offline Seed Pipeline: Kherson** ([docs/3_phase1_seed_pipeline.md](docs/3_phase1_seed_pipeline.md)): built `backend/scripts/seed_kherson.py` and `backend/tests/test_seed_data.py` (`8 passed` in `1.46 s`; warm-cache rerun `22.6 s` with zero network calls). Key run numbers: pinned S1 raw new water `18.28 km²` (`2.39 km²` city bank), cleaned `R` `6.65 km²` (`0.32 km²` city bank); `normal_level_m = 0.00 m`, `peak_level_m = 5.37 m` (AWS GLO-30 + 5.37 m gauge rise), `radar_recall_city_bank = 1.000`; combined hazard `65.94 km²` (`14.39 km²` city bank), independent UNOSAT ICEYE `reference_iou = 0.893` (`0.736` city bank); hourly search picked `scenario_now = 2023-06-06T18:00:00+03:00` (`61.5%` flooded now, `16` blocked road edges / `4.39 km`, `95` facilities); hero `P-001` (`t_impact = 58.5 min`, `T_evacuate = 105.5 min`, 37 m from her route's end node, responder `R-06` reaches her in ~15 min on the safe route, red crosses `1` blocked edge, green `11.90 km` → `F-10`). Review fixes: the hero must be ≤ 100 m from a road node (she was 453 m away), so the hero `T_impact` window widened from 15–45 to 10–60 min; the green-route test now checks nodes against `t_impact.tif`; explainer overclaims corrected.
 - **2026-11-27:** Completed **Phase 0 — Scaffolding** ([docs/2_phase0_scaffolding.md](docs/2_phase0_scaffolding.md)): initialized Python 3.14 `uv` workspace with geospatial + FastAPI stack (`backend/app/main.py` with `GET /api/health` and `/static` mount, plus `pytest` checks), scaffolded Vite + React + TypeScript + Tailwind CSS v4 + MapLibre GL frontend with `/api` and `/static` proxies, verified both servers and builds, and wrote `README.md`.
 - **2026-11-27:** Resolved pre-Phase-1 spec gaps:
