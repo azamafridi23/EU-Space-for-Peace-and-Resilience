@@ -1,8 +1,8 @@
 # Progress
 
 - **Last Updated:** 2026-11-27
-- **Current Phase:** Phase 0 — Scaffolding (starts after the Friday 18:00 kick-off)
-- **Next Up (code):** (1) scaffold `backend/` + `frontend/` with a `uv` env and Vite app; (2) write `backend/scripts/seed_kherson.py`, starting from the existing Sentinel-1 flood check; (3) download and cache the Kherson road graph.
+- **Current Phase:** Phase 1 — Offline Seed Pipeline: Kherson (Fri night, ~3–4 h, highest risk)
+- **Next Up (code):** (1) write `backend/scripts/seed_kherson.py`, starting from `backend/scripts/verify_kherson_flood.py` (pinned Sentinel-1 pair + bilinear DEM + radar/terrain masks + `t_impact.tif`); (2) download and cache Kherson `roads.graphml`, `blocked_roads.geojson`, and `facilities.geojson`; (3) place 150 synthetic people (hero `P-001` by constraint search), 8 responders, and compute `metrics.json`.
 - **Next Up (admin, user):** At the 18:10 briefing, confirm the judging criteria, whether pre-weekend code is allowed, and Kinéis sandbox access. Confirm all teammates are registered under `Italy` on TAIKAI. Download the UNOSAT Kherson flood extent (`FL20230606UKR`). Confirm the Kherson gauge hours (6 June 04:00 at 0.31 m, 8 June 03:00 at 5.68 m) from a source we can read (ResearchGate 373313347 blocked automated fetches; Truth Hounds rate-limited).
 
 ---
@@ -49,11 +49,11 @@
 - [ ] Confirm all teammates are registered under the `Italy` location on TAIKAI
 
 ## Phase 0 — Scaffolding (Fri evening, ~20 min)
-- [ ] Create the repo layout, `git init`, `.gitignore` (`.env`, `.venv`, `node_modules`, `dist`, `__pycache__`, `backend/data/raw/`), `.env.example`
-- [ ] Set up `uv` (Python 3.14) and add the backend dependencies
-- [ ] Scaffold Vite + React + TS + Tailwind; install `maplibre-gl`, `react-map-gl`, `lucide-react`; configure the `/api` + `/static` proxy
-- [ ] `GET /api/health` returns OK; the Vite page loads
-- [ ] Write the first `README.md` with run commands
+- [x] Create the repo layout, `git init`, `.gitignore` (`.env`, `.venv`, `node_modules`, `dist`, `__pycache__`, `backend/data/raw/`), `.env.example`
+- [x] Set up `uv` (Python 3.14) and add the backend dependencies
+- [x] Scaffold Vite + React + TS + Tailwind; install `maplibre-gl`, `react-map-gl`, `lucide-react`; configure the `/api` + `/static` proxy
+- [x] `GET /api/health` returns OK; the Vite page loads
+- [x] Write the first `README.md` with run commands
 
 ## Phase 1 — Offline Seed Pipeline: Kherson (Fri night, ~3–4 h, highest risk)
 - [ ] Sentinel-1 before/after VV (dB) as GeoTIFF + PNG overlays with corner coordinates
@@ -97,6 +97,7 @@
 ---
 
 ## Changelog
+- **2026-11-27:** Completed **Phase 0 — Scaffolding** ([docs/2_phase0_scaffolding.md](docs/2_phase0_scaffolding.md)): initialized Python 3.14 `uv` workspace with geospatial + FastAPI stack (`backend/app/main.py` with `GET /api/health` and `/static` mount, plus `pytest` checks), scaffolded Vite + React + TypeScript + Tailwind CSS v4 + MapLibre GL frontend with `/api` and `/static` proxies, verified both servers and builds, and wrote `README.md`.
 - **2026-11-27:** Resolved pre-Phase-1 spec gaps:
   - blocked roads = edges flooded at a labelled `scenario_now` (option a), so green routes can reach people in the zone;
   - linear 47 h rise model anchored to the Kherson gauge timing;

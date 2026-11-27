@@ -9,6 +9,7 @@ __pycache__/
 
 # Node / frontend
 node_modules/
+dist/
 frontend/dist/
 
 # Raw downloads and scratch outputs (precomputed demo files in backend/data/kherson/ are committed)
