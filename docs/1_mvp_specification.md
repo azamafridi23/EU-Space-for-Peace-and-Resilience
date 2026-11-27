@@ -175,7 +175,7 @@ Order & error guards: `POST /api/checkin` before `POST /api/scan` returns `409`;
 - **Red route:** shortest path (by length) on the full graph, responder → person (GeoJSON Feature with `{length_m}`). Report `blocked_crossed` using the min-length parallel edge key per consecutive node pair.
 - **Green route:** shortest path on the graph with blocked edges removed, responder → person → nearest facility (by safe-graph distance from the person, any facility type), returned as a single GeoJSON Feature (`{length_m}`) plus `green_leg_to_person_m` and `destination_facility {facility_id, name, type}`.
 - **ETA:** `eta_min` (responder → person) and `eta_total_min` (responder → person → facility) = route length ÷ assumed **25 km/h** (1 decimal), accompanied by `eta_assumption: "25 km/h average road speed (assumed)"` and `person_snap_m`.
-- If no green route exists, return `green_route: null`, `reason: "No safe road route — boat unit needed"`, `unit_id: null` and `unit_type: null` (no road unit is sent), the red route from the nearest available authenticated road responder on the full graph for context (that unit is named only in `red_route.properties.unit_id`), and the nearest available `AUTHENTICATED` boat (straight-line metres) as `suggested_boat_unit`. In the current data this applies to `P-046`. If no eligible road responder is available at all, return `unit_id: null` with a `reason`.
+- If no green route exists, return `green_route: null`, `reason: "No safe road route — boat unit needed"`, the red route from the nearest available authenticated road responder on the full graph, and the nearest available `AUTHENTICATED` boat (straight-line metres) as `suggested_boat_unit`. If no eligible road responder is available at all, return `unit_id: null` with a `reason`.
 - Dispatched units become `DISPATCHED` until `POST /api/reset`. Target response time: under 200 ms (graph preloaded).
 
 ## 11. UI Layout
@@ -214,8 +214,8 @@ backend/
                  roads.graphml, blocked_roads.geojson, facilities.geojson,
                  registered_people.json, responders.json, reference_flood.geojson, metrics.json
 frontend/
-  src/        App.tsx, api.ts, types.ts
-  src/components/  HeaderBar.tsx, KpiStrip.tsx, TacticalMap.tsx, TriageQueue.tsx, MobileDrawer.tsx
+  src/        App.tsx, api.ts, types.ts, format.ts
+  src/components/  HeaderBar.tsx, KpiStrip.tsx, TacticalMap.tsx, MapLegend.tsx, TriageQueue.tsx, DispatchPanel.tsx, MobileDrawer.tsx
 .env (secrets, untracked)   .env.example   .gitignore   pyproject.toml   uv.lock   .python-version
 AGENTS.md   CLAUDE.md   PROGRESS.md   README.md   docs/
 ```

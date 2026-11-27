@@ -1,8 +1,8 @@
 # Progress
 
 - **Last Updated:** 2026-11-27
-- **Current Phase:** Phase 3 — Frontend: Map & 4-Step Flow (Sat afternoon/evening, ~4–5 h)
-- **Next Up (code):** (1) define `frontend/src/types.ts` and `frontend/src/api.ts` matching `backend/app/schemas.py`; (2) build `HeaderBar`, `KpiStrip`, `TacticalMap` (CARTO dark-matter + S1 before/after opacity slider + radar/terrain hazard + blocked roads + people accuracy circles + OSNMA responders + red/green routes), and `TriageQueue` (filters, per-factor "why" breakdown, Dispatch); (3) wire the 5-state operator flow and Reset in `App.tsx`.
+- **Current Phase:** Phase 3 — Frontend: Map & 4-Step Flow (code complete; awaiting Sat ~22:00 visual checkpoint)
+- **Next Up (code):** Walk through the manual browser checklist in `docs/5_phase3_frontend.md` on `http://localhost:5173` (`1440×900` and `1280×720`, plus offline basemap check) to sign off the Sat ~22:00 MUST checkpoint before starting Phase 4 (`MobileDrawer.tsx` + `POST /api/citizen-status`).
 - **Next Up (admin, user):** At the 18:10 briefing, confirm the judging criteria, whether pre-weekend code is allowed, and Kinéis sandbox access. Confirm all teammates are registered under `Italy` on TAIKAI. Confirm the Kherson gauge hours (6 June 04:00 at 0.31 m, 8 June 03:00 at 5.68 m) from a source we can read (ResearchGate 373313347 blocked automated fetches; Truth Hounds rate-limited).
 
 ---
@@ -74,11 +74,11 @@
 - [x] Tests: hero ranks #1; the green route avoids every blocked edge; dispatch < 200 ms
 
 ## Phase 3 — Frontend: Map & 4-Step Flow (Sat afternoon/evening, ~4–5 h)
-- [ ] `HeaderBar` (fixed event title, Simulate Warning, Reset) + `KpiStrip` (API values only)
-- [ ] `TacticalMap`: dark basemap, Sentinel-1 overlay + opacity slider, hazard by evidence, blocked roads, people with accuracy radius, responders, routes
-- [ ] `TriageQueue`: filters, cards with the "why" breakdown, Dispatch button
-- [ ] `App.tsx` state machine `IDLE → WARNING_RECEIVED → HAZARD_CONFIRMED → CHECK_IN_ACTIVE → RESCUE_DISPATCHED`; Reset works
-- [ ] "SYNTHETIC DATA" badge visible
+- [x] `HeaderBar` (fixed event title, Simulate Warning, Reset) + `KpiStrip` (API values only)
+- [x] `TacticalMap`: dark basemap, Sentinel-1 overlay + opacity slider, hazard by evidence, blocked roads, people with accuracy radius, responders, routes
+- [x] `TriageQueue`: filters, cards with the "why" breakdown, Dispatch button
+- [x] `App.tsx` state machine `IDLE → WARNING_RECEIVED → HAZARD_CONFIRMED → CHECK_IN_ACTIVE → RESCUE_DISPATCHED`; Reset works
+- [x] "SYNTHETIC DATA" badge visible
 - [ ] **Sat ~22:00 checkpoint:** all MUST acceptance criteria in the spec pass
 
 ## Phase 4 — SHOULD / STRETCH (only after the checkpoint passes)
@@ -97,6 +97,7 @@
 ---
 
 ## Changelog
+- **2026-11-27:** Completed **Phase 3 — Frontend: Map & 4-Step Flow** ([docs/5_phase3_frontend.md](docs/5_phase3_frontend.md)): built strict TypeScript contracts and API client (`types.ts`, `api.ts`, `format.ts`), operator UI components (`HeaderBar.tsx`, `KpiStrip.tsx`, `MapLegend.tsx`, `DispatchPanel.tsx`, `TriageQueue.tsx`, `TacticalMap.tsx`), and the 5-state `useReducer` console (`App.tsx`) with mount-time backend reset sync and offline CARTO basemap fallback. Verified via `npm run build` (`180 ms`), `oxlint` (`0 warnings, 0 errors`), `pytest` (`18 passed`), full 4-step + `P-046` boat-fallback `curl` proxy checks through `:5173`, and zero matches on forbidden wording or hard-coded metric literals. Review fix: the map rendered blank because MapLibre's Web Worker failed to load under Vite; it is now served as a static file (`vite.config.ts` plugin + `setWorkerUrl`). Verified in headless Chrome (dev and production build): all layers render through all 4 steps, with no console errors. Also collapsed the legend by default, drew the red route above the green one, and fixed the Unreachable KPI subtitle.
 - **2026-11-27:** Completed **Phase 2 — Backend: Triage & Routing** ([docs/4_phase2_backend.md](docs/4_phase2_backend.md)): implemented startup loader (`data.py`, `453.9 ms`), Pydantic v2 contracts (`schemas.py`), pure explainable priority scoring (`triage.py`), damage-aware OSNMA-filtered routing (`router.py`), and stateful `/api/*` endpoints with 409/404 guards (`routes.py`, `main.py`), verified by `18` offline tests (`~2.0 s`). Measured results: hero `P-001` ranks `#1` (`score = 0.964`, `T_impact = 58.5 min`, `T_evacuate = 105.5 min`, `UNREACHABLE_HIGH_PRIORITY`); `26` residents queued (`4` `UNREACHABLE_HIGH_PRIORITY`, `22` `AT_RISK_REACHABLE`, `124` `SAFE_CONFIRMED`); `P-001` dispatch selects `R-06` (`6,113.1 m` safe leg / `14.7 min` ETA at 25 km/h, `11,902.0 m` total / `28.6 min` → `F-10`, vs. `5,955.1 m` red route crossing `1` blocked edge) in `6.52 ms` median (`6.68 ms` max).
 - **2026-11-27:** Completed **Phase 1 — Offline Seed Pipeline: Kherson** ([docs/3_phase1_seed_pipeline.md](docs/3_phase1_seed_pipeline.md)): built `backend/scripts/seed_kherson.py` and `backend/tests/test_seed_data.py` (`8 passed` in `1.46 s`; warm-cache rerun `22.6 s` with zero network calls). Key run numbers: pinned S1 raw new water `18.28 km²` (`2.39 km²` city bank), cleaned `R` `6.65 km²` (`0.32 km²` city bank); `normal_level_m = 0.00 m`, `peak_level_m = 5.37 m` (AWS GLO-30 + 5.37 m gauge rise), `radar_recall_city_bank = 1.000`; combined hazard `65.94 km²` (`14.39 km²` city bank), independent UNOSAT ICEYE `reference_iou = 0.893` (`0.736` city bank); hourly search picked `scenario_now = 2023-06-06T18:00:00+03:00` (`61.5%` flooded now, `16` blocked road edges / `4.39 km`, `95` facilities); hero `P-001` (`t_impact = 58.5 min`, `T_evacuate = 105.5 min`, 37 m from her route's end node, responder `R-06` reaches her in ~15 min on the safe route, red crosses `1` blocked edge, green `11.90 km` → `F-10`). Review fixes: the hero must be ≤ 100 m from a road node (she was 453 m away), so the hero `T_impact` window widened from 15–45 to 10–60 min; the green-route test now checks nodes against `t_impact.tif`; explainer overclaims corrected.
 - **2026-11-27:** Completed **Phase 0 — Scaffolding** ([docs/2_phase0_scaffolding.md](docs/2_phase0_scaffolding.md)): initialized Python 3.14 `uv` workspace with geospatial + FastAPI stack (`backend/app/main.py` with `GET /api/health` and `/static` mount, plus `pytest` checks), scaffolded Vite + React + TypeScript + Tailwind CSS v4 + MapLibre GL frontend with `/api` and `/static` proxies, verified both servers and builds, and wrote `README.md`.

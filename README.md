@@ -31,14 +31,24 @@ An operator console for civil protection agencies and humanitarian NGOs that con
 
 ## Run Commands
 
-- **Backend API (`http://localhost:8000`, `GET /api/health`):**
-  ```bash
-  uv run uvicorn app.main:app --reload --app-dir backend --port 8000
-  ```
-- **Frontend dev server (`http://localhost:5173`):**
-  ```bash
-  cd frontend && npm run dev
-  ```
+### Live Demo (Two Terminals)
+
+1. **Terminal 1 — Backend API (`http://localhost:8000`):**
+   ```bash
+   uv run uvicorn app.main:app --reload --app-dir backend --port 8000
+   ```
+2. **Terminal 2 — Frontend console (`http://localhost:5173`, proxies `/api` and `/static` to `:8000`):**
+   ```bash
+   cd frontend && npm run dev
+   ```
+3. **4-Step Demo Click Path** (open `http://localhost:5173` on a `1440×900` or `1280×720` display):
+   - **Step 1 — Simulate Warning** (header or right-panel action gate): loads the Kherson sector (`Scenario time: 6 Jun 2023, 18:00 (Kyiv time)`), 150 synthetic resident positions (`NOT_ASKED`, personal details locked), 8 responder units with Galileo OSNMA badges, and 95 unverified medical/shelter facilities.
+   - **Step 2 — Scan & Verify Sector**: overlays precomputed Sentinel-1 VV radar imagery (Before/After toggle + opacity slider), flood polygons styled by evidence (solid red for Sentinel-1 radar, diagonal hatch for elevation-model prediction), 16 flooded road segments, KPI strip values, and the UNOSAT ICEYE validation status bar.
+   - **Step 3 — Confirm & Send Warning**: simulates a one-way Galileo EWSS area broadcast and multi-channel replies (`via SMS`, `via Kinéis tracker`, `via warden`), colours map pins by triage status, and populates the 26-person Priority Rescue Queue (`Olena Koval` ranks `#1` at `0.96` with survivability gap `Needs ≈ 105 min to reach dry ground · water arrives ≈ 60 min` and per-factor "Why ranked here" bars). Use the filter chips (`All`, `Wheelchair / Med`, `Silent`, `Can't Outrun`) or click any card/pin to fly to a resident.
+   - **Step 4 — Dispatch Nearest Unit**: computes and fits both the dashed red shortest route (crossing flooded streets) and the solid green flood-safe detour (`R-06` → resident → facility `F-10`). Dispatching `P-046` demonstrates the amber **"No safe road route — boat unit needed"** fallback (`R-05` suggested). Click **Reset** in the header at any point to clear backend and client state back to standby.
+
+### Verification & Offline Scripts
+
 - **Backend tests (`test_health.py`, `test_seed_data.py`, `test_triage.py`, `test_router.py`, `test_api.py`):**
   ```bash
   uv run pytest backend/tests
@@ -119,3 +129,4 @@ curl -s -X POST http://localhost:8000/api/reset
 - [Phase 0 Explainer — Scaffolding](docs/2_phase0_scaffolding.md)
 - [Phase 1 Explainer — Offline Seed Pipeline](docs/3_phase1_seed_pipeline.md)
 - [Phase 2 Explainer — Backend Triage, Routing & API](docs/4_phase2_backend.md)
+- [Phase 3 Explainer — Frontend Map & 4-Step Operator Flow](docs/5_phase3_frontend.md)
