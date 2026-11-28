@@ -2,8 +2,8 @@
 
 - **Last Updated:** 2026-11-28
 - **Branch:** `phase4` (`main` = demo-safe; tag `checkpoint-must` = MUST tier verified)
-- **Current Phase:** Phase 4b — AI agent layer (STRETCH) implemented (`4b.1`–`4b.8` complete; awaiting `4b.9` user review & browser sign-off). Phase 4a (SHOULD) is committed (`81d1682`)
-- **Next Up (code):** user review + visual browser click-through (`4b.9`), then Phase 5 merge (`phase4` → `main`), pitch deck, and submission.
+- **Current Phase:** Phase 5 — Pitch, freeze & submission. Phase 4b (STRETCH, AI agent layer) is done, reviewed and committed (`bc5f547`); Phase 4a (SHOULD) committed (`81d1682`)
+- **Next Up (code):** Phase 5 merge (`phase4` → `main`, tag `demo-final`) after a full verification of both modes; Phase 4c only if time allows. Then pitch deck and submission.
 - **Next Up (admin, user):**
   - put an `ANTHROPIC_API_KEY` in `.env` for development and the demo (without one, agents run in rule-based fallback mode);
   - confirm the judging criteria, whether pre-weekend code is allowed, and Kinéis sandbox access; confirm all teammates are registered under `Italy` on TAIKAI;
@@ -113,7 +113,7 @@
 - [x] **4b.6 Frontend:** Manual / AI Agents mode switch, `AlertInbox`, verdict map markers, `PlanReview` (accept/modify/reject, execute), `AgentActivityLog`, engine badge
 - [x] **4b.7 Tests & checks:** offline test suite (rules mode + fake model), manual-flow regression, wording grep, secret check
 - [x] **4b.8 Docs:** spec §16 (+ §3, §12, §15), `AGENTS.md`, `README.md`, explainer `docs/7_phase4b_ai_agents.md` with the "what's real-time" table
-- [ ] **4b.9 Review:** Claude review + browser click-through of AI Agents mode (rules mode and, if a key is present, LLM mode)
+- [x] **4b.9 Review:** Claude review + browser click-through of AI Agents mode (rules mode and, if a key is present, LLM mode)
 
 ## Phase 4c — Optional (only if 4b is done and stable)
 - [ ] SSE live streaming of the agent activity log
@@ -141,6 +141,7 @@
 ---
 
 ## Changelog
+- **2026-11-28:** **Phase 4b done.** `4b.9` signed off: Claude review fixes committed in `bc5f547`, and the user completed the browser click-through of AI Agents mode. Next: Phase 5.
 - **2026-11-28:** Phase 4b review fixes: `allocate_plan_steps()` now always assigns the nearest still-available OSNMA-authenticated unit in priority order (an agent-suggested unit is only recorded in `allocation_notes`; a live run had picked the slower `R-08` over `R-01` for `P-034`); `/api/agents/plan/execute` pre-checks every accepted step and returns `409 "Plan is out of date"` with nothing dispatched instead of half-executing; the rules-mode `UNCONFIRMED` explanation is built from the evidence values; the ICEYE timing note is corrected to ~21 h after `scenario_now` / ~11 h before the crest (also spec §4); spec §16 aligned with the implemented verdict thresholds, weights, merge rule, effort levels and endpoint guards; explainer inbox table (radii, `A-01` = `official`) and judge answers corrected. `34` tests pass.
 - **2026-11-28:** Completed **Phase 4b — AI Agent Layer (STRETCH tier)** ([docs/7_phase4b_ai_agents.md](docs/7_phase4b_ai_agents.md)) on branch `phase4`: added Step 11 evidence rasters (`s1_vv_db.tif`, `urban_mask.tif`, `dem_spill.tif`) with all `13` existing `backend/data/kherson/` files verified `shasum -a 256` byte-identical, plus `seed_alerts.py` → `alerts.json` (`6` simulated alerts `A-01`..`A-06`); implemented `backend/app/agents/` (`10` tools with live-mode docstrings, deterministic verdict/credibility/allocation rules, parallel `VerificationNote` agent, `create_agent` Supervisor + `@tool` Flood Response specialist registry on `claude-opus-5-5` with `ProviderStrategy` and automatic `rules` fallback, and `6` `/api/agents/*` endpoints); and built the `Manual | AI Agents` UI (`HeaderBar`, `AlertInbox`, `PlanReview`, `AgentActivityLog`, `AgentsPanel`, verdict map markers + radius circles, S1 replay note). Verified via `32` offline `pytest` tests (`7.03 s`), `npm run build` (`226 ms`) + `oxlint` (`0 warnings, 0 errors`), wording/secret checks, `rules`-mode transcript, and a live `claude-opus-5-5` (`llm`-mode) proxy run (`POST /api/agents/verify` in `5.62 s` and `POST /api/agents/plan` in `28.14 s` with `0` fallbacks, executing `S-1` `R-06 → P-001 → F-10`).
 - **2026-11-28:** Merged the Phase 4b plan (`PROGRESS2.md`) into this file after Phase 4a was reviewed and committed; `PROGRESS2.md` deleted.
