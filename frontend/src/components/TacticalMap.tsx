@@ -38,6 +38,7 @@ import {
   formatSceneDate,
   formatSharePercent,
   formatTriageStatusLabel,
+  KINEIS_TOOLTIP,
   T_IMPACT_TOOLTIP,
 } from '../format'
 import type {
@@ -90,9 +91,11 @@ interface TacticalMapProps {
   flyToSeq: number
   fitRoutesSeq: number
   resetSeq: number
+  canOpenPhone: boolean
   onS1ModeChange: (mode: 'after' | 'before') => void
   onS1OpacityChange: (opacity: number) => void
   onSelectPerson: (personId: string) => void
+  onOpenPhone: (personId: string) => void
 }
 
 type MapPopupState =
@@ -106,6 +109,7 @@ type MapPopupState =
       triageStatus: TriageStatus | 'NOT_ASKED'
       checkinStatus: CheckinStatus
       checkinChannel: CheckinChannel
+      signalLost: boolean
       accuracyM: number
     }
   | {
@@ -183,9 +187,11 @@ export function TacticalMap({
   flyToSeq,
   fitRoutesSeq,
   resetSeq,
+  canOpenPhone,
   onS1ModeChange,
   onS1OpacityChange,
   onSelectPerson,
+  onOpenPhone,
 }: TacticalMapProps) {
   const mapRef = useRef<MapRef | null>(null)
   const styleLoadedRef = useRef(false)
@@ -356,6 +362,7 @@ export function TacticalMap({
             triage_status: unlocked ? p.triage_status : 'NOT_ASKED',
             name: unlocked ? p.name : '',
             checkin_channel: unlocked ? p.checkin_channel : 'none',
+            signal_lost: unlocked ? p.signal_lost : false,
           },
         }
       }),
@@ -410,6 +417,7 @@ export function TacticalMap({
           checkinChannel: String(
             props.checkin_channel ?? 'none',
           ) as CheckinChannel,
+          signalLost: Boolean(props.signal_lost),
           accuracyM: Number(props.position_accuracy_m ?? 0),
         })
         return
@@ -811,14 +819,32 @@ export function TacticalMap({
                         {formatTriageStatusLabel(popup.triageStatus)}
                       </div>
                     )}
-                    <div className="text-slate-300">
+                    <div
+                      className="text-slate-300"
+                      title={
+                        popup.checkinChannel === 'kineis'
+                          ? KINEIS_TOOLTIP
+                          : undefined
+                      }
+                    >
                       {popup.checkinStatus === 'NO_RESPONSE'
-                        ? 'No reply'
+                        ? popup.signalLost
+                          ? 'Signal lost: device no longer reachable, status unknown'
+                          : 'No reply'
                         : `Replied ${formatChannelLabel(popup.checkinChannel)}`}
                     </div>
                     <div className="text-slate-400">
                       position ±{popup.accuracyM} m
                     </div>
+                    {canOpenPhone && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenPhone(popup.personId)}
+                        className="mt-1 inline-flex items-center gap-1 rounded border border-sky-500/40 bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300 hover:bg-sky-500/25 transition-colors"
+                      >
+                        📱 Open phone
+                      </button>
+                    )}
                   </>
                 )}
               </div>

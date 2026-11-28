@@ -46,10 +46,11 @@ An operator console for civil protection agencies and humanitarian NGOs that con
    - **Step 2 — Scan & Verify Sector**: overlays precomputed Sentinel-1 VV radar imagery (Before/After toggle + opacity slider), flood polygons styled by evidence (solid red for Sentinel-1 radar, diagonal hatch for elevation-model prediction), 16 flooded road segments, KPI strip values, and the UNOSAT ICEYE validation status bar.
    - **Step 3 — Confirm & Send Warning**: simulates a one-way Galileo EWSS area broadcast and multi-channel replies (`via SMS`, `via Kinéis tracker`, `via warden`), colours map pins by triage status, and populates the 26-person Priority Rescue Queue (`Olena Koval` ranks `#1` at `0.96` with survivability gap `Needs ≈ 105 min to reach dry ground · water arrives ≈ 60 min` and per-factor "Why ranked here" bars). Use the filter chips (`All`, `Wheelchair / Med`, `Silent`, `Can't Outrun`) or click any card/pin to fly to a resident.
    - **Step 4 — Dispatch Nearest Unit**: computes and fits both the dashed red shortest route (crossing flooded streets) and the solid green flood-safe detour (`R-06` → resident → facility `F-10`). Dispatching `P-046` demonstrates the amber **"No safe road route — boat unit needed"** fallback (`R-05` suggested). Click **Reset** in the header at any point to clear backend and client state back to standby.
+   - **SHOULD — Simulated Citizen Phone & Live Re-score** (available in Steps 3 & 4): click **📱 Open phone** on any queue card, pick any in-zone resident from the **📱 Resident phone** dropdown above the queue (including `SAFE_CONFIRMED` residents such as `P-008` Dmytro Tkachuk, the recommended demo person), or use a resident pin popup on the map. The floating phone card shows the area-wide one-way Galileo EWSS warning broadcast (`Received via Galileo EWSS (one-way broadcast) · simulated`) and lets you send `"I'm safe"` or `"I need help"` over a chosen return channel (`SMS`, `Kinéis tracker`, or `Local warden`) or click `"Simulate: signal lost"`—live-updating the resident's priority score, queue rank, map pin colour, and KPIs without a page reload.
 
 ### Verification & Offline Scripts
 
-- **Backend tests (`test_health.py`, `test_seed_data.py`, `test_triage.py`, `test_router.py`, `test_api.py`):**
+- **Backend tests (`test_health.py`, `test_seed_data.py`, `test_triage.py`, `test_router.py`, `test_api.py`, `test_citizen_status.py`):**
   ```bash
   uv run pytest backend/tests
   ```
@@ -79,8 +80,9 @@ All sector datasets (`backend/data/kherson/`) load once into memory at FastAPI s
 | `GET /api/sector/kherson` | **Step 1 — Warning:** returns `sector`, `people` (positions + `NOT_ASKED` only before check-in; full records + triage status after), `responders`, and `facilities`. Never mutates state. |
 | `POST /api/scan` | **Step 2 — Scan & Verify:** unlocks `hazard` and `blocked_roads` GeoJSONs, Sentinel-1 `/static/kherson/s1_{before,after}.png` overlay metadata, and `metrics`. |
 | `POST /api/checkin` | **Step 3 — Check-in & Triage:** unlocks check-in replies, computes the explainable ranked `triage_queue`, `counts`, and updated `metrics` (`409` if called before `/api/scan`). |
+| `POST /api/citizen-status` | **SHOULD — Citizen Phone Reply:** body `{"person_id": "P-008", "status": "NEED_HELP", "channel": "kineis"}` (`status` ∈ `SAFE \| NEED_HELP \| SIGNAL_LOST`; `channel` ∈ `cell_sms \| kineis \| warden` required for `SAFE`/`NEED_HELP`, omitted or `null` for `SIGNAL_LOST` else `422`; `409` before check-in, `404` on unknown ID). Applies an in-memory override, re-runs triage, and returns `{person, triage_queue, counts, metrics, previous_rank, new_rank}`. |
 | `POST /api/dispatch` | **Step 4 — Dispatch:** body `{"person_id": "P-001"}`. Selects nearest `AVAILABLE` `AUTHENTICATED` non-boat responder on the safe graph, returning `red_route`, `green_route`, `blocked_crossed`, `eta_min`, `eta_total_min`, `destination_facility`, and `skipped_unverified` (`409` before check-in, `404` on unknown ID; idempotent on repeat calls). If no safe road route exists, it returns `unit_id: null`, `green_route: null`, the reason "No safe road route — boat unit needed" and a `suggested_boat_unit`. |
-| `POST /api/reset` | Resets scan, check-in, and responder `DISPATCHED` states back to `IDLE` (`{"ok": true}`). |
+| `POST /api/reset` | Resets scan, check-in, citizen-status overrides, and responder `DISPATCHED` states back to `IDLE` (`{"ok": true}`). |
 
 Example 4-step `curl` walkthrough (with the backend running on `:8000`):
 
@@ -93,6 +95,16 @@ curl -s -X POST http://localhost:8000/api/scan | head -c 300
 
 # 3. Trigger warning & multi-channel check-in -> ranked rescue queue
 curl -s -X POST http://localhost:8000/api/checkin | head -c 400
+
+# 3b. (SHOULD) Simulate resident P-008 calling for help via Kinéis tracker -> enters queue at #2
+curl -s -X POST http://localhost:8000/api/citizen-status \
+  -H "Content-Type: application/json" \
+  -d '{"person_id": "P-008", "status": "NEED_HELP", "channel": "kineis"}' | head -c 400
+
+# 3c. (SHOULD) Simulate signal lost on P-008 -> status unknown (uncertainty HIGH)
+curl -s -X POST http://localhost:8000/api/citizen-status \
+  -H "Content-Type: application/json" \
+  -d '{"person_id": "P-008", "status": "SIGNAL_LOST"}' | head -c 400
 
 # 4. Dispatch nearest OSNMA-authenticated responder to hero P-001 (Olena Koval)
 curl -s -X POST http://localhost:8000/api/dispatch \
@@ -130,3 +142,4 @@ curl -s -X POST http://localhost:8000/api/reset
 - [Phase 1 Explainer — Offline Seed Pipeline](docs/3_phase1_seed_pipeline.md)
 - [Phase 2 Explainer — Backend Triage, Routing & API](docs/4_phase2_backend.md)
 - [Phase 3 Explainer — Frontend Map & 4-Step Operator Flow](docs/5_phase3_frontend.md)
+- [Phase 4a Explainer — Citizen Phone Card & Live Re-score](docs/6_phase4a_citizen_phone_card.md)

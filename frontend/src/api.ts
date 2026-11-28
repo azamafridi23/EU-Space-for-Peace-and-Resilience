@@ -1,5 +1,7 @@
 import type {
   CheckinResponse,
+  CitizenStatusRequest,
+  CitizenStatusResponse,
   DispatchRequest,
   DispatchResponse,
   HealthResponse,
@@ -61,6 +63,16 @@ export function postScan(): Promise<ScanResponse> {
 
 export function postCheckin(): Promise<CheckinResponse> {
   return requestJson<CheckinResponse>('/api/checkin', { method: 'POST' })
+}
+
+export function postCitizenStatus(
+  req: CitizenStatusRequest,
+): Promise<CitizenStatusResponse> {
+  return requestJson<CitizenStatusResponse>('/api/citizen-status', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
 }
 
 export function postDispatch(personId: string): Promise<DispatchResponse> {

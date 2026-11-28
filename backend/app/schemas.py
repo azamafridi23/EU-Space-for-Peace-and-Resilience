@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 
 VulnerabilityTag = Literal[
     "wheelchair",
@@ -17,6 +17,8 @@ VulnerabilityTag = Literal[
 ]
 CheckinStatus = Literal["NOT_ASKED", "SAFE", "NEED_HELP", "NO_RESPONSE"]
 CheckinChannel = Literal["cell_sms", "kineis", "warden", "none"]
+CitizenReplyStatus = Literal["SAFE", "NEED_HELP", "SIGNAL_LOST"]
+ReplyChannel = Literal["cell_sms", "kineis", "warden"]
 ResponderType = Literal["ambulance", "boat", "warden", "ngo_team"]
 OsnmaStatus = Literal["AUTHENTICATED", "FAILED", "UNAVAILABLE"]
 ResponderStatus = Literal["AVAILABLE", "DISPATCHED"]
@@ -25,7 +27,14 @@ PersonHazardEvidence = Literal["radar", "terrain", "both", "near_zone"]
 FacilityType = Literal["hospital", "clinic", "school"]
 TriageStatus = Literal["SAFE_CONFIRMED", "UNREACHABLE_HIGH_PRIORITY", "AT_RISK_REACHABLE"]
 UncertaintyLevel = Literal["HIGH", "LOW"]
-FactorName = Literal["hazard", "vulnerability", "silence", "no_reply", "survivability_gap"]
+FactorName = Literal[
+    "hazard",
+    "vulnerability",
+    "silence",
+    "no_reply",
+    "need_help",
+    "survivability_gap",
+]
 
 
 class PersonPublic(BaseModel):
@@ -57,6 +66,7 @@ class Person(BaseModel):
     checkin_status: CheckinStatus
     checkin_channel: CheckinChannel
     minutes_silent: int
+    signal_lost: bool = False
     synthetic: bool
     triage_status: TriageStatus
     in_zone: bool
@@ -141,6 +151,7 @@ class TriageItem(BaseModel):
     minutes_silent: int
     checkin_channel: CheckinChannel
     checkin_status: CheckinStatus
+    signal_lost: bool = False
     lat: float
     lon: float
     hazard_evidence: PersonHazardEvidence
@@ -260,6 +271,42 @@ class CheckinResponse(BaseModel):
     triage_queue: list[TriageItem]
     counts: Counts
     metrics: Metrics
+
+
+class CitizenStatusRequest(BaseModel):
+    """Simulated citizen reply or device signal loss submitted from the phone card."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    person_id: str
+    status: CitizenReplyStatus
+    channel: ReplyChannel | None = None
+
+    @model_validator(mode="after")
+    def _validate_channel_for_status(self) -> CitizenStatusRequest:
+        if self.status in ("SAFE", "NEED_HELP") and self.channel is None:
+            raise ValueError(
+                f"channel is required when status is '{self.status}' "
+                "(expected 'cell_sms', 'kineis', or 'warden')."
+            )
+        if self.status == "SIGNAL_LOST" and self.channel is not None:
+            raise ValueError(
+                "channel must be omitted or null when status is 'SIGNAL_LOST'."
+            )
+        return self
+
+
+class CitizenStatusResponse(BaseModel):
+    """Updated triage queue, counts, metrics, and 1-based rank delta after a citizen reply."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    person: Person
+    triage_queue: list[TriageItem]
+    counts: Counts
+    metrics: Metrics
+    previous_rank: int | None
+    new_rank: int | None
 
 
 class ResetResponse(BaseModel):

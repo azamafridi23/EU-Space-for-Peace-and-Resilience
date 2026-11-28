@@ -19,3 +19,6 @@ backend/data/raw/
 .DS_Store
 .vscode/
 .idea/
+
+.commandcode/
+phase*_implementation.log

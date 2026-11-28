@@ -17,6 +17,7 @@ import {
   formatTImpact,
   formatTriageStatusLabel,
   formatVulnerabilityTag,
+  KINEIS_TOOLTIP,
   T_EVACUATE_TOOLTIP,
   T_IMPACT_TOOLTIP,
 } from '../format'
@@ -40,10 +41,12 @@ interface TriageQueueProps {
   responders: Responder[]
   selectedPersonId: string | null
   dispatches: Record<string, DispatchResponse>
+  toastMessage: string | null
   onSimulateWarning: () => void
   onScan: () => void
   onCheckin: () => void
   onSelectPerson: (personId: string) => void
+  onOpenPhone: (personId: string) => void
   onDispatch: (personId: string) => void
 }
 
@@ -66,10 +69,12 @@ export function TriageQueue({
   responders,
   selectedPersonId,
   dispatches,
+  toastMessage,
   onSimulateWarning,
   onScan,
   onCheckin,
   onSelectPerson,
+  onOpenPhone,
   onDispatch,
 }: TriageQueueProps) {
   const [activeFilter, setActiveFilter] = useState<QueueFilter>('all')
@@ -117,19 +122,44 @@ export function TriageQueue({
     }
   }, [triageQueue, activeFilter])
 
+  // Every in-zone resident, including SAFE_CONFIRMED ones who are not in the queue,
+  // so the operator can open any resident's simulated phone without hunting pins.
+  const inZoneResidents = useMemo(
+    () =>
+      people
+        .filter((p): p is Extract<PersonRecord, { name: string }> =>
+          isUnlockedPerson(p) && p.in_zone,
+        )
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [people],
+  )
+
   const selectedDispatch = selectedPersonId
     ? dispatches[selectedPersonId]
     : undefined
-  const selectedQueueItem = useMemo(
-    () => triageQueue.find((i) => i.person_id === selectedPersonId),
-    [triageQueue, selectedPersonId],
-  )
+  const selectedPersonName = useMemo(() => {
+    if (!selectedPersonId) return null
+    const fromQueue = triageQueue.find((i) => i.person_id === selectedPersonId)
+    if (fromQueue) return fromQueue.name
+    const fromPeople = people.find((p) => p.person_id === selectedPersonId)
+    return fromPeople && isUnlockedPerson(fromPeople) ? fromPeople.name : null
+  }, [triageQueue, people, selectedPersonId])
 
   const showQueue =
     phase === 'CHECK_IN_ACTIVE' || phase === 'RESCUE_DISPATCHED'
 
   return (
     <aside className="w-[410px] shrink-0 border-l border-slate-800 bg-slate-900/80 flex flex-col h-full overflow-hidden">
+      {/* Live re-score toast */}
+      {toastMessage && (
+        <div
+          role="status"
+          className="border-b border-sky-500/40 bg-sky-950/90 px-3.5 py-2 text-xs font-medium text-sky-200 shrink-0"
+        >
+          {toastMessage}
+        </div>
+      )}
+
       {/* Action Gate */}
       <div className="border-b border-slate-800 bg-slate-950/70 p-3.5 space-y-2 shrink-0">
         {phase === 'IDLE' && (
@@ -199,13 +229,40 @@ export function TriageQueue({
             </span>
           </div>
         )}
+
+        {showQueue && inZoneResidents.length > 0 && (
+          <label className="flex items-center gap-2 text-[11px] text-slate-400">
+            <span className="shrink-0">📱 Resident phone</span>
+            <select
+              value=""
+              disabled={busy}
+              aria-label="Open any in-zone resident's simulated phone"
+              onChange={(e) => {
+                if (e.target.value) onOpenPhone(e.target.value)
+              }}
+              className="min-w-0 flex-1 rounded border border-slate-700 bg-slate-950 px-1.5 py-1 text-[11px] text-slate-200 disabled:opacity-50"
+            >
+              <option value="">Open any in-zone resident's phone…</option>
+              {inZoneResidents.map((p) => (
+                <option key={p.person_id} value={p.person_id}>
+                  {p.name} · {p.person_id} ·{' '}
+                  {p.checkin_status === 'SAFE'
+                    ? 'replied safe'
+                    : p.checkin_status === 'NEED_HELP'
+                      ? 'asked for help'
+                      : 'no reply'}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
 
       {/* Selected Dispatch Panel */}
-      {showQueue && selectedDispatch && selectedQueueItem && (
+      {showQueue && selectedDispatch && selectedPersonName && (
         <div className="border-b border-slate-800 bg-slate-950/50 p-3 shrink-0">
           <DispatchPanel
-            personName={selectedQueueItem.name}
+            personName={selectedPersonName}
             dispatch={selectedDispatch}
             responders={responders}
           />
@@ -369,15 +426,35 @@ export function TriageQueue({
                   )}
                 </div>
 
-                {/* Check-in channel / silence line */}
-                <div className="text-[11px] text-slate-400">
+                {/* Check-in channel / silence line + Open phone link */}
+                <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
                   {item.checkin_status === 'NO_RESPONSE' ? (
-                    <span>Silent {item.minutes_silent} min</span>
-                  ) : (
                     <span>
+                      {item.signal_lost
+                        ? 'Signal lost: device no longer reachable, status unknown'
+                        : `Silent ${item.minutes_silent} min`}
+                    </span>
+                  ) : (
+                    <span
+                      title={
+                        item.checkin_channel === 'kineis'
+                          ? KINEIS_TOOLTIP
+                          : undefined
+                      }
+                    >
                       Replied {formatChannelLabel(item.checkin_channel)}
                     </span>
                   )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onOpenPhone(item.person_id)
+                    }}
+                    className="shrink-0 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[10.5px] font-medium text-sky-300 hover:border-sky-500/50 hover:text-sky-200 transition-colors"
+                  >
+                    📱 Open phone
+                  </button>
                 </div>
 
                 {/* Explainable Why breakdown bars */}

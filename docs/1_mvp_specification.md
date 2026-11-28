@@ -68,7 +68,7 @@ Produces everything in `backend/data/kherson/`:
    - `T_evacuate > T_impact` (survivability gap);
    - the red route from the nearest eligible responder (§10) crosses ≥ 1 blocked edge;
    - a green route exists and ends at a facility;
-   - she ranks #1 after check-in by dominance construction: her hazard factor is **≥ every other person's** (asserted by the seed script and the test), `wheelchair` (vulnerability = 1.0), `NO_RESPONSE`, survivability gap, and `minutes_silent = 22` while every other `NO_RESPONSE` person has `minutes_silent` in `[4, 20]`.
+   - she ranks #1 after check-in by dominance construction: her hazard factor is **≥ every other person's** (asserted by the seed script and the test), `wheelchair` (vulnerability = 1.0), `NO_RESPONSE`, survivability gap, and `minutes_silent = 22` while every other `NO_RESPONSE` person has `minutes_silent` in `[4, 20]`. Even with the `need_help` factor (`1.0`, §9), her logit is `1.05 + 1.5 + 0.733 + 1.0 + 2.0 − 3 = 3.283` (`score = 0.964`), while the theoretical maximum for any `NEED_HELP` resident (`minutes_silent = 0`) is `1.5 + 1.5 + 1.0 + 2.0 − 3 = 3.0 < 3.283`.
 
    Her age, tags, speed and silence are synthetic inputs. Her `T_impact` and `T_evacuate` are **outputs** of the pipeline and backend, so the pitch quotes the numbers the console shows rather than a script.
 8. **Metrics:** compute `metrics.json` (Section 8). IoU with the UNOSAT reference if available, otherwise `null`.
@@ -84,9 +84,9 @@ States: `IDLE → WARNING_RECEIVED → HAZARD_CONFIRMED → CHECK_IN_ACTIVE → 
 | 3 Check-in | `Confirm & Send Warning` | `POST /api/checkin` | `people` (with `triage_status`, `in_zone`, `score`), `triage_queue` (ranked), `counts`, `metrics` (with `unreachable_high_priority` filled) |
 | 4 Dispatch | `Dispatch Nearest Unit` on a card | `POST /api/dispatch {person_id}` | `unit_id`, `unit_type`, `red_route`, `green_route` (GeoJSON Features), `green_leg_to_person_m`, `blocked_crossed`, `eta_min`, `eta_total_min`, `eta_assumption`, `destination_facility`, `person_snap_m`, `skipped_unverified`, optional `reason` / `suggested_boat_unit` |
 | — | Reset | `POST /api/reset` | `{ok: true}` |
-| SHOULD | Citizen phone card reply | `POST /api/citizen-status {person_id, status, channel}` | Updated `triage_queue` |
+| SHOULD | Citizen phone card reply | `POST /api/citizen-status {person_id, status, channel?}` | `{person, triage_queue, counts, metrics, previous_rank, new_rank}` |
 
-Order & error guards: `POST /api/checkin` before `POST /api/scan` returns `409`; `POST /api/dispatch` before `POST /api/checkin` returns `409`; unknown `person_id` returns `404`. `GET /api/sector/kherson` never mutates state, and dispatching the same `person_id` twice is idempotent. Also `GET /api/health`. Static overlays are served from `/static/kherson/...`.
+Order & error guards: `POST /api/checkin` before `POST /api/scan` returns `409`; `POST /api/dispatch` and `POST /api/citizen-status` before `POST /api/checkin` return `409`; unknown `person_id` returns `404`; `POST /api/citizen-status` validates `status ∈ SAFE | NEED_HELP | SIGNAL_LOST` and requires `channel ∈ cell_sms | kineis | warden` for `SAFE`/`NEED_HELP` while requiring `channel` omitted/`null` for `SIGNAL_LOST` (`422` otherwise). Per-person overrides persist across `GET /api/sector/kherson` and repeat `POST /api/checkin` calls without cancelling existing dispatches, and are cleared by `POST /api/reset`. `GET /api/sector/kherson` never mutates state, and dispatching the same `person_id` twice is idempotent. Also `GET /api/health`. Static overlays are served from `/static/kherson/...`.
 
 ## 8. Data Schemas
 
@@ -121,6 +121,19 @@ Order & error guards: `POST /api/checkin` before `POST /api/scan` returns `409`;
 - `vulnerability_tags` ∈ `wheelchair`, `elderly`, `lives_alone`, `oxygen_dependent`, `dialysis`, `child_care`, `aid_worker`
 - `checkin_status` ∈ `NOT_ASKED`, `SAFE`, `NEED_HELP`, `NO_RESPONSE` (`registered_people.json` stores the scripted post-check-in outcome; the backend exposes everyone as `NOT_ASKED` until `POST /api/checkin`)
 - `checkin_channel` ∈ `cell_sms`, `kineis`, `warden`, `none`
+- Unlocked `Person` API records and `TriageItem` entries also carry `signal_lost: bool` (`false` unless overridden via `POST /api/citizen-status` with `status = "SIGNAL_LOST"`).
+
+**Citizen status update (`POST /api/citizen-status`)**
+```json
+// Request (CitizenStatusRequest)
+{"person_id": "P-008", "status": "NEED_HELP", "channel": "kineis"}
+
+// Response (CitizenStatusResponse)
+{"person": {...}, "triage_queue": [...], "counts": {...}, "metrics": {...},
+ "previous_rank": null, "new_rank": 2}
+```
+- `status` ∈ `SAFE`, `NEED_HELP`, `SIGNAL_LOST`; `channel` ∈ `cell_sms`, `kineis`, `warden` (required for `SAFE`/`NEED_HELP`, omitted or `null` for `SIGNAL_LOST`). `previous_rank` and `new_rank` are 1-based positions in `triage_queue` (`null` when not in the queue).
+- Effects: `SAFE`/`NEED_HELP` set that status and channel with `minutes_silent = 0`. `SIGNAL_LOST` sets `NO_RESPONSE`, channel `none`, `signal_lost = true`, and **keeps the existing `minutes_silent` if the person was already `NO_RESPONSE`** (never replied, or already lost); it starts at `0` only for someone who had replied. Losing a signal never makes a person look less urgent.
 
 **Responder (`responders.json`)**
 ```json
@@ -161,12 +174,13 @@ Order & error guards: `POST /api/checkin` before `POST /api/scan` returns `409`;
   - `vulnerability`: max over `vulnerability_tags` (`wheelchair 1.0`, `oxygen_dependent 1.0`, `dialysis 0.9`, `elderly 0.6`, `child_care 0.5`, `lives_alone 0.4`, `aid_worker 0.3`; empty = `0.0`).
   - `silence` = `min(minutes_silent / 30, 1)`.
   - `no_reply` = `1` if `NO_RESPONSE` else `0`.
+  - `need_help` = `1` if `NEED_HELP` else `0`.
   - `survivability_gap` = `1` if `T_evacuate > T_impact` else `0`.
-- **Score:** `sigmoid(w · factors + b)`. Start with weights `hazard 1.5, vulnerability 1.5, silence 1.0, no_reply 1.0, survivability_gap 2.0`, `b = -3` (rounded to 3 decimals). Hand-set and tunable; return each factor's contribution (`w · value`, rounded to 3 decimals) as `reasons` ordered by contribution descending.
+- **Score:** `sigmoid(w · factors + b)`. Weights: `hazard 1.5, vulnerability 1.5, silence 1.0, no_reply 1.0, need_help 1.0, survivability_gap 2.0`, `b = -3` (rounded to 3 decimals). Hand-set and tunable; return each factor's contribution (`w · value`, rounded to 3 decimals) as `reasons` ordered by contribution descending. Adding `need_help = 1.0` ensures calling for help scores equally to immediate silence (`minutes_silent = 0`) rather than dropping a resident's priority, while prolonged silence adds `silence` on top—preserving `P-001`'s `0.964` `#1` dominance (`logit = 3.283 > 3.0` max possible `NEED_HELP` logit).
 - **Status:** `SAFE_CONFIRMED` (replied `SAFE`, or outside the zone); `UNREACHABLE_HIGH_PRIORITY` (in zone, `NO_RESPONSE`, and score ≥ 0.7 or survivability gap); otherwise `AT_RISK_REACHABLE`.
 - **Queue membership & sort:** `triage_queue` contains every **in-zone** person whose status is not `SAFE_CONFIRMED`, sorted by `score` descending, then `NEED_HELP` before `NO_RESPONSE`, then `person_id`.
-- **Uncertainty:** `HIGH` when `NO_RESPONSE` (state unknown), else `LOW`.
-- **Queue item:** `{person_id, name, age, vulnerability_tags, score, status, uncertainty, reasons: [{factor, value, contribution}], t_evacuate_min, t_impact_min, minutes_silent, checkin_channel, checkin_status, lat, lon, hazard_evidence}` (`T_impact` / `T_evacuate` rounded to 1 decimal; `hazard_evidence` ∈ `radar | terrain | both | near_zone`).
+- **Uncertainty:** `HIGH` when `NO_RESPONSE` (state unknown, including `signal_lost = true`), else `LOW`.
+- **Queue item:** `{person_id, name, age, vulnerability_tags, score, status, uncertainty, reasons: [{factor, value, contribution}], t_evacuate_min, t_impact_min, minutes_silent, checkin_channel, checkin_status, signal_lost, lat, lon, hazard_evidence}` (`T_impact` / `T_evacuate` rounded to 1 decimal; `hazard_evidence` ∈ `radar | terrain | both | near_zone`).
 
 ## 10. Routing Logic (`backend/app/router.py`)
 
@@ -194,14 +208,12 @@ Order & error guards: `POST /api/checkin` before `POST /api/scan` returns `409`;
 |   Responders (OSNMA badge)                  | PRIORITY RESCUE QUEUE      |
 |   Red dashed = normal route                 | card: name, age, tags,     |
 |   Green solid = safe route                  | score, "why" breakdown,    |
-| Status bar: Radar-confirmed XX% |          | T_evac vs T_impact, silent |
-|   Agreement with UNOSAT XX% (if available)  | min, [Dispatch]            |
+|   [MobileDrawer: simulated phone, bottom-R] | T_evac vs T_impact, silent |
+| Status bar: Radar-confirmed XX% |          | min, 📱 Open phone,        |
+|   Agreement with UNOSAT XX% (if available)  | [Dispatch]                 |
 +---------------------------------------------+----------------------------+
-| SHOULD: Citizen phone card drawer (EWSS alert text; replies labelled     |
-| "sent via SMS / Kinéis tracker"; "Signal lost" button)                   |
-+--------------------------------------------------------------------------+
 ```
-A visible "SYNTHETIC DATA" badge sits next to people counts. Clicking a queue card centres the map on that person. The header shows "Scenario time" (`scenario_now` from `sector.json`); every `T_impact` is relative to it. Show `T_impact` as approximate (e.g. "≈ 25 min", rounded to 5 min) with the tooltip "model estimate: linear rise, 30 m DEM".
+A visible "SYNTHETIC DATA" badge sits next to people counts. Clicking a queue card centres the map on that person. In `CHECK_IN_ACTIVE` and `RESCUE_DISPATCHED`, clicking **📱 Open phone** on a queue card or any unlocked resident pin popup (including `SAFE_CONFIRMED`) opens `MobileDrawer.tsx` (`~272 px` wide, `max 430 px` tall) over the bottom-right of the map above the status bar, displaying `"SIMULATED PHONE · SYNTHETIC RESIDENT"`, the area-wide one-way Galileo EWSS alert bubble (with no reply buttons inside it), current status, return-channel selector (`SMS` / `Kinéis tracker` / `Local warden`), `"I'm safe"`, `"I need help"`, `"Simulate: signal lost"`, the rank-change result line, and a ~4 s toast at the top of the right panel. The header shows "Scenario time" (`scenario_now` from `sector.json`); every `T_impact` is relative to it. Show `T_impact` as approximate (e.g. "≈ 25 min", rounded to 5 min) with the tooltip "model estimate: linear rise, 30 m DEM".
 
 ## 12. Folder Structure
 
@@ -209,7 +221,7 @@ A visible "SYNTHETIC DATA" badge sits next to people counts. Clicking a queue ca
 backend/
   app/        main.py, data.py, schemas.py, routes.py, triage.py, router.py
   scripts/    seed_kherson.py
-  tests/      test_health.py, test_seed_data.py, test_triage.py, test_router.py, test_api.py
+  tests/      test_health.py, test_seed_data.py, test_triage.py, test_router.py, test_api.py, test_citizen_status.py
   data/kherson/  sector.json, s1_before.png, s1_after.png, hazard.geojson, t_impact.tif, evac_dist_m.tif,
                  roads.graphml, blocked_roads.geojson, facilities.geojson,
                  registered_people.json, responders.json, reference_flood.geojson, metrics.json

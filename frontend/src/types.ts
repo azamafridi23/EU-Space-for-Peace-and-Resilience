@@ -9,6 +9,8 @@ export type VulnerabilityTag =
 
 export type CheckinStatus = 'NOT_ASKED' | 'SAFE' | 'NEED_HELP' | 'NO_RESPONSE'
 export type CheckinChannel = 'cell_sms' | 'kineis' | 'warden' | 'none'
+export type CitizenReplyStatus = 'SAFE' | 'NEED_HELP' | 'SIGNAL_LOST'
+export type ReplyChannel = 'cell_sms' | 'kineis' | 'warden'
 export type ResponderType = 'ambulance' | 'boat' | 'warden' | 'ngo_team'
 export type OsnmaStatus = 'AUTHENTICATED' | 'FAILED' | 'UNAVAILABLE'
 export type ResponderStatus = 'AVAILABLE' | 'DISPATCHED'
@@ -25,6 +27,7 @@ export type FactorName =
   | 'vulnerability'
   | 'silence'
   | 'no_reply'
+  | 'need_help'
   | 'survivability_gap'
 
 export type OperatorState =
@@ -73,6 +76,7 @@ export interface Person {
   checkin_status: CheckinStatus
   checkin_channel: CheckinChannel
   minutes_silent: number
+  signal_lost: boolean
   synthetic: boolean
   triage_status: TriageStatus
   in_zone: boolean
@@ -143,6 +147,7 @@ export interface TriageItem {
   minutes_silent: number
   checkin_channel: CheckinChannel
   checkin_status: CheckinStatus
+  signal_lost: boolean
   lat: number
   lon: number
   hazard_evidence: PersonHazardEvidence
@@ -282,6 +287,27 @@ export interface CheckinResponse {
   triage_queue: TriageItem[]
   counts: Counts
   metrics: Metrics
+}
+
+export interface CitizenStatusRequest {
+  person_id: string
+  status: CitizenReplyStatus
+  channel?: ReplyChannel | null
+}
+
+export interface CitizenStatusResponse {
+  person: Person
+  triage_queue: TriageItem[]
+  counts: Counts
+  metrics: Metrics
+  previous_rank: number | null
+  new_rank: number | null
+}
+
+export interface CitizenStatusUpdateSummary {
+  personId: string
+  previousRank: number | null
+  newRank: number | null
 }
 
 export interface ResetResponse {

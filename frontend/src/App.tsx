@@ -1,25 +1,32 @@
-import { useCallback, useEffect, useReducer } from 'react'
+import { useCallback, useEffect, useMemo, useReducer } from 'react'
 import { AlertTriangle, X } from 'lucide-react'
 import {
   ApiError,
   getKhersonSector,
   postCheckin,
+  postCitizenStatus,
   postDispatch,
   postReset,
   postScan,
 } from './api'
 import { HeaderBar } from './components/HeaderBar'
 import { KpiStrip } from './components/KpiStrip'
+import { MobileDrawer } from './components/MobileDrawer'
 import { TacticalMap } from './components/TacticalMap'
 import { TriageQueue } from './components/TriageQueue'
+import { formatChannelLabel } from './format'
 import type {
   CheckinResponse,
+  CitizenStatusRequest,
+  CitizenStatusResponse,
+  CitizenStatusUpdateSummary,
   Counts,
   DispatchResponse,
   FacilityFeatureProperties,
   GeoJsonFeatureCollection,
   Metrics,
   OperatorState,
+  Person,
   PersonRecord,
   Responder,
   ScanResponse,
@@ -27,6 +34,7 @@ import type {
   SectorResponse,
   TriageItem,
 } from './types'
+import { isUnlockedPerson } from './types'
 
 interface AppState {
   phase: OperatorState
@@ -42,6 +50,10 @@ interface AppState {
   counts: Counts | null
   triageQueue: TriageItem[]
   selectedPersonId: string | null
+  phoneOpen: boolean
+  lastStatusUpdate: CitizenStatusUpdateSummary | null
+  toastMessage: string | null
+  toastSeq: number
   dispatches: Record<string, DispatchResponse>
   s1Mode: 'after' | 'before'
   s1Opacity: number
@@ -59,11 +71,19 @@ type AppAction =
   | { type: 'SCAN_SUCCESS'; payload: ScanResponse }
   | { type: 'CHECKIN_SUCCESS'; payload: CheckinResponse }
   | {
+      type: 'CITIZEN_STATUS_SUCCESS'
+      payload: CitizenStatusResponse
+      toastMessage: string
+    }
+  | {
       type: 'DISPATCH_SUCCESS'
       personId: string
       payload: DispatchResponse
     }
   | { type: 'SELECT_PERSON'; personId: string }
+  | { type: 'OPEN_PHONE'; personId: string }
+  | { type: 'CLOSE_PHONE' }
+  | { type: 'CLEAR_TOAST' }
   | { type: 'SET_S1_MODE'; mode: 'after' | 'before' }
   | { type: 'SET_S1_OPACITY'; opacity: number }
   | { type: 'RESET_SUCCESS' }
@@ -82,6 +102,10 @@ const INITIAL_STATE: AppState = {
   counts: null,
   triageQueue: [],
   selectedPersonId: null,
+  phoneOpen: false,
+  lastStatusUpdate: null,
+  toastMessage: null,
+  toastSeq: 0,
   dispatches: {},
   s1Mode: 'after',
   s1Opacity: 0.6,
@@ -158,6 +182,28 @@ function reducer(state: AppState, action: AppAction): AppState {
       }
     }
 
+    case 'CITIZEN_STATUS_SUCCESS': {
+      const updatedPerson = action.payload.person
+      const nextPeople = state.people.map((p) =>
+        p.person_id === updatedPerson.person_id ? updatedPerson : p,
+      )
+      return {
+        ...state,
+        busy: false,
+        people: nextPeople,
+        triageQueue: action.payload.triage_queue,
+        counts: action.payload.counts,
+        metrics: action.payload.metrics,
+        lastStatusUpdate: {
+          personId: updatedPerson.person_id,
+          previousRank: action.payload.previous_rank,
+          newRank: action.payload.new_rank,
+        },
+        toastMessage: action.toastMessage,
+        toastSeq: state.toastSeq + 1,
+      }
+    }
+
     case 'DISPATCH_SUCCESS': {
       const dispatchedUnitId = action.payload.unit_id
       const updatedResponders =
@@ -193,6 +239,26 @@ function reducer(state: AppState, action: AppAction): AppState {
         flyToSeq: state.flyToSeq + 1,
       }
 
+    case 'OPEN_PHONE':
+      return {
+        ...state,
+        selectedPersonId: action.personId,
+        phoneOpen: true,
+        flyToSeq: state.flyToSeq + 1,
+      }
+
+    case 'CLOSE_PHONE':
+      return {
+        ...state,
+        phoneOpen: false,
+      }
+
+    case 'CLEAR_TOAST':
+      return {
+        ...state,
+        toastMessage: null,
+      }
+
     case 'SET_S1_MODE':
       return {
         ...state,
@@ -221,6 +287,21 @@ function formatApiError(err: unknown): string {
   return err instanceof Error ? err.message : 'Unexpected request error'
 }
 
+function buildToastMessage(
+  req: CitizenStatusRequest,
+  res: CitizenStatusResponse,
+): string {
+  const rankLabel =
+    res.new_rank !== null ? `now #${res.new_rank}` : 'outside hazard zone'
+  if (req.status === 'NEED_HELP' && req.channel) {
+    return `${res.person.name}: replied NEED HELP ${formatChannelLabel(req.channel)} → ${rankLabel}`
+  }
+  if (req.status === 'SAFE' && req.channel) {
+    return `${res.person.name}: replied SAFE ${formatChannelLabel(req.channel)} → confirmed safe`
+  }
+  return `${res.person.name}: signal lost (status unknown) → ${rankLabel}`
+}
+
 export function App() {
   const [state, dispatch] = useReducer(reducer, INITIAL_STATE)
 
@@ -245,6 +326,14 @@ export function App() {
       cancelled = true
     }
   }, [])
+
+  useEffect(() => {
+    if (!state.toastMessage) return
+    const timer = window.setTimeout(() => {
+      dispatch({ type: 'CLEAR_TOAST' })
+    }, 4000)
+    return () => window.clearTimeout(timer)
+  }, [state.toastMessage, state.toastSeq])
 
   const handleSimulateWarning = useCallback(async () => {
     dispatch({ type: 'REQUEST_START' })
@@ -276,6 +365,23 @@ export function App() {
     }
   }, [])
 
+  const handleCitizenStatus = useCallback(
+    async (req: CitizenStatusRequest) => {
+      dispatch({ type: 'REQUEST_START' })
+      try {
+        const payload = await postCitizenStatus(req)
+        dispatch({
+          type: 'CITIZEN_STATUS_SUCCESS',
+          payload,
+          toastMessage: buildToastMessage(req, payload),
+        })
+      } catch (err) {
+        dispatch({ type: 'REQUEST_ERROR', message: formatApiError(err) })
+      }
+    },
+    [],
+  )
+
   const handleDispatch = useCallback(async (personId: string) => {
     dispatch({ type: 'REQUEST_START', personId })
     try {
@@ -288,6 +394,14 @@ export function App() {
 
   const handleSelectPerson = useCallback((personId: string) => {
     dispatch({ type: 'SELECT_PERSON', personId })
+  }, [])
+
+  const handleOpenPhone = useCallback((personId: string) => {
+    dispatch({ type: 'OPEN_PHONE', personId })
+  }, [])
+
+  const handleClosePhone = useCallback(() => {
+    dispatch({ type: 'CLOSE_PHONE' })
   }, [])
 
   const handleReset = useCallback(async () => {
@@ -303,6 +417,17 @@ export function App() {
   const selectedDispatch = state.selectedPersonId
     ? state.dispatches[state.selectedPersonId]
     : undefined
+
+  const canOpenPhone =
+    state.phase === 'CHECK_IN_ACTIVE' || state.phase === 'RESCUE_DISPATCHED'
+
+  const selectedUnlockedPerson = useMemo<Person | null>(() => {
+    if (!state.selectedPersonId) return null
+    const match = state.people.find(
+      (p) => p.person_id === state.selectedPersonId,
+    )
+    return match && isUnlockedPerson(match) ? match : null
+  }, [state.people, state.selectedPersonId])
 
   return (
     <div className="h-screen w-screen overflow-hidden flex flex-col bg-slate-950 text-slate-100">
@@ -341,26 +466,44 @@ export function App() {
       />
 
       <main className="flex-1 flex min-h-0 overflow-hidden">
-        <TacticalMap
-          sector={state.headerSector}
-          people={state.people}
-          responders={state.responders}
-          facilities={state.facilities}
-          scanData={state.scanData}
-          metrics={state.metrics}
-          selectedPersonId={state.selectedPersonId}
-          selectedDispatch={selectedDispatch}
-          s1Mode={state.s1Mode}
-          s1Opacity={state.s1Opacity}
-          flyToSeq={state.flyToSeq}
-          fitRoutesSeq={state.fitRoutesSeq}
-          resetSeq={state.resetSeq}
-          onS1ModeChange={(mode) => dispatch({ type: 'SET_S1_MODE', mode })}
-          onS1OpacityChange={(opacity) =>
-            dispatch({ type: 'SET_S1_OPACITY', opacity })
-          }
-          onSelectPerson={handleSelectPerson}
-        />
+        <div className="relative flex-1 h-full min-w-0 flex">
+          <TacticalMap
+            sector={state.headerSector}
+            people={state.people}
+            responders={state.responders}
+            facilities={state.facilities}
+            scanData={state.scanData}
+            metrics={state.metrics}
+            selectedPersonId={state.selectedPersonId}
+            selectedDispatch={selectedDispatch}
+            s1Mode={state.s1Mode}
+            s1Opacity={state.s1Opacity}
+            flyToSeq={state.flyToSeq}
+            fitRoutesSeq={state.fitRoutesSeq}
+            resetSeq={state.resetSeq}
+            canOpenPhone={canOpenPhone}
+            onS1ModeChange={(mode) => dispatch({ type: 'SET_S1_MODE', mode })}
+            onS1OpacityChange={(opacity) =>
+              dispatch({ type: 'SET_S1_OPACITY', opacity })
+            }
+            onSelectPerson={handleSelectPerson}
+            onOpenPhone={handleOpenPhone}
+          />
+
+          {canOpenPhone && state.phoneOpen && selectedUnlockedPerson && (
+            <MobileDrawer
+              key={selectedUnlockedPerson.person_id}
+              person={selectedUnlockedPerson}
+              sector={state.headerSector}
+              busy={state.busy}
+              hasBottomStatusBar={state.metrics !== null}
+              dispatchResult={selectedDispatch}
+              lastUpdate={state.lastStatusUpdate}
+              onSubmitStatus={(req) => void handleCitizenStatus(req)}
+              onClose={handleClosePhone}
+            />
+          )}
+        </div>
 
         <TriageQueue
           key={state.resetSeq}
@@ -372,10 +515,12 @@ export function App() {
           responders={state.responders}
           selectedPersonId={state.selectedPersonId}
           dispatches={state.dispatches}
+          toastMessage={state.toastMessage}
           onSimulateWarning={() => void handleSimulateWarning()}
           onScan={() => void handleScan()}
           onCheckin={() => void handleCheckin()}
           onSelectPerson={handleSelectPerson}
+          onOpenPhone={handleOpenPhone}
           onDispatch={(personId) => void handleDispatch(personId)}
         />
       </main>
