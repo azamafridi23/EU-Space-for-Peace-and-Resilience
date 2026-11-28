@@ -35,3 +35,14 @@ app.include_router(router)
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+import os
+from fastapi.responses import FileResponse
+
+if os.path.exists("frontend/dist"):
+    @app.get("/{full_path:path}")
+    async def serve_spa(full_path: str):
+        file_path = os.path.join("frontend/dist", full_path)
+        if full_path and os.path.isfile(file_path):
+            return FileResponse(file_path)
+        return FileResponse("frontend/dist/index.html")
