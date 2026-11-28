@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Bot, Radar, Radio, Send } from 'lucide-react'
 import { EWSS_ACTION_TOOLTIP } from '../format'
 import type {
+  AgentEngine,
   DispatchResponse,
   OperatorState,
   PersonRecord,
@@ -12,6 +13,7 @@ import type {
 } from '../types'
 import { isUnlockedPerson } from '../types'
 import { AgentActivityLog } from './AgentActivityLog'
+import { AgentWorking } from './AgentWorking'
 import { AlertInbox } from './AlertInbox'
 import { DispatchPanel } from './DispatchPanel'
 import { PlanReview } from './PlanReview'
@@ -19,6 +21,10 @@ import { PlanReview } from './PlanReview'
 interface AgentsPanelProps {
   phase: OperatorState
   busy: boolean
+  agentOp: 'verify' | 'plan' | null
+  agentOpStartedAt: number | null
+  agentEngine: AgentEngine
+  agentModel: string
   people: PersonRecord[]
   responders: Responder[]
   verifiedAlerts: VerifiedAlertItem[] | null
@@ -47,6 +53,10 @@ interface AgentsPanelProps {
 export function AgentsPanel({
   phase,
   busy,
+  agentOp,
+  agentOpStartedAt,
+  agentEngine,
+  agentModel,
   people,
   responders,
   verifiedAlerts,
@@ -257,7 +267,16 @@ export function AgentsPanel({
 
       {/* Scrollable Body */}
       <div className="flex-1 overflow-y-auto p-3">
-        {verifiedAlerts === null && (
+        {agentOp !== null && (
+          <AgentWorking
+            op={agentOp}
+            startedAt={agentOpStartedAt}
+            engine={agentEngine}
+            model={agentModel}
+          />
+        )}
+
+        {agentOp === null && verifiedAlerts === null && (
           <div className="rounded-md border border-slate-800/80 bg-slate-950/40 p-4 text-xs text-slate-400 leading-relaxed">
             {phase === 'IDLE'
               ? 'Standby mode in AI Agents view. Click Simulate Warning to load the Kherson sector, then verify incoming multi-source alerts.'
@@ -265,7 +284,7 @@ export function AgentsPanel({
           </div>
         )}
 
-        {verifiedAlerts !== null && (plan === null || effectiveTab === 'inbox') && (
+        {agentOp === null && verifiedAlerts !== null && (plan === null || effectiveTab === 'inbox') && (
           <AlertInbox
             alerts={verifiedAlerts}
             selectedAlertId={selectedAlertId}
@@ -275,7 +294,7 @@ export function AgentsPanel({
           />
         )}
 
-        {plan !== null && effectiveTab === 'plan' && (
+        {agentOp === null && plan !== null && effectiveTab === 'plan' && (
           <PlanReview
             plan={plan}
             responders={responders}

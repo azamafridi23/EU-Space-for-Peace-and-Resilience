@@ -39,7 +39,7 @@ export function AgentActivityLog({ traces }: AgentActivityLogProps) {
       >
         <span className="inline-flex items-center gap-1.5">
           <Activity className="h-3.5 w-3.5 text-indigo-400" />
-          <span>Agent Activity Log</span>
+          <span>Show agent reasoning</span>
           <span className="rounded bg-slate-800 px-1.5 py-0.2 text-[10px] text-slate-400">
             {traces.length} events
           </span>

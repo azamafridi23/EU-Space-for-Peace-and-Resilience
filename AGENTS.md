@@ -78,4 +78,4 @@ An operator console for civil protection agencies and NGOs that answers three qu
   - `backend/scripts/` — `seed_kherson.py` (offline pipeline), `seed_alerts.py` (simulated multi-source alerts), and verification scripts.
   - `backend/data/kherson/` — Precomputed demo files (commit them if each file is < ~50 MB, so the demo runs without re-seeding); raw downloads go in `backend/data/raw/` (git-ignored).
   - `backend/tests/` — Small pytest checks for seed data, triage, routing, citizen status, and offline agent tools/workflows.
-  - `frontend/src/` — `App.tsx`, `api.ts`, `types.ts`, `format.ts`, `components/` (`HeaderBar`, `KpiStrip`, `TacticalMap`, `MapLegend`, `TriageQueue`, `DispatchPanel`, `MobileDrawer`, `AlertInbox`, `PlanReview`, `AgentActivityLog`, `AgentsPanel`).
+  - `frontend/src/` — `App.tsx`, `api.ts`, `types.ts`, `format.ts`, `components/` (`HeaderBar`, `KpiStrip`, `TacticalMap`, `MapLegend`, `TriageQueue`, `DispatchPanel`, `MobileDrawer`, `AlertInbox`, `PlanReview`, `AgentActivityLog`, `AgentsPanel`, `AgentWorking`).

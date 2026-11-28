@@ -51,9 +51,9 @@ An operator console for civil protection agencies and humanitarian NGOs that con
    - **STRETCH — AI Agents Mode (`Manual | AI Agents` switch in header):** toggle **AI Agents** in the top bar (shows `AI: Claude Opus 5.5` or `AI offline: rule-based fallback`):
      1. **Simulate Warning**: loads the Kherson sector, synthetic residents, responders, and facilities.
      2. **Receive & Verify Alerts**: runs the Alert Verification Agent in parallel across `6` simulated multi-source alerts (`A-01`..`A-06`), displaying verdict badges (`Corroborated`, `Unconfirmed`, `Contradicted`, `Out of scope`), rule-based credibility bars, Sentinel-1 / GLO-30 / UNOSAT evidence lines, replay honesty notes, and verdict-coloured map markers + radius circles.
-     3. **Human Gate 1 — Approve Incident**: click **Approve as incident** on `A-02` (which also approves grouped duplicate `A-03` within `140 m`).
-     4. **Send Warning & Build Plan**: triggers check-ins and runs the **Supervisor Agent → Flood Response Specialist → Deterministic Allocator**, producing `3` conflict-free rescue steps (`S-1` Olena Koval → `R-06`, `S-2` Valentyna Bondarenko → `request_boat` suggesting `R-05`, `S-3` Oleksandr Lysenko → `R-01`/`R-08`) and a collapsible **Agent Activity Log**.
-     5. **Human Gate 2 — Review & Execute**: click **Accept** / **Reject** (or reassign an eligible OSNMA-authenticated unit from the **Modify** dropdown), then click **Execute Accepted Steps** to dispatch units and render red vs. green routes on the map.
+     3. **Human Gate 1 — Approve Incident**: click **Approve** on `A-02` (which also approves grouped duplicate `A-03` within `140 m`).
+     4. **Send Warning & Build Plan**: triggers check-ins and runs the **Supervisor Agent → Flood Response Specialist → Deterministic Allocator**, producing `3` conflict-free rescue steps (`S-1` Olena Koval → `R-06`, `S-2` Valentyna Bondarenko → `request_boat` suggesting `R-05`, `S-3` Oleksandr Lysenko → `R-01`) and a collapsible **Show agent reasoning** log.
+     5. **Human Gate 2 — Review & Execute**: click **Accept** / **Reject** (or reassign an eligible OSNMA-authenticated unit from the unit dropdown under **Details**), then click **Dispatch accepted** to dispatch units and render red vs. green routes on the map.
 
 ### Verification & Offline Scripts
 

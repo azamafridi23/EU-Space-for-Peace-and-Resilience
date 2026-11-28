@@ -57,6 +57,9 @@ interface AppState {
   mode: ConsoleMode
   phase: OperatorState
   busy: boolean
+  // Which AI agent call is running (drives the working panel and the map pulse).
+  agentOp: 'verify' | 'plan' | null
+  agentOpStartedAt: number | null
   dispatchingPersonId: string | null
   error: string | null
   headerSector: SectorInfo | null
@@ -90,7 +93,12 @@ interface AppState {
 
 type AppAction =
   | { type: 'SET_MODE'; mode: ConsoleMode }
-  | { type: 'REQUEST_START'; personId?: string }
+  | {
+      type: 'REQUEST_START'
+      personId?: string
+      agentOp?: 'verify' | 'plan'
+      startedAt?: number
+    }
   | { type: 'REQUEST_ERROR'; message: string }
   | { type: 'DISMISS_ERROR' }
   | {
@@ -129,6 +137,8 @@ const INITIAL_STATE: AppState = {
   mode: 'manual',
   phase: 'IDLE',
   busy: false,
+  agentOp: null,
+  agentOpStartedAt: null,
   dispatchingPersonId: null,
   error: null,
   headerSector: null,
@@ -172,6 +182,8 @@ function reducer(state: AppState, action: AppAction): AppState {
       return {
         ...state,
         busy: true,
+        agentOp: action.agentOp ?? state.agentOp,
+        agentOpStartedAt: action.startedAt ?? state.agentOpStartedAt,
         dispatchingPersonId: action.personId ?? null,
         error: null,
       }
@@ -180,6 +192,8 @@ function reducer(state: AppState, action: AppAction): AppState {
       return {
         ...state,
         busy: false,
+        agentOp: null,
+        agentOpStartedAt: null,
         dispatchingPersonId: null,
         error: action.message,
       }
@@ -297,6 +311,8 @@ function reducer(state: AppState, action: AppAction): AppState {
       return {
         ...state,
         busy: false,
+        agentOp: null,
+        agentOpStartedAt: null,
         agentEngine: action.payload.engine,
         agentModel: action.payload.model,
         verifiedAlerts: action.payload.alerts,
@@ -324,6 +340,8 @@ function reducer(state: AppState, action: AppAction): AppState {
       return {
         ...state,
         busy: false,
+        agentOp: null,
+        agentOpStartedAt: null,
         agentEngine: action.payload.engine,
         agentModel: action.payload.model,
         agentPlan: action.payload,
@@ -526,7 +544,7 @@ export function App() {
   }, [])
 
   const handleReceiveAndVerify = useCallback(async () => {
-    dispatch({ type: 'REQUEST_START' })
+    dispatch({ type: 'REQUEST_START', agentOp: 'verify', startedAt: Date.now() })
     try {
       if (state.scanData === null) {
         const scanPayload = await postScan()
@@ -554,7 +572,7 @@ export function App() {
   )
 
   const handleSendWarningAndPlan = useCallback(async () => {
-    dispatch({ type: 'REQUEST_START' })
+    dispatch({ type: 'REQUEST_START', agentOp: 'plan', startedAt: Date.now() })
     try {
       if (state.counts === null) {
         const checkinPayload = await postCheckin()
@@ -759,6 +777,7 @@ export function App() {
             s1Opacity={state.s1Opacity}
             flyToSeq={state.flyToSeq}
             flyToAlertSeq={state.flyToAlertSeq}
+            planningPulse={state.mode === 'agents' && state.busy && state.agentOp === 'plan'}
             fitRoutesSeq={state.fitRoutesSeq}
             resetSeq={state.resetSeq}
             canOpenPhone={canOpenPhone}
@@ -810,6 +829,10 @@ export function App() {
             key={state.resetSeq}
             phase={state.phase}
             busy={state.busy}
+            agentOp={state.busy ? state.agentOp : null}
+            agentOpStartedAt={state.agentOpStartedAt}
+            agentEngine={state.agentEngine}
+            agentModel={state.agentModel}
             people={state.people}
             responders={state.responders}
             verifiedAlerts={state.verifiedAlerts}

@@ -60,7 +60,7 @@ flowchart LR
      - **`S-3` (`P-034` Oleksandr Lysenko):** `dispatch_road_unit` → **`R-01`** (`ambulance`, `eta_min = 14.2 min`), `blocked_crossed = 0`, destination `F-10`, in both `rules` and `llm` mode. *(In an earlier live run, Opus 5.5 suggested the slower `R-08` (`20.4 min`) here. `allocate_plan_steps()` now always assigns the nearest still-available authenticated unit in priority order and records any different agent suggestion in `allocation_notes`, so the agent never chooses the unit.)*
 
 4. **Human Gate 2 — Plan Review & Execution:**
-   - The operator accepts, rejects, or reassigns individual steps (e.g. changing a step's unit via the validated dropdown, which returns HTTP `422` if an unauthenticated or unavailable unit is tested) and clicks **`Execute Accepted Steps`**.
+   - The operator accepts, rejects, or reassigns individual steps (e.g. changing a step's unit via the validated dropdown, which returns HTTP `422` if an unauthenticated or unavailable unit is tested) and clicks **`Dispatch accepted`**.
    - Accepted road-dispatch steps call `DemoState.dispatch(person_id, unit_id=...)`, marking those units `DISPATCHED` and rendering the dashed red vs. solid green routes on the tactical map.
 
 ### Tools as Swappable Data Sources: Demo Replay vs. Live Feeds
@@ -131,8 +131,8 @@ Chrome remote debugging (`DevToolsActivePort`) was unavailable during automated 
   - `6` alert cards appear in `AlertInbox` with **`SIMULATED ALERTS`** and **`SYNTHETIC DATA`** badges (`A-02` + grouped duplicate `A-03` at the top as `Corroborated`, `A-01` `Corroborated`, `A-04` `Unconfirmed` with the built-up radar-blindness note, `A-05` `Contradicted`, and `A-06` fire `Out of scope` at the bottom);
   - Verdict-coloured circles and alert pins appear on the map, and clicking a card flies the map to that alert;
   - Every card displays the replay honesty note (`Replay: this image was taken after the scenario time...`).
-- [ ] **3. Approve `A-02` & Build Plan:** Click **`Approve as incident`** on `A-02` (confirm `A-03` updates with its group), then click **`Send Warning & Build Plan`**. Confirm `PlanReview` displays `3` steps (`S-1` Olena Koval with `R-06`, `S-2` Valentyna Bondarenko `request_boat` suggesting `R-05`, and `S-3` Oleksandr Lysenko with `R-01`) plus the collapsible **`Agent Activity Log`**.
-- [ ] **4. Gate 2 — Accept & Execute:** Click **`Accept all`** (or accept `S-1`) and click **`Execute Accepted Steps`**. Confirm the dashed red and solid green routes draw on the map for Olena (`R-06 → P-001 → F-10`) and **`Reset`** returns both Manual and AI Agents modes cleanly to `IDLE`.
+- [ ] **3. Approve `A-02` & Build Plan:** Click **`Approve`** on `A-02` (confirm `A-03` updates with its group), then click **`Send Warning & Build Plan`**. Confirm `PlanReview` displays `3` steps (`S-1` Olena Koval with `R-06`, `S-2` Valentyna Bondarenko `request_boat` suggesting `R-05`, and `S-3` Oleksandr Lysenko with `R-01`) plus the collapsible **`Show agent reasoning`** log.
+- [ ] **4. Gate 2 — Accept & Execute:** Click **`Accept all`** (or accept `S-1`) and click **`Dispatch accepted`**. Confirm the dashed red and solid green routes draw on the map for Olena (`R-06 → P-001 → F-10`) and **`Reset`** returns both Manual and AI Agents modes cleanly to `IDLE`.
 
 ## 4. Honest limits
 

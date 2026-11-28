@@ -97,6 +97,8 @@ interface TacticalMapProps {
   s1Opacity: number
   flyToSeq: number
   flyToAlertSeq: number
+  /** True while the Supervisor is building a plan: approved incidents pulse on the map. */
+  planningPulse?: boolean
   fitRoutesSeq: number
   resetSeq: number
   canOpenPhone: boolean
@@ -201,6 +203,7 @@ export function TacticalMap({
   s1Opacity,
   flyToSeq,
   flyToAlertSeq,
+  planningPulse = false,
   fitRoutesSeq,
   resetSeq,
   canOpenPhone,
@@ -916,6 +919,12 @@ export function TacticalMap({
                 setPopup({ kind: 'alert', alert: a })
               }}
             >
+              {planningPulse && a.decision === 'approved' && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-3 rounded-full border-2 border-indigo-400 animate-ping"
+                />
+              )}
               <button
                 type="button"
                 title={`${a.alert_id} · ${formatAlertVerdictLabel(a.verdict)} (score ${a.credibility_score.toFixed(2)})`}
