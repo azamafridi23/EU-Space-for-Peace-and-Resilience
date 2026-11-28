@@ -5,6 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from app.agents.api import AgentDemoState, agents_router
 from app.data import load_sector_data
 from app.routes import DemoState, router
 
@@ -16,8 +17,10 @@ KHERSON_DIR.mkdir(parents=True, exist_ok=True)
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     sector_data = load_sector_data(KHERSON_DIR)
+    demo_state = DemoState(sector_data)
     application.state.sector_data = sector_data
-    application.state.demo_state = DemoState(sector_data)
+    application.state.demo_state = demo_state
+    application.state.agent_state = AgentDemoState(sector_data, demo_state)
     yield
 
 
@@ -30,6 +33,7 @@ app = FastAPI(
 
 app.mount("/static/kherson", StaticFiles(directory=KHERSON_DIR), name="static")
 app.include_router(router)
+app.include_router(agents_router)
 
 
 @app.get("/api/health")

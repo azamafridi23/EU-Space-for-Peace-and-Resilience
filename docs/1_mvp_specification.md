@@ -24,7 +24,7 @@ A **3-minute live demo** of one complete loop on a real disaster: **hazard map �
 | :--- | :--- |
 | **MUST** | Warning button; precomputed hazard scan with evidence tags; triage queue with survivability gap; red vs. green routing; 4-step operator flow; computed KPIs |
 | **SHOULD** | Simple citizen phone card (reply Safe / Need Help / Signal lost → live re-score); `POST /api/citizen-status` |
-| **STRETCH** (max one) | Convoy "Track & Protect" search zone; Sentinel-2 layer; 3D camera fly-to; LLM one-line triage summary |
+| **STRETCH** (max one) | AI agent layer: Alert Verification Agent → Operator Gate 1 → Supervisor Agent + Flood Response Specialist → Operator Gate 2, with deterministic tools and rule-based fallbacks |
 | **OUT** | Second sector; live satellite calls; real SMS/Kinéis/Galileo integration; auth; native mobile apps; ML model training |
 
 ## 4. Locked Scenario Data
@@ -40,7 +40,7 @@ A **3-minute live demo** of one complete loop on a real disaster: **hazard map �
 | Water rule | VV < **−18 dB** |
 | Verified result | **Pinned pair, raw threshold (27 Nov 2026):** 18.2 km² of new water in the bbox, but only **2.4 km² on the right (city) bank**, and ~0.6 km² after the 3×3 opening. Most new water is on the left-bank floodplain. On the city bank, radar is nearly blind: the scene is post-crest, and buildings cause double-bounce. **Superseded:** the earlier "~21.5 km² / ~11 km² city bank" (different before scene; the city-bank figure doesn't reproduce). The bank split was checked: UNOSAT's Kherson city boundary lies entirely inside our right-bank polygon. The seed run's own numbers replace these |
 | DEM | **Copernicus DEM GLO-30**, native 1″ COG tile `Copernicus_DSM_COG_10_N46_00_E032_00_DEM.tif` from the public Copernicus DEM mirror on AWS Open Data (`https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E032_00_DEM/Copernicus_DSM_COG_10_N46_00_E032_00_DEM.tif`, no credentials; the tile covers the whole bbox). Resampled with Rasterio `Resampling.bilinear` onto the 10 m Sentinel-1 grid. **Not via CDSE** (checked 27 Nov 2026): `demInstance: "COPERNICUS_30"` returns 403 `COMMON_INSUFFICIENT_PERMISSIONS` for our account, and omitting `demInstance` returns **GLO-90** (identical to `COPERNICUS_90`), which is also what `verify_kherson_flood.py` used. Fallback if the mirror is down: CDSE `{"type": "dem", "dataFilter": {"demInstance": "COPERNICUS_90"}, "processing": {"upsampling": "BILINEAR"}}`, labelled GLO-90 everywhere. GLO-30 vs. GLO-90 in the bbox: median abs. difference 0.22 m, p95 1.79 m |
-| Validation reference | UNOSAT activation `FL20230606UKR`, layer `ICEYE_20230607_FloodExtent_KhersonskaOblast_UKR` (ICEYE SAR, 7 June 2023 12:18–13:01 UTC, ~14 h before the Kherson crest; "new water" only, river bed excluded; "not yet field validated"). ~60 km² inside the bbox (both banks). From `FL20230606UKR_SHP.zip` (https://unosat.org/static/unosat_filesystem/3617/FL20230606UKR_SHP.zip, 45.7 MB). The bundle has no 10 June layer, and its Sentinel-1 layer for 9 June doesn't cover Kherson |
+| Validation reference | UNOSAT activation `FL20230606UKR`, layer `ICEYE_20230607_FloodExtent_KhersonskaOblast_UKR` (ICEYE SAR, 7 June 2023 12:18–13:01 UTC, ~21 h after `scenario_now` and ~11 h before the Kherson crest at 8 June 03:00 EEST = 00:00 UTC; "new water" only, river bed excluded; "not yet field validated"). ~60 km² inside the bbox (both banks). From `FL20230606UKR_SHP.zip` (https://unosat.org/static/unosat_filesystem/3617/FL20230606UKR_SHP.zip, 45.7 MB). The bundle has no 10 June layer, and its Sentinel-1 layer for 9 June doesn't cover Kherson |
 | Roads | OSM drive network for the bbox via `osmnx.graph_from_bbox(..., network_type="drive")` (Overpass) |
 | People placement | Right (city) bank only, weighted toward low-lying districts |
 
@@ -219,15 +219,19 @@ A visible "SYNTHETIC DATA" badge sits next to people counts. Clicking a queue ca
 
 ```
 backend/
-  app/        main.py, data.py, schemas.py, routes.py, triage.py, router.py
-  scripts/    seed_kherson.py
-  tests/      test_health.py, test_seed_data.py, test_triage.py, test_router.py, test_api.py, test_citizen_status.py
+  app/           main.py, data.py, schemas.py, routes.py, triage.py, router.py
+  app/agents/    __init__.py, schemas.py, llm.py, tools.py, rules.py, verification.py, specialists.py, supervisor.py, api.py
+  scripts/       seed_kherson.py, seed_alerts.py, verify_kherson_flood.py
+  tests/         conftest.py, test_health.py, test_seed_data.py, test_triage.py, test_router.py, test_api.py,
+                 test_citizen_status.py, test_agent_tools.py, test_agent_verification.py, test_agent_response.py
   data/kherson/  sector.json, s1_before.png, s1_after.png, hazard.geojson, t_impact.tif, evac_dist_m.tif,
+                 s1_vv_db.tif, urban_mask.tif, dem_spill.tif, alerts.json,
                  roads.graphml, blocked_roads.geojson, facilities.geojson,
                  registered_people.json, responders.json, reference_flood.geojson, metrics.json
 frontend/
-  src/        App.tsx, api.ts, types.ts, format.ts
-  src/components/  HeaderBar.tsx, KpiStrip.tsx, TacticalMap.tsx, MapLegend.tsx, TriageQueue.tsx, DispatchPanel.tsx, MobileDrawer.tsx
+  src/           App.tsx, api.ts, types.ts, format.ts
+  src/components/  HeaderBar.tsx, KpiStrip.tsx, TacticalMap.tsx, MapLegend.tsx, TriageQueue.tsx, DispatchPanel.tsx,
+                   MobileDrawer.tsx, AlertInbox.tsx, PlanReview.tsx, AgentActivityLog.tsx, AgentsPanel.tsx
 .env (secrets, untracked)   .env.example   .gitignore   pyproject.toml   uv.lock   .python-version
 AGENTS.md   CLAUDE.md   PROGRESS.md   README.md   docs/
 ```
@@ -262,3 +266,59 @@ AGENTS.md   CLAUDE.md   PROGRESS.md   README.md   docs/
 | Evacuation time | Straight-line walk to mainland safe ground; ignores the street network and water already on the way | Spec'd as optional later (network distance) |
 | Hero placement | The seed script chooses `P-001`'s location so that she illustrates the survivability gap | All people are synthetic and labelled; her numbers are computed, not typed in |
 | Scenario clock | `scenario_now` is a chosen demo time, not the time a real warning was issued | Labelled "Scenario time" in the UI |
+| Radar replay vs. scenario clock | The `2023-06-09T15:36:57Z` Sentinel-1 after-scene was acquired `72.6 h` after `scenario_now` (`2023-06-06T18:00:00+03:00`). This applies to **both** the manual `Scan & Verify Sector` step and the AI Agents `satellite_before_after` check | Explicitly labelled `"Replay"` in the map overlay caption, tool outputs, and verified alert cards (`hours_after_scenario_time = 72.6`); in a live deployment, radar evidence arrives at the next orbital pass |
+| Simulated alerts | `alerts.json` holds `6` scripted multi-source reports (`"synthetic": true`) covering flood and out-of-scope fire cases | Badged `"SIMULATED ALERTS"` alongside `"SYNTHETIC DATA"` in `AlertInbox` |
+| LLM availability & latency | Live Claude Opus 5.5 calls require `ANTHROPIC_API_KEY` and external API reachability (~6 s parallel verification, ~28 s supervisor + specialist planning) | Every agent node falls back automatically to deterministic `rules` mode (`<50 ms`) on missing key, `AEGIS_AGENTS_MODE=rules`, timeout, API error, or refusal; `Manual` mode stays available in the header |
+
+## 16. AI Agent Layer (`backend/app/agents/`, STRETCH)
+
+### 16.1 Architecture & Human Gates
+
+An optional `AI Agents` mode (`Manual | AI Agents` switch in `HeaderBar`) layers explainable multi-source alert verification and multi-step rescue planning onto the existing Kherson datasets, triage engine, and road router:
+
+1. **Alert Verification Agent (`verification.py`):** runs in parallel (`asyncio.gather`, concurrency `6`) across the `6` simulated alerts in `alerts.json`. Five read-only tools inspect each alert's location; deterministic code (`rules.py`) computes the verdict, credibility score, severity, duplicate grouping (`<= 300 m`, same `hazard_type`), and inbox rank; `claude-opus-5-5` (`effort="low"`, `ProviderStrategy(VerificationNote)`) writes the plain-language `explanation` and `recommended_action` (with deterministic rule fallback).
+2. **Human Gate 1 — Incident Approval (`AlertInbox.tsx`):** the operator approves or dismisses alert groups (`POST /api/agents/incidents/{alert_id}/decision`). Approved alerts of the same `hazard_type` whose circles overlap (centre distance `<= r_a + r_b`) merge into incidents `I-1`, `I-2`, … (centre = mean of the alert centres; flood `radius_m = max(enclosing radius, 500 m)`).
+3. **Supervisor + Specialist Registry (`supervisor.py`, `specialists.py`):** built with LangChain `create_agent` ("subagents as tools" pattern on LangGraph) and `claude-opus-5-5`. `SPECIALIST_BUILDERS` registers `flood_response` (`effort="low"`, `ProviderStrategy(FloodProposal)`), while unsupported hazards invoke `route_to_human`. The Supervisor (`effort="medium"`, `ProviderStrategy(PlanDraft)`) synthesizes a draft plan, after which deterministic `allocate_plan_steps()` validates every `person_id`, orders steps by priority rank, **assigns units itself** (the nearest still-available OSNMA-authenticated road unit, in priority order; an agent-suggested unit is only recorded in `allocation_notes`), and fills every metric (`eta_min`, `eta_total_min`, `blocked_crossed`, `destination_facility`, `suggested_boat_unit`) straight from `router.plan_dispatch`.
+4. **Human Gate 2 — Plan Review & Execution (`PlanReview.tsx`):** the operator accepts, rejects, or modifies individual steps (`POST /api/agents/plan/steps/{step_id}` validates custom `unit_id`s and returns `422` on ineligible/dispatched units), then executes accepted steps (`POST /api/agents/plan/execute`) via `DemoState.dispatch`.
+
+### 16.2 Agent Tools & Live-Mode Equivalents (`tools.py`)
+
+Every tool returns `source` and `notes: list[str]` and documents its operational live adapter:
+
+| Group | Tool | Demo Replay Source (`backend/data/kherson/`) | Operational Live Equivalent |
+| :--- | :--- | :--- | :--- |
+| **Verification** | `satellite_before_after(lat, lon, radius_m)` | `s1_vv_db.tif` (`28 May` vs. `9 Jun` VV dB) + `urban_mask.tif` (`10 m` OSM building buffer) | CDSE Sentinel Hub Process API on latest Sentinel-1/-2 pass + pass age |
+| **Verification** | `terrain_flood_check(lat, lon)` | `hazard.geojson`, `t_impact.tif`, `dem_spill.tif` (`GLO-30` elevation + spill level `e` vs. `peak_level_m = 5.37 m`) | Pre-tiled Copernicus GLO-30 / LiDAR DTM + live river-gauge rise curve |
+| **Verification** | `reference_map_check(lat, lon, radius_m)` | Rasterized `reference_flood.geojson` (`UNOSAT ICEYE`, `7 Jun 2023`) | Copernicus EMS Rapid Mapping / Global Flood Monitoring WFS/STAC |
+| **Verification** | `related_reports(alert_id)` | In-memory `alerts.json` within `300 m` | Live 112 CAD / citizen-app / sensor event stream |
+| **Verification** | `people_at_risk(lat, lon, radius_m)` | `registered_people.json` within `radius_m` | Civil-protection vulnerable-resident registry spatial query |
+| **Response** | `situation_summary()` | `metrics.json` + live `DemoState` triage counts | Sector KPI aggregator over live hazard & check-in state |
+| **Response** | `priority_queue(lat, lon, radius_m, limit)` | `DemoState` `triage_queue` filtered to incident radius | Live rule-based `triage.py` queue over SMS / Kinéis / warden check-ins |
+| **Response** | `plan_route(person_id, unit_id?)` | `router.plan_dispatch` (non-mutating preview on `roads.graphml` minus `blocked_roads.geojson`) | Live road-closure graph + responder GNSS / OSNMA telemetry |
+| **Response** | `responder_pool()` | `DemoState` `responders` (`AVAILABLE` / `DISPATCHED`, `osnma_status`) | Live fleet AVL + Galileo OSNMA / HAS receiver status feed |
+| **Response** | `nearest_boat(person_id)` | Nearest `AVAILABLE` `AUTHENTICATED` boat (`straight_line_m`) | Live marine / amphibious unit tracker |
+
+### 16.3 Deterministic Verdicts, Credibility & Ranking (`rules.py`)
+
+- **Verdict rules (evaluated in order; LLM cannot override):**
+  1. `hazard_type != "flood"` → `OUT_OF_SCOPE` (`recommended_action = "route_to_human"`).
+  2. `new_water_share >= 0.20` or (`terrain.in_hazard` and `terrain.flooded_now`) or `reference.overlap_share >= 0.30` → `CORROBORATED` (`"approve_incident"`).
+  3. `radar_blind_share < 0.30` and not `terrain.in_hazard` and after-image median VV `>= -18 dB` and `reference.overlap_share == 0` → `CONTRADICTED` (`"dismiss"`).
+  4. Otherwise → `UNCONFIRMED` (`"request_more_info"`; when `radar_blind_share >= 0.30`, appends `"Built-up area: radar can miss water between buildings."`).
+- **Credibility score (`[0, 1]`, 3 decimals):** `clamp(0.45 * satellite + 0.25 * source + 0.20 * corroboration - 0.50 * contradiction, 0, 1)`; every factor is returned with its contribution. For `OUT_OF_SCOPE`, `satellite = 0`:
+  - `satellite`: `1.0` if `new_water_share >= 0.20`; else `0.8` if `reference.overlap_share >= 0.30`; else `0.6` if `terrain.in_hazard`; else `0.0`.
+  - `source`: `official = 1.0`, `sensor = 0.8`, `citizen_app = 0.6`, `social_media = 0.3`.
+  - `corroboration`: `min(n / 2, 1.0)`, where `n` = same-hazard reports within `300 m`.
+  - `contradiction`: `1.0` when `CONTRADICTED`, else `0.0`.
+- **Severity & Inbox Rank:** `severity = min(1, vulnerable_count / 5 + (0.3 if in_hazard and flooded_now else 0))`; `inbox_rank_score = round(credibility_score * (0.5 + 0.5 * severity), 3)`. `OUT_OF_SCOPE` items sort after flood alerts so they remain visible without crowding corroborated flood reports.
+
+### 16.4 Agent Endpoints (`api.py`)
+
+| Endpoint | Purpose & Guards |
+| :--- | :--- |
+| `GET /api/agents/status` | Returns `{engine: "llm" \| "rules", model: "claude-opus-5-5", api_key_present: bool}`. |
+| `POST /api/agents/verify` | Requires the sector scan (`409` otherwise), verifies all `6` alerts, and returns `{alerts, engine, model, trace}`. |
+| `POST /api/agents/incidents/{alert_id}/decision` | Body `{"decision": "approve" \| "dismiss"}` (`409` before `/verify`, `404` unknown alert). Updates the entire duplicate group (`G-...`). An approved `OUT_OF_SCOPE` alert becomes an incident that the Supervisor routes to a human. |
+| `POST /api/agents/plan` | Requires `>= 1` approved incident and check-in unlocked (`409` otherwise). Runs Supervisor → Flood Response Specialist → `allocate_plan_steps()` and returns `{incidents, summary, steps, routed_to_human, allocation_notes, engine, model, trace}`. |
+| `POST /api/agents/plan/steps/{step_id}` | Body `{"status": "accepted" \| "rejected", "unit_id"?: "..."}` (`409` before `/plan`, `404` unknown step, `422` if `unit_id` conflicts or fails `router.plan_dispatch`). Recomputes step metrics from the router when `unit_id` changes. |
+| `POST /api/agents/plan/execute` | Dispatches every `"accepted"` `dispatch_road_unit` step via `DemoState.dispatch(person_id, unit_id)` (`409` before `/plan`; `409` "Plan is out of date" with nothing dispatched if any accepted unit is no longer `AVAILABLE` or the resident was already dispatched with another unit) and returns `{executed_step_ids, dispatches, steps, responders}`. Cleared on `POST /api/reset`. |

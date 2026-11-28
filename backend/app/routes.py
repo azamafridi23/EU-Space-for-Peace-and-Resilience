@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import dataclasses
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from fastapi import APIRouter, HTTPException, Request
 
 from app.data import PersonRecord, SectorData
-from app.router import RoutingState, plan_dispatch
+from app.router import InvalidUnitError, RoutingState, plan_dispatch
 from app.schemas import (
     CheckinChannel,
     CheckinResponse,
@@ -70,6 +71,11 @@ class DemoState:
         self.people_scored: list[Person] | None = None
         self.triage_queue: list[TriageItem] | None = None
         self.counts: Counts | None = None
+        self._reset_hooks: list[Callable[[], None]] = []
+
+    def register_reset_hook(self, hook: Callable[[], None]) -> None:
+        with self._lock:
+            self._reset_hooks.append(hook)
 
     def current_responders(self) -> list[Responder]:
         return [
@@ -229,7 +235,7 @@ class DemoState:
                 new_rank=new_rank,
             )
 
-    def dispatch(self, person_id: str) -> DispatchResponse:
+    def dispatch(self, person_id: str, unit_id: str | None = None) -> DispatchResponse:
         with self._lock:
             if not self.checked_in:
                 raise HTTPException(
@@ -241,7 +247,9 @@ class DemoState:
                     status_code=404,
                     detail=f"Unknown person_id '{person_id}'.",
                 )
-            if person_id in self.dispatches:
+            if person_id in self.dispatches and (
+                unit_id is None or self.dispatches[person_id].unit_id == unit_id
+            ):
                 return self.dispatches[person_id]
 
             r_state = RoutingState(
@@ -253,7 +261,10 @@ class DemoState:
                 person_static=self._data.person_static,
                 facilities=self._data.facilities,
             )
-            result = plan_dispatch(person_id, r_state)
+            try:
+                result = plan_dispatch(person_id, r_state, unit_id=unit_id)
+            except InvalidUnitError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
             if result.green_route is not None and result.unit_id is not None:
                 self.responder_status[result.unit_id] = "DISPATCHED"
             self.dispatches[person_id] = result
@@ -271,6 +282,9 @@ class DemoState:
             self.people_scored = None
             self.triage_queue = None
             self.counts = None
+            hooks = list(self._reset_hooks)
+        for hook in hooks:
+            hook()
         return ResetResponse(ok=True)
 
 

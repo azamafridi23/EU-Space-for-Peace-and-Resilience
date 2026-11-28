@@ -38,6 +38,35 @@ export type OperatorState =
   | 'RESCUE_DISPATCHED'
 
 export type QueueFilter = 'all' | 'medical' | 'silent' | 'gap'
+export type ConsoleMode = 'manual' | 'agents'
+
+export type AgentEngine = 'llm' | 'rules'
+export type AlertSourceType =
+  | 'official'
+  | 'sensor'
+  | 'citizen_app'
+  | 'social_media'
+export type AlertHazardType = 'flood' | 'fire'
+export type AlertVerdict =
+  | 'CORROBORATED'
+  | 'UNCONFIRMED'
+  | 'CONTRADICTED'
+  | 'OUT_OF_SCOPE'
+export type RecommendedAction =
+  | 'approve_incident'
+  | 'request_more_info'
+  | 'dismiss'
+  | 'route_to_human'
+export type OperatorAlertDecision = 'pending' | 'approved' | 'dismissed'
+export type PlanActionType = 'dispatch_road_unit' | 'request_boat' | 'monitor'
+export type PlanStepStatus = 'proposed' | 'accepted' | 'rejected' | 'executed'
+export type TraceAgentName = 'verification' | 'supervisor' | 'flood_response'
+export type TraceEventType = 'tool_call' | 'llm' | 'fallback' | 'decision'
+export type CredibilityFactorName =
+  | 'satellite'
+  | 'source'
+  | 'corroboration'
+  | 'contradiction'
 
 export interface GeoJsonGeometry {
   type: string
@@ -316,4 +345,198 @@ export interface ResetResponse {
 
 export interface HealthResponse {
   status: string
+}
+
+export interface SatelliteEvidenceResult {
+  lat: number
+  lon: number
+  radius_m: number
+  before_median_db: number
+  after_median_db: number
+  new_water_share: number
+  radar_blind_share: number
+  image_before: string
+  image_after: string
+  hours_after_scenario_time: number
+  source: string
+  notes: string[]
+}
+
+export interface TerrainFloodResult {
+  lat: number
+  lon: number
+  in_hazard: boolean
+  evidence_class: string | null
+  t_impact_min: number | null
+  flooded_now: boolean
+  elevation_m: number | null
+  spill_level_m: number | null
+  peak_level_m: number
+  above_peak_level: boolean
+  source: string
+  notes: string[]
+}
+
+export interface ReferenceMapResult {
+  lat: number
+  lon: number
+  radius_m: number
+  overlap_share: number
+  reference_name: string
+  source: string
+  notes: string[]
+}
+
+export interface RelatedAlertItem {
+  alert_id: string
+  source_type: AlertSourceType
+  distance_m: number
+  text: string
+}
+
+export interface RelatedReportsResult {
+  alert_id: string
+  hazard_type: AlertHazardType
+  nearby_alerts: RelatedAlertItem[]
+  independent_sources_count: number
+  source: string
+  notes: string[]
+}
+
+export interface PeopleAtRiskResult {
+  lat: number
+  lon: number
+  radius_m: number
+  registered_count: number
+  vulnerable_count: number
+  in_zone_count: number
+  source: string
+  notes: string[]
+}
+
+export interface TraceEntry {
+  t_ms: number
+  agent: TraceAgentName
+  event: TraceEventType
+  summary: string
+}
+
+export interface CredibilityFactor {
+  factor: CredibilityFactorName
+  value: number
+  weight: number
+  contribution: number
+}
+
+export interface VerifiedAlertItem {
+  alert_id: string
+  group_id: string
+  duplicate_of: string | null
+  merged_alert_ids: string[]
+  source_type: AlertSourceType
+  hazard_type: AlertHazardType
+  text: string
+  lat: number
+  lon: number
+  radius_m: number
+  received_min_before_now: number
+  synthetic: boolean
+  verdict: AlertVerdict
+  credibility_score: number
+  credibility_factors: CredibilityFactor[]
+  severity: number
+  inbox_rank_score: number
+  rank: number
+  recommended_action: RecommendedAction
+  explanation: string
+  evidence_age: string
+  honesty_notes: string[]
+  satellite: SatelliteEvidenceResult
+  terrain: TerrainFloodResult
+  reference: ReferenceMapResult
+  related: RelatedReportsResult
+  people: PeopleAtRiskResult
+  decision: OperatorAlertDecision
+}
+
+export interface MergedIncident {
+  incident_id: string
+  hazard_type: AlertHazardType
+  lat: number
+  lon: number
+  radius_m: number
+  alert_ids: string[]
+  group_ids: string[]
+}
+
+export interface RoutedToHumanItem {
+  incident_id: string
+  hazard_type: AlertHazardType
+  reason: string
+}
+
+export interface PlanStep {
+  step_id: string
+  incident_id: string
+  person_id: string
+  person_name: string
+  action: PlanActionType
+  unit_id: string | null
+  unit_type: ResponderType | null
+  eta_min: number | null
+  eta_total_min: number | null
+  eta_assumption: string
+  blocked_crossed: number
+  destination_facility: DestinationFacility | null
+  suggested_boat_unit: SuggestedBoatUnit | null
+  reason: string
+  status: PlanStepStatus
+}
+
+export interface AgentStatusResponse {
+  engine: AgentEngine
+  model: string
+  api_key_present: boolean
+}
+
+export interface VerifyResponse {
+  alerts: VerifiedAlertItem[]
+  engine: AgentEngine
+  model: string
+  trace: TraceEntry[]
+}
+
+export interface IncidentDecisionResponse {
+  group_id: string
+  affected_alert_ids: string[]
+  decision: OperatorAlertDecision
+  alerts: VerifiedAlertItem[]
+}
+
+export interface PlanResponse {
+  incidents: MergedIncident[]
+  summary: string
+  steps: PlanStep[]
+  routed_to_human: RoutedToHumanItem[]
+  allocation_notes: string[]
+  engine: AgentEngine
+  model: string
+  trace: TraceEntry[]
+}
+
+export interface StepDecisionRequest {
+  status: 'accepted' | 'rejected'
+  unit_id?: string | null
+}
+
+export interface StepDecisionResponse {
+  step: PlanStep
+  steps: PlanStep[]
+}
+
+export interface ExecutePlanResponse {
+  executed_step_ids: string[]
+  dispatches: Record<string, DispatchResponse>
+  steps: PlanStep[]
+  responders: Responder[]
 }

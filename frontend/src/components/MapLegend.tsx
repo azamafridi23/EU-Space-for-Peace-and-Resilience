@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { ShieldAlert, ShieldCheck } from 'lucide-react'
 
-export function MapLegend() {
+interface MapLegendProps {
+  showAlerts?: boolean
+}
+
+export function MapLegend({ showAlerts = false }: MapLegendProps) {
   const [collapsed, setCollapsed] = useState(true) // collapsed by default so it doesn't cover the Ostriv flood area
 
   return (
@@ -92,6 +96,27 @@ export function MapLegend() {
               <span>Safe rescue route (to facility)</span>
             </div>
           </div>
+
+          {showAlerts && (
+            <div className="border-t border-slate-800/80 pt-1.5 space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500 shrink-0" />
+                <span>Simulated alert · Corroborated</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-sm bg-amber-400 shrink-0" />
+                <span>Simulated alert · Unconfirmed</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-sm bg-rose-500 shrink-0" />
+                <span>Simulated alert · Contradicted</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-sm bg-slate-400 shrink-0" />
+                <span>Simulated alert · Out of scope</span>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

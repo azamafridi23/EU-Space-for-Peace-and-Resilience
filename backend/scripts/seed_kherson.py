@@ -2324,6 +2324,97 @@ def step10_quicklook(
 
 
 # ---------------------------------------------------------------------------
+# Step 11: Agent evidence rasters (s1_vv_db.tif, urban_mask.tif, dem_spill.tif)
+# ---------------------------------------------------------------------------
+
+
+def step11_evidence_rasters(
+    before: np.ndarray,
+    after: np.ndarray,
+    dem: np.ndarray,
+    masks: dict[str, Any],
+    buildings_gdf: gpd.GeoDataFrame,
+) -> None:
+    def to_int16_scaled(arr: np.ndarray) -> np.ndarray:
+        finite = np.isfinite(arr)
+        scaled = np.where(finite, np.round(arr * 100.0), -32768.0)
+        clipped = np.where(finite, np.clip(scaled, -32767.0, 32767.0), -32768.0)
+        return clipped.astype(np.int16)
+
+    s1_b1 = to_int16_scaled(before)
+    s1_b2 = to_int16_scaled(after)
+    s1_out = OUT_DIR / "s1_vv_db.tif"
+    with rasterio.open(
+        s1_out,
+        "w",
+        driver="GTiff",
+        width=WIDTH,
+        height=HEIGHT,
+        count=2,
+        dtype="int16",
+        crs=CRS.from_string(WGS84_CRS),
+        transform=GRID_TRANSFORM,
+        nodata=-32768,
+        compress="deflate",
+    ) as dst:
+        dst.write(s1_b1, 1)
+        dst.write(s1_b2, 2)
+
+    bldg_buf_wgs84 = (
+        buildings_gdf.to_crs(METRIC_CRS).geometry.buffer(10.0).to_crs(WGS84_CRS)
+    )
+    bldg_shapes = [(geom, 1) for geom in bldg_buf_wgs84 if geom is not None and not geom.is_empty]
+    urban_mask = rf.rasterize(
+        bldg_shapes,
+        out_shape=(HEIGHT, WIDTH),
+        transform=GRID_TRANSFORM,
+        fill=0,
+        dtype="uint8",
+    )
+    urban_out = OUT_DIR / "urban_mask.tif"
+    with rasterio.open(
+        urban_out,
+        "w",
+        driver="GTiff",
+        width=WIDTH,
+        height=HEIGHT,
+        count=1,
+        dtype="uint8",
+        crs=CRS.from_string(WGS84_CRS),
+        transform=GRID_TRANSFORM,
+        compress="deflate",
+    ) as dst:
+        dst.write(urban_mask, 1)
+
+    dem_b1 = to_int16_scaled(dem)
+    spill_b2 = to_int16_scaled(masks["e"])
+    dem_spill_out = OUT_DIR / "dem_spill.tif"
+    with rasterio.open(
+        dem_spill_out,
+        "w",
+        driver="GTiff",
+        width=WIDTH,
+        height=HEIGHT,
+        count=2,
+        dtype="int16",
+        crs=CRS.from_string(WGS84_CRS),
+        transform=GRID_TRANSFORM,
+        nodata=-32768,
+        compress="deflate",
+    ) as dst:
+        dst.write(dem_b1, 1)
+        dst.write(spill_b2, 2)
+
+    _clean_aux_xml(OUT_DIR)
+    urban_share = float(np.mean(urban_mask == 1))
+    print(
+        f"[Step 11] Evidence rasters written: s1_vv_db.tif ({s1_out.stat().st_size / 1e6:.2f} MB), "
+        f"urban_mask.tif ({urban_out.stat().st_size / 1e6:.2f} MB, urban_share={urban_share:.3f}), "
+        f"dem_spill.tif ({dem_spill_out.stat().st_size / 1e6:.2f} MB)"
+    )
+
+
+# ---------------------------------------------------------------------------
 # Entrypoint
 # ---------------------------------------------------------------------------
 
@@ -2370,6 +2461,7 @@ def main() -> None:
         masks, t_impact, road_info, precomp["right_bank_utm"], people_info
     )
     step10_quicklook(G, after, masks, t_impact, road_info, people_info)
+    step11_evidence_rasters(before, after, dem, masks, buildings_gdf)
     _clean_aux_xml(OUT_DIR)
 
 

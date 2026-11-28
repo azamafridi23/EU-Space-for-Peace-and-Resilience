@@ -10,6 +10,7 @@ from shapely.geometry import shape
 
 from app.data import FacilityStatic, PersonStatic, ResponderStatic, SectorData
 from app.router import (
+    InvalidUnitError,
     NO_ELIGIBLE_UNIT_REASON,
     NO_SAFE_ROUTE_REASON,
     RoutingState,
@@ -239,3 +240,31 @@ def test_dispatch_median_latency_under_200ms(sector_data: SectorData) -> None:
 
     median_ms = statistics.median(durations_ms)
     assert median_ms < 200.0, f"Median dispatch took {median_ms:.1f} ms (>= 200 ms)"
+
+
+def test_explicit_unit_id_selection_and_validation(sector_data: SectorData) -> None:
+    import pytest
+
+    r_state = _routing_state_from_sector(sector_data)
+    # R-01 is an AVAILABLE AUTHENTICATED ambulance (not the closest unit R-06, which is a warden)
+    res_r01 = plan_dispatch("P-001", r_state, unit_id="R-01")
+    assert res_r01.unit_id == "R-01"
+    assert res_r01.unit_type == "ambulance"
+    assert res_r01.green_route is not None
+    assert res_r01.eta_min is not None
+
+    # Unauthenticated unit R-03 -> InvalidUnitError
+    with pytest.raises(InvalidUnitError, match="OSNMA-authenticated"):
+        plan_dispatch("P-001", r_state, unit_id="R-03")
+
+    # Boat unit R-04 -> InvalidUnitError
+    with pytest.raises(InvalidUnitError, match="eligible road responder"):
+        plan_dispatch("P-001", r_state, unit_id="R-04")
+
+    # Unknown unit -> InvalidUnitError
+    with pytest.raises(InvalidUnitError, match="Unknown responder"):
+        plan_dispatch("P-001", r_state, unit_id="R-99")
+
+    # Cut-off person P-046 with explicit road unit -> InvalidUnitError
+    with pytest.raises(InvalidUnitError, match="no flood-safe road route"):
+        plan_dispatch("P-046", r_state, unit_id="R-01")

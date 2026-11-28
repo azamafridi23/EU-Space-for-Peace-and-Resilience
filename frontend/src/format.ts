@@ -1,9 +1,14 @@
 import type {
+  AgentEngine,
+  AlertSourceType,
+  AlertVerdict,
   CheckinChannel,
+  CredibilityFactorName,
   FacilityType,
   FactorName,
   HazardEvidence,
   PersonHazardEvidence,
+  PlanActionType,
   ReplyChannel,
   ResponderType,
   SectorInfo,
@@ -253,4 +258,79 @@ export function formatResponderTypeLabel(type: ResponderType): string {
     case 'ngo_team':
       return 'NGO field team'
   }
+}
+
+export function formatShortSceneDay(iso: string | null | undefined): string {
+  if (!iso) return '—'
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso)
+  if (!match) return iso
+  const monthIdx = Number(match[2]) - 1
+  const day = Number(match[3])
+  const month = MONTHS[monthIdx] ?? match[2]
+  return `${day} ${month}`
+}
+
+export function formatAlertVerdictLabel(verdict: AlertVerdict): string {
+  switch (verdict) {
+    case 'CORROBORATED':
+      return 'Corroborated'
+    case 'UNCONFIRMED':
+      return 'Unconfirmed'
+    case 'CONTRADICTED':
+      return 'Contradicted'
+    case 'OUT_OF_SCOPE':
+      return 'Out of scope'
+  }
+}
+
+export function formatAlertSourceLabel(source: AlertSourceType): string {
+  switch (source) {
+    case 'official':
+      return 'Official authority'
+    case 'sensor':
+      return 'Field sensor'
+    case 'citizen_app':
+      return 'Citizen app'
+    case 'social_media':
+      return 'Social media'
+  }
+}
+
+export function formatCredibilityFactorLabel(
+  factor: CredibilityFactorName,
+): string {
+  switch (factor) {
+    case 'satellite':
+      return 'Satellite / DEM'
+    case 'source':
+      return 'Source reliability'
+    case 'corroboration':
+      return 'Nearby reports'
+    case 'contradiction':
+      return 'Open-ground dry'
+  }
+}
+
+export function formatPlanActionLabel(action: PlanActionType): string {
+  switch (action) {
+    case 'dispatch_road_unit':
+      return 'Dispatch road unit'
+    case 'request_boat':
+      return 'Request rescue boat'
+    case 'monitor':
+      return 'Monitor'
+  }
+}
+
+export function formatEngineBadgeLabel(
+  engine: AgentEngine,
+  model: string,
+): string {
+  if (engine === 'rules') {
+    return 'AI offline: rule-based fallback'
+  }
+  if (model === 'claude-opus-5-5') {
+    return 'AI: Claude Opus 5.5'
+  }
+  return `AI: ${model}`
 }

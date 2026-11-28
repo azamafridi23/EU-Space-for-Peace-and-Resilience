@@ -2,13 +2,20 @@ import { useCallback, useEffect, useMemo, useReducer } from 'react'
 import { AlertTriangle, X } from 'lucide-react'
 import {
   ApiError,
+  getAgentsStatus,
   getKhersonSector,
+  postAgentsPlan,
+  postAgentsVerify,
   postCheckin,
   postCitizenStatus,
   postDispatch,
+  postIncidentDecision,
+  postPlanExecute,
+  postPlanStepDecision,
   postReset,
   postScan,
 } from './api'
+import { AgentsPanel } from './components/AgentsPanel'
 import { HeaderBar } from './components/HeaderBar'
 import { KpiStrip } from './components/KpiStrip'
 import { MobileDrawer } from './components/MobileDrawer'
@@ -16,32 +23,45 @@ import { TacticalMap } from './components/TacticalMap'
 import { TriageQueue } from './components/TriageQueue'
 import { formatChannelLabel } from './format'
 import type {
+  AgentEngine,
+  AgentStatusResponse,
   CheckinResponse,
   CitizenStatusRequest,
   CitizenStatusResponse,
   CitizenStatusUpdateSummary,
+  ConsoleMode,
   Counts,
   DispatchResponse,
+  ExecutePlanResponse,
   FacilityFeatureProperties,
   GeoJsonFeatureCollection,
+  IncidentDecisionResponse,
   Metrics,
   OperatorState,
   Person,
   PersonRecord,
+  PlanResponse,
+  PlanStep,
   Responder,
   ScanResponse,
   SectorInfo,
   SectorResponse,
   TriageItem,
+  TraceEntry,
+  VerifiedAlertItem,
+  VerifyResponse,
 } from './types'
 import { isUnlockedPerson } from './types'
 
 interface AppState {
+  mode: ConsoleMode
   phase: OperatorState
   busy: boolean
   dispatchingPersonId: string | null
   error: string | null
   headerSector: SectorInfo | null
+  agentEngine: AgentEngine
+  agentModel: string
   people: PersonRecord[]
   responders: Responder[]
   facilities: GeoJsonFeatureCollection<FacilityFeatureProperties> | null
@@ -49,6 +69,11 @@ interface AppState {
   metrics: Metrics | null
   counts: Counts | null
   triageQueue: TriageItem[]
+  verifiedAlerts: VerifiedAlertItem[] | null
+  agentPlan: PlanResponse | null
+  verifyTrace: TraceEntry[]
+  planTrace: TraceEntry[]
+  selectedAlertId: string | null
   selectedPersonId: string | null
   phoneOpen: boolean
   lastStatusUpdate: CitizenStatusUpdateSummary | null
@@ -58,15 +83,21 @@ interface AppState {
   s1Mode: 'after' | 'before'
   s1Opacity: number
   flyToSeq: number
+  flyToAlertSeq: number
   fitRoutesSeq: number
   resetSeq: number
 }
 
 type AppAction =
+  | { type: 'SET_MODE'; mode: ConsoleMode }
   | { type: 'REQUEST_START'; personId?: string }
   | { type: 'REQUEST_ERROR'; message: string }
   | { type: 'DISMISS_ERROR' }
-  | { type: 'INIT_HEADER_SUCCESS'; sector: SectorInfo }
+  | {
+      type: 'INIT_HEADER_SUCCESS'
+      sector: SectorInfo
+      agentStatus: AgentStatusResponse
+    }
   | { type: 'SIMULATE_WARNING_SUCCESS'; payload: SectorResponse }
   | { type: 'SCAN_SUCCESS'; payload: ScanResponse }
   | { type: 'CHECKIN_SUCCESS'; payload: CheckinResponse }
@@ -80,7 +111,13 @@ type AppAction =
       personId: string
       payload: DispatchResponse
     }
+  | { type: 'AGENTS_VERIFY_SUCCESS'; payload: VerifyResponse }
+  | { type: 'AGENTS_DECISION_SUCCESS'; payload: IncidentDecisionResponse }
+  | { type: 'AGENTS_PLAN_SUCCESS'; payload: PlanResponse }
+  | { type: 'AGENTS_STEPS_UPDATED'; steps: PlanStep[] }
+  | { type: 'AGENTS_EXECUTE_SUCCESS'; payload: ExecutePlanResponse }
   | { type: 'SELECT_PERSON'; personId: string }
+  | { type: 'SELECT_ALERT'; alertId: string }
   | { type: 'OPEN_PHONE'; personId: string }
   | { type: 'CLOSE_PHONE' }
   | { type: 'CLEAR_TOAST' }
@@ -89,11 +126,14 @@ type AppAction =
   | { type: 'RESET_SUCCESS' }
 
 const INITIAL_STATE: AppState = {
+  mode: 'manual',
   phase: 'IDLE',
   busy: false,
   dispatchingPersonId: null,
   error: null,
   headerSector: null,
+  agentEngine: 'rules',
+  agentModel: 'claude-opus-5-5',
   people: [],
   responders: [],
   facilities: null,
@@ -101,6 +141,11 @@ const INITIAL_STATE: AppState = {
   metrics: null,
   counts: null,
   triageQueue: [],
+  verifiedAlerts: null,
+  agentPlan: null,
+  verifyTrace: [],
+  planTrace: [],
+  selectedAlertId: null,
   selectedPersonId: null,
   phoneOpen: false,
   lastStatusUpdate: null,
@@ -110,12 +155,19 @@ const INITIAL_STATE: AppState = {
   s1Mode: 'after',
   s1Opacity: 0.6,
   flyToSeq: 0,
+  flyToAlertSeq: 0,
   fitRoutesSeq: 0,
   resetSeq: 0,
 }
 
 function reducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
+    case 'SET_MODE':
+      return {
+        ...state,
+        mode: action.mode,
+      }
+
     case 'REQUEST_START':
       return {
         ...state,
@@ -143,6 +195,8 @@ function reducer(state: AppState, action: AppAction): AppState {
         ...state,
         busy: false,
         headerSector: action.sector,
+        agentEngine: action.agentStatus.engine,
+        agentModel: action.agentStatus.model,
       }
 
     case 'SIMULATE_WARNING_SUCCESS':
@@ -159,7 +213,11 @@ function reducer(state: AppState, action: AppAction): AppState {
     case 'SCAN_SUCCESS':
       return {
         ...state,
-        phase: 'HAZARD_CONFIRMED',
+        phase:
+          state.phase === 'CHECK_IN_ACTIVE' ||
+          state.phase === 'RESCUE_DISPATCHED'
+            ? state.phase
+            : 'HAZARD_CONFIRMED',
         busy: false,
         scanData: action.payload,
         metrics: action.payload.metrics,
@@ -172,13 +230,16 @@ function reducer(state: AppState, action: AppAction): AppState {
           : null
       return {
         ...state,
-        phase: 'CHECK_IN_ACTIVE',
+        phase:
+          state.phase === 'RESCUE_DISPATCHED'
+            ? 'RESCUE_DISPATCHED'
+            : 'CHECK_IN_ACTIVE',
         busy: false,
         people: action.payload.people,
         triageQueue: action.payload.triage_queue,
         counts: action.payload.counts,
         metrics: action.payload.metrics,
-        selectedPersonId: topPersonId,
+        selectedPersonId: state.selectedPersonId ?? topPersonId,
       }
     }
 
@@ -232,11 +293,100 @@ function reducer(state: AppState, action: AppAction): AppState {
       }
     }
 
-    case 'SELECT_PERSON':
+    case 'AGENTS_VERIFY_SUCCESS':
+      return {
+        ...state,
+        busy: false,
+        agentEngine: action.payload.engine,
+        agentModel: action.payload.model,
+        verifiedAlerts: action.payload.alerts,
+        verifyTrace: action.payload.trace,
+        agentPlan: null,
+        planTrace: [],
+        selectedAlertId:
+          action.payload.alerts.length > 0
+            ? action.payload.alerts[0].alert_id
+            : null,
+      }
+
+    case 'AGENTS_DECISION_SUCCESS':
+      return {
+        ...state,
+        busy: false,
+        verifiedAlerts: action.payload.alerts,
+      }
+
+    case 'AGENTS_PLAN_SUCCESS': {
+      const firstStepPerson =
+        action.payload.steps.length > 0
+          ? action.payload.steps[0].person_id
+          : state.selectedPersonId
+      return {
+        ...state,
+        busy: false,
+        agentEngine: action.payload.engine,
+        agentModel: action.payload.model,
+        agentPlan: action.payload,
+        planTrace: action.payload.trace,
+        selectedPersonId: firstStepPerson,
+      }
+    }
+
+    case 'AGENTS_STEPS_UPDATED':
+      return {
+        ...state,
+        busy: false,
+        agentPlan: state.agentPlan
+          ? { ...state.agentPlan, steps: action.steps }
+          : null,
+      }
+
+    case 'AGENTS_EXECUTE_SUCCESS': {
+      const mergedDispatches = {
+        ...state.dispatches,
+        ...action.payload.dispatches,
+      }
+      const firstDispatchedPid = Object.keys(action.payload.dispatches)[0]
+      const targetPid = firstDispatchedPid ?? state.selectedPersonId
+      const targetDisp = targetPid ? mergedDispatches[targetPid] : undefined
+      const hasAnyRoute =
+        targetDisp != null &&
+        (targetDisp.red_route !== null || targetDisp.green_route !== null)
+
+      return {
+        ...state,
+        phase:
+          action.payload.executed_step_ids.length > 0
+            ? 'RESCUE_DISPATCHED'
+            : state.phase,
+        busy: false,
+        responders: action.payload.responders,
+        dispatches: mergedDispatches,
+        selectedPersonId: targetPid,
+        agentPlan: state.agentPlan
+          ? { ...state.agentPlan, steps: action.payload.steps }
+          : null,
+        fitRoutesSeq: hasAnyRoute ? state.fitRoutesSeq + 1 : state.fitRoutesSeq,
+      }
+    }
+
+    case 'SELECT_PERSON': {
+      const hasRoutes =
+        state.dispatches[action.personId]?.red_route != null ||
+        state.dispatches[action.personId]?.green_route != null
       return {
         ...state,
         selectedPersonId: action.personId,
-        flyToSeq: state.flyToSeq + 1,
+        flyToSeq: hasRoutes ? state.flyToSeq : state.flyToSeq + 1,
+        fitRoutesSeq: hasRoutes ? state.fitRoutesSeq + 1 : state.fitRoutesSeq,
+      }
+    }
+
+    case 'SELECT_ALERT':
+      return {
+        ...state,
+        selectedAlertId: action.alertId,
+        flyToAlertSeq: state.flyToAlertSeq + 1,
       }
 
     case 'OPEN_PHONE':
@@ -274,7 +424,10 @@ function reducer(state: AppState, action: AppAction): AppState {
     case 'RESET_SUCCESS':
       return {
         ...INITIAL_STATE,
+        mode: state.mode,
         headerSector: state.headerSector,
+        agentEngine: state.agentEngine,
+        agentModel: state.agentModel,
         resetSeq: state.resetSeq + 1,
       }
   }
@@ -311,9 +464,16 @@ export function App() {
       dispatch({ type: 'REQUEST_START' })
       try {
         await postReset()
-        const sectorResp = await getKhersonSector()
+        const [sectorResp, agentStatus] = await Promise.all([
+          getKhersonSector(),
+          getAgentsStatus(),
+        ])
         if (!cancelled) {
-          dispatch({ type: 'INIT_HEADER_SUCCESS', sector: sectorResp.sector })
+          dispatch({
+            type: 'INIT_HEADER_SUCCESS',
+            sector: sectorResp.sector,
+            agentStatus,
+          })
         }
       } catch (err) {
         if (!cancelled) {
@@ -365,6 +525,100 @@ export function App() {
     }
   }, [])
 
+  const handleReceiveAndVerify = useCallback(async () => {
+    dispatch({ type: 'REQUEST_START' })
+    try {
+      if (state.scanData === null) {
+        const scanPayload = await postScan()
+        dispatch({ type: 'SCAN_SUCCESS', payload: scanPayload })
+        dispatch({ type: 'REQUEST_START' })
+      }
+      const verifyPayload = await postAgentsVerify()
+      dispatch({ type: 'AGENTS_VERIFY_SUCCESS', payload: verifyPayload })
+    } catch (err) {
+      dispatch({ type: 'REQUEST_ERROR', message: formatApiError(err) })
+    }
+  }, [state.scanData])
+
+  const handleIncidentDecision = useCallback(
+    async (alertId: string, decision: 'approve' | 'dismiss') => {
+      dispatch({ type: 'REQUEST_START' })
+      try {
+        const payload = await postIncidentDecision(alertId, decision)
+        dispatch({ type: 'AGENTS_DECISION_SUCCESS', payload })
+      } catch (err) {
+        dispatch({ type: 'REQUEST_ERROR', message: formatApiError(err) })
+      }
+    },
+    [],
+  )
+
+  const handleSendWarningAndPlan = useCallback(async () => {
+    dispatch({ type: 'REQUEST_START' })
+    try {
+      if (state.counts === null) {
+        const checkinPayload = await postCheckin()
+        dispatch({ type: 'CHECKIN_SUCCESS', payload: checkinPayload })
+        dispatch({ type: 'REQUEST_START' })
+      }
+      const planPayload = await postAgentsPlan()
+      dispatch({ type: 'AGENTS_PLAN_SUCCESS', payload: planPayload })
+    } catch (err) {
+      dispatch({ type: 'REQUEST_ERROR', message: formatApiError(err) })
+    }
+  }, [state.counts])
+
+  const handleStepDecision = useCallback(
+    async (
+      stepId: string,
+      status: 'accepted' | 'rejected',
+      unitId?: string | null,
+    ) => {
+      dispatch({ type: 'REQUEST_START' })
+      try {
+        const payload = await postPlanStepDecision(stepId, {
+          status,
+          ...(unitId ? { unit_id: unitId } : {}),
+        })
+        dispatch({ type: 'AGENTS_STEPS_UPDATED', steps: payload.steps })
+      } catch (err) {
+        dispatch({ type: 'REQUEST_ERROR', message: formatApiError(err) })
+      }
+    },
+    [],
+  )
+
+  const handleAcceptAllSteps = useCallback(async () => {
+    if (!state.agentPlan) return
+    const proposed = state.agentPlan.steps.filter(
+      (s) => s.status === 'proposed',
+    )
+    if (proposed.length === 0) return
+    dispatch({ type: 'REQUEST_START' })
+    try {
+      let latestSteps = state.agentPlan.steps
+      for (const step of proposed) {
+        const res = await postPlanStepDecision(step.step_id, {
+          status: 'accepted',
+        })
+        latestSteps = res.steps
+      }
+      dispatch({ type: 'AGENTS_STEPS_UPDATED', steps: latestSteps })
+    } catch (err) {
+      dispatch({ type: 'REQUEST_ERROR', message: formatApiError(err) })
+    }
+  }, [state.agentPlan])
+
+  const handleExecutePlan = useCallback(async () => {
+    dispatch({ type: 'REQUEST_START' })
+    try {
+      const payload = await postPlanExecute()
+      dispatch({ type: 'AGENTS_EXECUTE_SUCCESS', payload })
+    } catch (err) {
+      dispatch({ type: 'REQUEST_ERROR', message: formatApiError(err) })
+    }
+  }, [])
+
   const handleCitizenStatus = useCallback(
     async (req: CitizenStatusRequest) => {
       dispatch({ type: 'REQUEST_START' })
@@ -394,6 +648,10 @@ export function App() {
 
   const handleSelectPerson = useCallback((personId: string) => {
     dispatch({ type: 'SELECT_PERSON', personId })
+  }, [])
+
+  const handleSelectAlert = useCallback((alertId: string) => {
+    dispatch({ type: 'SELECT_ALERT', alertId })
   }, [])
 
   const handleOpenPhone = useCallback((personId: string) => {
@@ -429,12 +687,31 @@ export function App() {
     return match && isUnlockedPerson(match) ? match : null
   }, [state.people, state.selectedPersonId])
 
+  const combinedTraces = useMemo(
+    () => [...state.verifyTrace, ...state.planTrace],
+    [state.verifyTrace, state.planTrace],
+  )
+
+  const mapAlerts = useMemo(
+    () =>
+      state.mode === 'agents' && state.verifiedAlerts !== null
+        ? state.verifiedAlerts
+        : [],
+    [state.mode, state.verifiedAlerts],
+  )
+
   return (
     <div className="h-screen w-screen overflow-hidden flex flex-col bg-slate-950 text-slate-100">
       <HeaderBar
         sector={state.headerSector}
         phase={state.phase}
+        mode={state.mode}
+        agentEngine={state.agentEngine}
+        agentModel={state.agentModel}
+        hasVerifiedAlerts={state.verifiedAlerts !== null}
+        hasAgentPlan={state.agentPlan !== null}
         busy={state.busy}
+        onModeChange={(mode) => dispatch({ type: 'SET_MODE', mode })}
         onSimulateWarning={() => void handleSimulateWarning()}
         onReset={() => void handleReset()}
       />
@@ -476,9 +753,12 @@ export function App() {
             metrics={state.metrics}
             selectedPersonId={state.selectedPersonId}
             selectedDispatch={selectedDispatch}
+            alerts={mapAlerts}
+            selectedAlertId={state.selectedAlertId}
             s1Mode={state.s1Mode}
             s1Opacity={state.s1Opacity}
             flyToSeq={state.flyToSeq}
+            flyToAlertSeq={state.flyToAlertSeq}
             fitRoutesSeq={state.fitRoutesSeq}
             resetSeq={state.resetSeq}
             canOpenPhone={canOpenPhone}
@@ -487,6 +767,7 @@ export function App() {
               dispatch({ type: 'SET_S1_OPACITY', opacity })
             }
             onSelectPerson={handleSelectPerson}
+            onSelectAlert={handleSelectAlert}
             onOpenPhone={handleOpenPhone}
           />
 
@@ -505,24 +786,55 @@ export function App() {
           )}
         </div>
 
-        <TriageQueue
-          key={state.resetSeq}
-          phase={state.phase}
-          busy={state.busy}
-          dispatchingPersonId={state.dispatchingPersonId}
-          people={state.people}
-          triageQueue={state.triageQueue}
-          responders={state.responders}
-          selectedPersonId={state.selectedPersonId}
-          dispatches={state.dispatches}
-          toastMessage={state.toastMessage}
-          onSimulateWarning={() => void handleSimulateWarning()}
-          onScan={() => void handleScan()}
-          onCheckin={() => void handleCheckin()}
-          onSelectPerson={handleSelectPerson}
-          onOpenPhone={handleOpenPhone}
-          onDispatch={(personId) => void handleDispatch(personId)}
-        />
+        {state.mode === 'manual' ? (
+          <TriageQueue
+            key={state.resetSeq}
+            phase={state.phase}
+            busy={state.busy}
+            dispatchingPersonId={state.dispatchingPersonId}
+            people={state.people}
+            triageQueue={state.triageQueue}
+            responders={state.responders}
+            selectedPersonId={state.selectedPersonId}
+            dispatches={state.dispatches}
+            toastMessage={state.toastMessage}
+            onSimulateWarning={() => void handleSimulateWarning()}
+            onScan={() => void handleScan()}
+            onCheckin={() => void handleCheckin()}
+            onSelectPerson={handleSelectPerson}
+            onOpenPhone={handleOpenPhone}
+            onDispatch={(personId) => void handleDispatch(personId)}
+          />
+        ) : (
+          <AgentsPanel
+            key={state.resetSeq}
+            phase={state.phase}
+            busy={state.busy}
+            people={state.people}
+            responders={state.responders}
+            verifiedAlerts={state.verifiedAlerts}
+            plan={state.agentPlan}
+            traces={combinedTraces}
+            selectedAlertId={state.selectedAlertId}
+            selectedPersonId={state.selectedPersonId}
+            dispatches={state.dispatches}
+            toastMessage={state.toastMessage}
+            onSimulateWarning={() => void handleSimulateWarning()}
+            onReceiveAndVerify={() => void handleReceiveAndVerify()}
+            onIncidentDecision={(alertId, dec) =>
+              void handleIncidentDecision(alertId, dec)
+            }
+            onSendWarningAndPlan={() => void handleSendWarningAndPlan()}
+            onStepDecision={(stepId, st, uid) =>
+              void handleStepDecision(stepId, st, uid)
+            }
+            onAcceptAllSteps={() => void handleAcceptAllSteps()}
+            onExecutePlan={() => void handleExecutePlan()}
+            onSelectAlert={handleSelectAlert}
+            onSelectPerson={handleSelectPerson}
+            onOpenPhone={handleOpenPhone}
+          />
+        )}
       </main>
     </div>
   )
