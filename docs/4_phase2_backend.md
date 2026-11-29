@@ -87,7 +87,7 @@ Matching [`docs/1_mvp_specification.md` §15](1_mvp_specification.md) plus Phase
 ## 5. How to explain it in the pitch
 
 **Pitch script (2–3 sentences):**
-> "Once the flood zone is confirmed, AEGIS-EU unlocks emergency check-ins for the `76` registered vulnerable residents inside it and ranks the `26` who need help or haven't answered using an explainable priority score—putting 78-year-old wheelchair user Olena Koval `#1` at `0.964` because her `106-minute` evacuation time exceeds her `59-minute` flood arrival window. With one click, our routing engine picks the nearest unit whose receiver reports OSNMA-authenticated Galileo signals (`R-06`), shows how normal GPS would drive into a flooded street, and computes a flood-free `6.1 km` rescue route (`~15 min` ETA) onward to hospital `F-10` in `6.5 milliseconds`."
+> "Once the flood zone is confirmed, LIFELINE EU unlocks emergency check-ins for the `76` registered vulnerable residents inside it and ranks the `26` who need help or haven't answered using an explainable priority score—putting 78-year-old wheelchair user Olena Koval `#1` at `0.964` because her `106-minute` evacuation time exceeds her `59-minute` flood arrival window. With one click, our routing engine picks the nearest unit whose receiver reports OSNMA-authenticated Galileo signals (`R-06`), shows how normal GPS would drive into a flooded street, and computes a flood-free `6.1 km` rescue route (`~15 min` ETA) onward to hospital `F-10` in `6.5 milliseconds`."
 
 **Likely judge questions:**
 

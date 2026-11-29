@@ -87,7 +87,7 @@ Stated transparently, matching [`docs/1_mvp_specification.md` §15](1_mvp_specif
 ## 5. How to explain it in the pitch
 
 **Pitch script (2–3 sentences):**
-> "Over Kherson after the Kakhovka dam breach, Sentinel-1 radar confirms `6.7 km²` of new water, almost all on the open floodplain, because building reflections hide nearly every flooded street inside the city. By combining radar with a Copernicus GLO-30 ridge-spill model anchored to the Kherson river gauge, AEGIS-EU reconstructs the `65.9 km²` flood zone (`14.4 km²` in the city), which overlaps UNOSAT's independent near-peak ICEYE map with an IoU of `0.74` on the city bank. It blocks `16` already-flooded road segments and flags that 78-year-old wheelchair user Olena Koval needs about `106 minutes` to reach dry ground while water reaches her street in about `59`."
+> "Over Kherson after the Kakhovka dam breach, Sentinel-1 radar confirms `6.7 km²` of new water, almost all on the open floodplain, because building reflections hide nearly every flooded street inside the city. By combining radar with a Copernicus GLO-30 ridge-spill model anchored to the Kherson river gauge, LIFELINE EU reconstructs the `65.9 km²` flood zone (`14.4 km²` in the city), which overlaps UNOSAT's independent near-peak ICEYE map with an IoU of `0.74` on the city bank. It blocks `16` already-flooded road segments and flags that 78-year-old wheelchair user Olena Koval needs about `106 minutes` to reach dry ground while water reaches her street in about `59`."
 
 **Likely judge questions:**
 

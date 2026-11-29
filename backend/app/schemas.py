@@ -1,4 +1,4 @@
-"""Pydantic v2 request and response schemas for the AEGIS-EU operator API."""
+"""Pydantic v2 request and response schemas for the LIFELINE EU operator API."""
 
 from __future__ import annotations
 

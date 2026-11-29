@@ -25,7 +25,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="AEGIS-EU Operator Console API",
+    title="LIFELINE EU Operator Console API",
     description="Space-enabled crisis response and civil resilience (Kherson sector)",
     version="0.1.0",
     lifespan=lifespan,

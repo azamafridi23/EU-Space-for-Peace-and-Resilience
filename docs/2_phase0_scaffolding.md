@@ -2,7 +2,7 @@
 
 ## 1. What this phase was
 
-Phase 0 built the working skeleton of **AEGIS-EU**: a Python backend server, a React web console, and the local bridge connecting them. Rather than answering one of the three crisis questions by itself, it sets up the stage that hosts all three (*What happened, where? → Who needs help first? → How do we reach them?*) so Phases 1–3 can plug satellite maps, triage scores, and rescue routes straight in without plumbing delays.
+Phase 0 built the working skeleton of **LIFELINE EU**: a Python backend server, a React web console, and the local bridge connecting them. Rather than answering one of the three crisis questions by itself, it sets up the stage that hosts all three (*What happened, where? → Who needs help first? → How do we reach them?*) so Phases 1–3 can plug satellite maps, triage scores, and rescue routes straight in without plumbing delays.
 
 ## 2. How it works
 
@@ -76,7 +76,7 @@ Verified via `uv run pytest backend/tests` (passed), `npm --prefix frontend run 
 ## 5. How to explain it in the pitch
 
 **Pitch script (2–3 sentences):**
-> "AEGIS-EU runs as a lightweight web console backed by a Python geospatial engine that processes Copernicus Sentinel-1 radar, the Copernicus elevation model and OpenStreetMap roads. For this prototype, the satellite processing runs ahead of time and writes GeoJSON, GeoTIFF and PNG files, so the live demo never waits on a cloud API. In a real deployment, the same pipeline would run as soon as each new satellite pass arrives."
+> "LIFELINE EU runs as a lightweight web console backed by a Python geospatial engine that processes Copernicus Sentinel-1 radar, the Copernicus elevation model and OpenStreetMap roads. For this prototype, the satellite processing runs ahead of time and writes GeoJSON, GeoTIFF and PNG files, so the live demo never waits on a cloud API. In a real deployment, the same pipeline would run as soon as each new satellite pass arrives."
 
 **Likely judge questions:**
 

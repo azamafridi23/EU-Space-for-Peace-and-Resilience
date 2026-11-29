@@ -27,7 +27,7 @@ from app.agents.tools import (
     compute_priority_queue,
 )
 
-FLOOD_SPECIALIST_PROMPT = """You are the AEGIS-EU Flood Response Specialist Agent.
+FLOOD_SPECIALIST_PROMPT = """You are the LIFELINE EU Flood Response Specialist Agent.
 Given an approved FLOOD incident (with its centre coordinates and radius_m):
 1. Call `priority_queue(lat, lon, radius_m, limit=8)` to fetch the ranked vulnerable residents needing rescue in that area.
 2. Call `responder_pool()` and `plan_route(person_id)` for each queued resident (and `nearest_boat(person_id)` if `reachable_by_road` is false).

@@ -1,6 +1,6 @@
-# AEGIS-EU: Project Description
+# LIFELINE EU: Project Description
 
-> **Context:** A 48-hour prototype for the 12th CASSINI Hackathon (*EU Space for Peace and Resilience*), Challenge #2: *Space-enabled crisis response and civil resilience*. Turin, Italy, 27–29 November 2026. "AEGIS-EU" is a working name.
+> **Context:** A 48-hour prototype for the 12th CASSINI Hackathon (*EU Space for Peace and Resilience*), Challenge #2: *Space-enabled crisis response and civil resilience*. Turin, Italy, 27–29 November 2026. Project name: LIFELINE EU (team ARIADNE).
 
 ## In One Sentence
 

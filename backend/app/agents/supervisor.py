@@ -44,7 +44,7 @@ from app.agents.tools import (
 from app.data import SectorData
 from app.schemas import Counts, Person, Responder, TriageItem
 
-SUPERVISOR_PROMPT = """You are the AEGIS-EU Crisis Response Supervisor Agent coordinating specialist sub-agents.
+SUPERVISOR_PROMPT = """You are the LIFELINE EU Crisis Response Supervisor Agent coordinating specialist sub-agents.
 You receive the list of operator-approved incidents after emergency check-in has run.
 
 Instructions:

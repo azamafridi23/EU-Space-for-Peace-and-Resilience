@@ -1,6 +1,6 @@
-# AEGIS-EU
+# LIFELINE EU
 
-> **12th CASSINI Hackathon** (*EU Space for Peace and Resilience*) — **Challenge #2: Space-enabled crisis response and civil resilience** (Turin, Italy, 27–29 November 2026). *"AEGIS-EU" is a working name.*
+> **12th CASSINI Hackathon** (*EU Space for Peace and Resilience*) — **Challenge #2: Space-enabled crisis response and civil resilience** (Turin, Italy, 27–29 November 2026). *Team ARIADNE. A lifeline is the rope thrown to someone in danger: LIFELINE EU uses EU space data to reach the people who need help first.*
 
 An operator console for civil protection agencies and humanitarian NGOs that connects satellite flood detection, vulnerable-resident check-ins, and damage-aware responder routing on a single historical disaster: the **Kakhovka dam breach → Kherson, Ukraine (6 June 2023)** (`bbox = [32.55, 46.58, 32.70, 46.68]`).
 

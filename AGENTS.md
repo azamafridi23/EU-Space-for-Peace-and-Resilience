@@ -32,7 +32,7 @@ Goal: understand the problem and the codebase before producing a diff.
 ---
 
 ## Project Overview
-**AEGIS-EU** (working name): a 48-hour prototype for the **12th CASSINI Hackathon** (*EU Space for Peace and Resilience*), **Challenge #2: Space-enabled crisis response and civil resilience**. Turin, Italy, 27–29 November 2026. Full description: `docs/0_project_description.md`.
+**LIFELINE EU** (team ARIADNE): a 48-hour prototype for the **12th CASSINI Hackathon** (*EU Space for Peace and Resilience*), **Challenge #2: Space-enabled crisis response and civil resilience**. Turin, Italy, 27–29 November 2026. Full description: `docs/0_project_description.md`.
 
 An operator console for civil protection agencies and NGOs that answers three questions on a real disaster (Kakhovka dam breach → Kherson, 6 June 2023):
 

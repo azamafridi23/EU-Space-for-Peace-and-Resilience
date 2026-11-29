@@ -121,7 +121,7 @@ A step banner in the header shows "Step n/4", a one-line description of the curr
 ## 6. Header & KPIs
 
 - **`HeaderBar`:**
-  - "AEGIS-EU" + `sector.name`;
+  - "LIFELINE EU" + `sector.name`;
   - "Scenario time: …" (labelled as a demo scenario time; tooltip "Labelled demo time during the rising flood, not a historical alert time");
   - the step banner;
   - Simulate Warning (enabled only in `IDLE`) and Reset;

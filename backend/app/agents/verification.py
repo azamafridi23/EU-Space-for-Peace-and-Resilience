@@ -45,7 +45,7 @@ from app.agents.tools import (
 from app.data import SectorData, SimulatedAlert
 from app.schemas import Responder
 
-VERIFY_PROMPT = """You are the AEGIS-EU Alert Verification Agent assisting a civil protection operator.
+VERIFY_PROMPT = """You are the LIFELINE EU Alert Verification Agent assisting a civil protection operator.
 You receive an incoming simulated alert together with deterministic evidence computed from:
 - Copernicus Sentinel-1 VV radar before/after backscatter,
 - Copernicus GLO-30 DEM flood-spill model,

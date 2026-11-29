@@ -1,0 +1,718 @@
+<title>LIFELINE EU Agent Flow (bright)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<style>
+/* Layout: one bright 16:9 stage (SVG 1600x900): eight colour-coded blocks in one left-to-right line,
+   tool blocks above the agents that call them, presenter strip below. Light by default, with a dark theme. */
+:root {
+  --page: #F4F6FB; --stage: #FFFFFF; --panel-2: #F1F3F9; --line: #D3D9E6;
+  --fg: #14182B; --muted: #69718C;
+  --alert: #FF7A45; --agent: #7C5CFF; --agent-deep: #4B32D6; --agent-copy: #A592FF; --agent-soft: #B9A9FF; --agent-wash: #F5F2FF;
+  --human: #FFC233; --human-ink: #3B2A00; --human-wash: #FFF8E6;
+  --space: #1E9BFF; --ok: #16B47E; --warn: #F5A524; --bad: #F04438; --oos: #8A94A8; --packet: #22305A;
+  --card: #FFFFFF; --sep: #FFFFFF; --halo: #FFFFFF; --tag-bg: #FFFFFF; --track: #E4E8F1;
+  --accent-text: #4B32D6; --human-text: #3B2A00;
+  --font-head: "Sora", "Inter", system-ui, sans-serif;
+  --font-text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0A0F1A; --stage: #0E1424; --panel-2: #1A2338; --line: #2B3650;
+    --fg: #EAF0FA; --muted: #94A1BB;
+    --agent-deep: #5038DC; --agent-copy: #5A49B8; --agent-soft: #6C5BC9; --agent-wash: #17142E;
+    --human-wash: #2A2311; --packet: #E8EEF8;
+    --card: #141B2E; --sep: #0E1424; --halo: #0E1424; --tag-bg: #1A2338; --track: #263049;
+    --accent-text: #B9A9FF; --human-text: #FFD978;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #0A0F1A; --stage: #0E1424; --panel-2: #1A2338; --line: #2B3650;
+  --fg: #EAF0FA; --muted: #94A1BB;
+  --agent-deep: #5038DC; --agent-copy: #5A49B8; --agent-soft: #6C5BC9; --agent-wash: #17142E;
+  --human-wash: #2A2311; --packet: #E8EEF8;
+  --card: #141B2E; --sep: #0E1424; --halo: #0E1424; --tag-bg: #1A2338; --track: #263049;
+  --accent-text: #B9A9FF; --human-text: #FFD978;
+  color-scheme: dark;
+}
+body {
+  background: var(--page); color: var(--fg); font-family: var(--font-text);
+  padding-block: 20px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1600px; margin: 0 auto; display: grid; gap: 14px; }
+.stage { width: 100%; aspect-ratio: 16 / 9; max-width: 100%; background: var(--stage); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.stage svg { display: block; width: 100%; height: 100%; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+.controls button, .controls select {
+  font: 500 14px var(--font-text); color: var(--fg); background: var(--stage);
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer;
+}
+.controls button:hover, .controls select:hover { border-color: var(--agent); }
+.controls button:focus-visible, .controls select:focus-visible { outline: 2px solid var(--agent); outline-offset: 2px; }
+.controls button[aria-pressed="true"] { background: var(--agent); border-color: var(--agent); color: #FFFFFF; }
+.controls label { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); }
+.controls .spacer { flex: 1 1 auto; }
+.hint { color: var(--muted); font-size: 13px; }
+.note { color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 75ch; margin: 0; }
+
+.t-title { font: 700 28px var(--font-head); fill: var(--fg); }
+.t-sub { font: 400 15px var(--font-text); fill: var(--muted); }
+.t-node { font: 600 18px var(--font-head); fill: var(--fg); }
+.t-nsub { font: 400 14px var(--font-text); fill: var(--muted); }
+.t-small { font: 400 12px var(--font-text); fill: var(--muted); }
+.t-group { font: 600 11.5px var(--font-text); fill: var(--muted); letter-spacing: .12em; }
+.t-kick { font: 700 11.5px var(--font-text); fill: #FFFFFF; letter-spacing: .12em; }
+.t-row { font: 700 13px var(--font-text); fill: #FFFFFF; }
+.t-rsub { font: 500 11.5px var(--font-text); fill: #FFFFFF; fill-opacity: .82; }
+.t-res { font: 700 12px var(--font-text); fill: #FFFFFF; }
+.t-data { font: 600 14px var(--font-text); fill: var(--fg); font-variant-numeric: tabular-nums; }
+.t-ai { font: 700 20px var(--font-head); fill: #FFFFFF; letter-spacing: .04em; }
+.t-tag { font: 600 12.5px var(--font-text); fill: var(--fg); }
+.t-glyph { font: 800 22px var(--font-text); }
+.t-badge { font: 700 13px var(--font-text); fill: #FFFFFF; font-variant-numeric: tabular-nums; }
+.edge { stroke: var(--line); stroke-width: 2.2; fill: none; }
+.edge.dash { stroke-dasharray: 6 6; }
+.edge.tooledge { stroke: var(--space); stroke-opacity: .5; stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
+.glow { filter: url(#blur); }
+.tagbox { fill: var(--tag-bg); stroke-width: 2; }
+.cap-bg { fill: var(--page); }
+.prog-bg { fill: var(--track); }
+.prog { fill: var(--agent); }
+.ring { fill: none; stroke: var(--agent-deep); stroke-width: 4; stroke-linecap: round; }
+.caption { font: 400 21px/1.45 var(--font-text); color: var(--fg); margin: 0; }
+.caption b { font-weight: 700; }
+
+.record body { padding: 0; background: var(--stage); }
+.record .wrap { max-width: none; display: block; }
+.record .controls, .record .note { display: none; }
+.record .stage { position: fixed; inset: 0; border: 0; border-radius: 0; aspect-ratio: auto; height: 100vh; }
+
+@media (prefers-reduced-motion: reduce) { .controls button { transition: none; } }
+</style>
+
+<div class="wrap">
+  <div class="stage" id="stage">
+    <svg id="flow" viewBox="0 0 1600 900" role="img" aria-labelledby="flowTitle flowDesc" preserveAspectRatio="xMidYMid meet">
+      <title id="flowTitle">How LIFELINE EU agents turn alerts into rescues</title>
+      <desc id="flowDesc">Animated architecture. Phase 1: one simulated alert is verified by an AI agent with Copernicus data, approved by an operator, routed by a supervisor agent to the flood specialist, planned with Galileo and response tools, approved again and dispatched. Phase 2: a surge of alerts makes the verification agents and flood specialists scale out and back in.</desc>
+      <defs>
+        <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+        <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#1B2240" flood-opacity=".14"/></filter>
+      </defs>
+    </svg>
+  </div>
+  <div class="controls" role="group" aria-label="Animation controls">
+    <button id="play" type="button">Pause</button>
+    <button id="restart" type="button">Restart</button>
+    <button id="ph1" type="button" aria-pressed="false">1 · One alert</button>
+    <button id="ph2" type="button" aria-pressed="false">2 · Surge</button>
+    <button id="full" type="button" aria-pressed="true">1 + 2 · Full flow</button>
+    <button id="prev" type="button" aria-label="Previous step">◀ Step</button>
+    <button id="next" type="button" aria-label="Next step">Step ▶</button>
+    <label for="speed">Speed
+      <select id="speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    </label>
+    <label for="theme">Theme
+      <select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    </label>
+    <button id="fs" type="button">Full screen</button>
+    <span class="spacer"></span>
+    <span class="hint">Space: play/pause · ← →: step · 1 / 2 / 3: one alert / surge / full</span>
+  </div>
+  <p class="note">All alerts, residents and load are simulated. Agents orchestrate and explain; deterministic tools compute every verdict, score and route, and an operator approves at both gates. Phase 2 shows the production scaling design: the hackathon demo runs on one server and verifies up to 6 alerts in parallel.</p>
+</div>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg', XH = 'http://www.w3.org/1999/xhtml';
+  const svg = document.getElementById('flow');
+  const el = (tag, attrs, parent, text) => {
+    const e = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const layer = (cls) => el('g', { class: cls }, svg);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ease = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+  const lerp = (a, b, u) => { u = ease(u); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+
+  // ---------------------------------------------------------------- geometry
+  const END = 62, PH2 = 24, ROW = 460;
+  const SRC = ['112 calls', 'Citizen app', 'Authorities', 'Social media', 'IoT sensors', 'Kinéis SOS'];
+  const SRC_NODE = { x: 40, y: 380, w: 125, h: 160 };
+  const SRC_Y = SRC.map((_, i) => 428 + i * 20 - 4);
+  const SRC_PT = (i) => [SRC_NODE.x + SRC_NODE.w, SRC_Y[i]];
+  const QX = 190, QBOT = 540;
+  const QSLOT = (k) => [QX, QBOT - 9 - Math.min(k, 15) * 10];
+  const NX = 300, NR = 42, STK = 9;
+  const SLOTS = Array.from({ length: 12 }, (_, s) => [NX, ROW - s * STK]);
+  // Copernicus & data tools block (above the verification agent)
+  const VB = { x: 160, y: 118, w: 280, h: 144 };
+  const VT = [['Sentinel-1 radar', 'Copernicus', '17% new water'], ['Elevation model', 'GLO-30', 'flooded now'], ['Flood maps', 'CEMS · UNOSAT', '74% overlap'], ['Resident registry', 'civil protection', '4 vulnerable']];
+  const VROW_Y = (i) => VB.y + 52 + i * 24;
+  const V_END = [NX, VB.y + VB.h];
+  // Supervisor + specialists block
+  const SB = { x: 640, y: 298, w: 490, h: 380 };
+  const G1 = [530, ROW], SUP = [735, ROW], G2 = [1240, ROW];
+  const GR = 44, HEXR = 54;
+  const FLOOD = { x: 860, y: ROW - 42, w: 230, h: 84 };
+  const FLOOD_IN = [FLOOD.x, ROW], FLOOD_C = [FLOOD.x + FLOOD.w / 2, ROW], FLOOD_OUT = [FLOOD.x + FLOOD.w, ROW];
+  const FWAIT = (k) => [845 - Math.min(k, 4) * 12, ROW];
+  const HUMAN = { x: 860, y: 630, w: 230, h: 32 };
+  const HUMAN_IN = [HUMAN.x, HUMAN.y + HUMAN.h / 2];
+  // Galileo & response tools block (above the specialists block)
+  const RB = { x: 690, y: 112, w: 690, h: 104 };
+  const RT = [['Galileo EWSS', 'warning', 'warning sent'], ['SMS · Kinéis', 'replies', 'replies in'], ['Priority triage', 'rule-based score', '#1 Olena · 0.964'], ['Safe router', 'flooded roads', 'safe route found'], ['OSNMA · HAS', 'trusted position', 'R-06 trusted']];
+  const CELL_W = 128, CELL_X = (i) => RB.x + 16 + i * 134;
+  const R_FROM = [FLOOD.x + FLOOD.w / 2, FLOOD.y];
+  // Rescue units block
+  const DB = { x: 1350, y: 366, w: 210, h: 188 };
+  const UNITS = ['R-01 · Ambulance', 'R-06 · Warden', 'R-05 · Boat'];
+  const UNIT_Y = [448, 486, 524];
+  const UNIT_IN = (u) => [DB.x, UNIT_Y[u]];
+
+  // ---------------------------------------------------------------- story
+  const CH = [
+    { t: 0, p: 1, s: 1, text: 'A simulated alert arrives from the citizen app: <b>“Water is coming into the houses on our street”</b> (Korabel, Kherson).' },
+    { t: 2.8, p: 1, s: 2, text: 'An <b>Alert Verification Agent</b> checks it with space and data tools: Sentinel-1 radar, the Copernicus elevation model, CEMS/UNOSAT flood maps and the resident registry.' },
+    { t: 7.4, p: 1, s: 3, text: 'Code computes the verdict: <b>corroborated</b>, rule-based credibility score 0.61, 4 vulnerable residents nearby. The agent explains it in plain language.' },
+    { t: 8.6, p: 1, s: 4, text: '<b>Gate 1:</b> the operator approves the incident. Nothing moves without a human decision.' },
+    { t: 10.0, p: 1, s: 5, text: 'The <b>Supervisor Agent</b> sends the flood incident to the Flood Response agent. Other hazards go to their own specialist, or to a human desk.' },
+    { t: 12.2, p: 1, s: 6, text: 'The <b>Flood agent</b> broadcasts a Galileo EWSS warning, collects replies by SMS and Kinéis, ranks who needs help first (Olena Koval, priority 0.964) and plans a route around flooded roads.' },
+    { t: 17.2, p: 1, s: 7, text: '<b>Gate 2:</b> the operator accepts the plan. OSNMA-authenticated warden R-06 is dispatched, ETA 14.7 min.' },
+    { t: 24, p: 2, s: 1, text: 'Now a <b>surge</b>: alerts arrive from every channel at once, up to 300 a minute.' },
+    { t: 28.5, p: 2, s: 2, text: 'The queue grows, so the system <b>starts more verification agents</b>. Each alert gets its own agent run, in parallel.' },
+    { t: 34, p: 2, s: 3, text: 'Contradicted reports are dismissed, unclear ones are sent back for more information, and corroborated ones become incidents for the Supervisor.' },
+    { t: 38, p: 2, s: 4, text: 'The <b>Flood agent scales out</b> too, and fire alerts go to a human desk. Every verdict, score and route still comes from deterministic tools.' },
+    { t: 47, p: 2, s: 5, text: 'As the surge passes, idle agents shut down and <b>the pool shrinks back to one</b>.' },
+    { t: 53.5, p: 2, s: 6, text: 'Scaling shows the production design with simulated load. The hackathon demo runs on one server and verifies up to 6 alerts in parallel.' },
+  ];
+
+  // ---------------------------------------------------------------- simulation (deterministic)
+  function mulberry32(a) {
+    return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function lambda(t) {
+    if (t < PH2) return 0;
+    if (t < 27) return 0.8;
+    if (t < 31) return 0.8 + (t - 27) / 4 * 4.2;
+    if (t < 40) return 5;
+    if (t < 44) return 5 - (t - 40) / 4 * 4.5;
+    if (t < 47) return 0.5;
+    return 0;
+  }
+  const J1 = { id: 0, src: 1, verdict: 'ok', spawnT: 1.0, enqT: 2.0, assignT: 2.0, slot: 0, vStart: 2.8, vEnd: 7.6,
+    g1A: 8.6, g1L: 10.0, supA: 10.8, supL: 11.4, fA: 12.2, fStart: 12.2, fEnd: 16.4, replica: 0,
+    g2A: 17.2, g2L: 18.4, dA: 19.4, unit: 1, end: 23.0 };
+
+  function simulate() {
+    const rng = mulberry32(20261128);
+    const pick = (ws) => { let r = rng(), a = 0; for (let i = 0; i < ws.length; i++) { a += ws[i]; if (r < a) return i; } return ws.length - 1; };
+    const VERDICTS = ['ok', 'warn', 'bad', 'oos'];
+    const jobs = [J1];
+    const nodes = [{ slot: 0, born: -10, ready: -10, die: Infinity, busyUntil: J1.vEnd }];
+    const reps = [{ slot: 0, born: -10, ready: -10, die: Infinity, busyUntil: J1.fEnd }];
+    let id = 1;
+    const DT = 0.05;
+    const downstream = (j) => {
+      j.g1A = j.vEnd + 0.7; j.g1L = j.g1A + 0.35;
+      if (j.verdict === 'bad' || j.verdict === 'warn') { j.end = j.g1L + 0.45; return; }
+      j.supA = j.g1L + 0.5; j.supL = j.supA + 0.2;
+      if (j.verdict === 'oos') { j.humA = j.supL + 0.5; j.end = j.humA + 0.6; return; }
+      j.fA = j.supL + 0.5;
+    };
+    const scale = (pool, max, want, t, st) => {
+      const live = pool.filter((n) => n.die === Infinity);
+      if (want > live.length && t >= st.up) {
+        const used = new Set(pool.filter((n) => n.die === Infinity || t < n.die + 0.7).map((n) => n.slot));
+        let s = 0; while (used.has(s)) s++;
+        if (s < max) { pool.push({ slot: s, born: t, ready: t + 0.6, die: Infinity, busyUntil: 0 }); st.up = t + 0.3; }
+        st.low = null;
+      } else if (want < live.length) {
+        if (st.low == null) st.low = t;
+        if (t - st.low >= 1.2 && t - st.down >= 0.3) {
+          const idle = live.filter((n) => n.slot !== 0 && n.busyUntil <= t && n.ready <= t).sort((a, b) => b.slot - a.slot)[0];
+          if (idle) { idle.die = t; st.down = t; }
+        }
+      } else st.low = null;
+    };
+    const nst = { up: PH2, low: null, down: -1 }, rst = { up: PH2, low: null, down: -1 };
+    for (let k = 0, t = PH2; t < END; k++, t = PH2 + k * DT) {
+      if (rng() < lambda(t) * DT) {
+        jobs.push({ id: id++, src: pick([0.2, 0.28, 0.1, 0.22, 0.1, 0.1]), verdict: VERDICTS[pick([0.55, 0.18, 0.15, 0.12])],
+          spawnT: t, enqT: t + 0.7, svc: 2.0 + rng() * 0.6 });
+      }
+      for (const n of [...nodes].sort((a, b) => a.slot - b.slot)) {
+        if (n.die !== Infinity || n.ready > t || n.busyUntil > t) continue;
+        const j = jobs.find((x) => x.assignT == null && x.enqT <= t);
+        if (!j) break;
+        j.assignT = t; j.slot = n.slot; j.vStart = t + 0.4; j.vEnd = j.vStart + j.svc; n.busyUntil = j.vEnd;
+        downstream(j);
+      }
+      for (const r of [...reps].sort((a, b) => a.slot - b.slot)) {
+        if (r.die !== Infinity || r.ready > t || r.busyUntil > t) continue;
+        const j = jobs.find((x) => x.verdict === 'ok' && x.fA != null && x.fA <= t && x.fStart == null);
+        if (!j) break;
+        j.fStart = t; j.fEnd = t + 1.1; j.replica = r.slot; r.busyUntil = j.fEnd;
+        j.g2A = j.fEnd + 0.5; j.g2L = j.g2A + 0.35; j.dA = j.g2L + 0.5; j.unit = Math.floor(rng() * 3); j.end = j.dA + 0.5;
+      }
+      const waiting = jobs.filter((x) => x.assignT == null && x.spawnT <= t).length;
+      const busy = nodes.filter((n) => n.die === Infinity && n.busyUntil > t).length;
+      scale(nodes, 12, clamp(waiting + busy, 1, 12), t, nst);
+      const fWaiting = jobs.filter((x) => x.fA != null && x.fA <= t + 0.5 && x.fStart == null).length;
+      const fBusy = reps.filter((n) => n.die === Infinity && n.busyUntil > t).length;
+      scale(reps, 3, clamp(fWaiting + fBusy, 1, 3), t, rst);
+    }
+    return { jobs, nodes, reps };
+  }
+  const SIM = simulate();
+  const JOBS = SIM.jobs;
+  const A = (v) => (v == null ? Infinity : v);
+  const aliveAt = (pool, t) => pool.filter((n) => n.born <= t && t < n.die).length;
+
+  const PULSES = [];
+  for (const j of JOBS) {
+    if (j.vStart != null) {
+      const sp = (j.vEnd - j.vStart - 0.3) / 4;
+      for (let i = 0; i < 4; i++) PULSES.push({ k: 'v', i, slot: j.slot, t0: j.vStart + 0.1 + i * sp, dur: sp * 0.95, j });
+    }
+    if (j.fStart != null) {
+      const sp = (j.fEnd - j.fStart - 0.2) / 5;
+      for (let i = 0; i < 5; i++) PULSES.push({ k: 'r', i, t0: j.fStart + 0.1 + i * sp, dur: sp * 0.95, j });
+    }
+  }
+  const J1P = PULSES.filter((p) => p.j === J1);
+
+  // ---------------------------------------------------------------- static drawing
+  const gEdges = layer('edges'), gStatic = layer('static'), gPulse = layer('pulses'), gPkt = layer('packets'), gTop = layer('overlay');
+  const SH = 'url(#shadow)';
+
+  // header
+  el('text', { x: 40, y: 52, class: 't-title' }, gStatic, 'How LIFELINE EU agents turn alerts into rescues');
+  el('text', { x: 40, y: 80, class: 't-sub' }, gStatic, 'AI agents orchestrate and explain · deterministic tools compute every verdict, score and route · humans approve');
+  el('rect', { x: 1340, y: 32, width: 220, height: 38, rx: 19, style: 'fill:var(--agent-wash)' }, gStatic);
+  const phasePill = el('text', { x: 1450, y: 56, 'text-anchor': 'middle', style: 'font:700 13px var(--font-head);fill:var(--accent-text);letter-spacing:.04em' }, gStatic, 'PHASE 1 · ONE ALERT');
+
+  // supervisor block background (drawn first so edges sit on top of it)
+  el('rect', { x: SB.x, y: SB.y, width: SB.w, height: SB.h, rx: 26, style: 'fill:var(--agent-wash);stroke:var(--agent-soft);stroke-width:2' }, gEdges);
+  el('text', { x: SB.x + 22, y: SB.y + 32, class: 't-group', style: 'fill:var(--accent-text)' }, gEdges, 'SUPERVISOR + SPECIALIST AGENTS');
+
+  // incoming alerts
+  const srcGlow = el('rect', { x: SRC_NODE.x, y: SRC_NODE.y, width: SRC_NODE.w, height: SRC_NODE.h, rx: 16, class: 'glow', style: 'fill:var(--alert)', opacity: 0 }, gStatic);
+  el('rect', { x: SRC_NODE.x, y: SRC_NODE.y, width: SRC_NODE.w, height: SRC_NODE.h, rx: 16, style: 'fill:var(--alert)', filter: SH }, gStatic);
+  el('text', { x: SRC_NODE.x + 13, y: SRC_NODE.y + 26, class: 't-row', style: 'font-size:14px' }, gStatic, 'Incoming alerts');
+  const srcDots = SRC.map((label, i) => {
+    const y = 428 + i * 20;
+    const d = el('circle', { cx: SRC_NODE.x + 17, cy: y - 4, r: 3.5, fill: '#FFFFFF', opacity: 0.6 }, gStatic);
+    el('text', { x: SRC_NODE.x + 27, y, class: 't-rsub', style: 'font-size:12px;fill-opacity:.95' }, gStatic, label);
+    return d;
+  });
+
+  // queue
+  el('text', { x: QX, y: 370, class: 't-group', 'text-anchor': 'middle' }, gStatic, 'QUEUE');
+  el('rect', { x: QX - 8, y: 380, width: 16, height: 160, rx: 8, style: 'fill:var(--panel-2);stroke:var(--line)' }, gStatic);
+  const qCount = el('text', { x: QX, y: 562, class: 't-data', 'text-anchor': 'middle' }, gStatic, '0');
+  el('line', { x1: SRC_NODE.x + SRC_NODE.w, y1: ROW, x2: QX - 8, y2: ROW, class: 'edge' }, gEdges);
+  el('line', { x1: QX + 8, y1: ROW, x2: NX, y2: ROW, class: 'edge' }, gEdges);
+
+  // Copernicus & data tools block
+  el('line', { x1: NX, y1: ROW, x2: V_END[0], y2: V_END[1], class: 'edge tooledge' }, gEdges);
+  const vbGlow = el('rect', { x: VB.x, y: VB.y, width: VB.w, height: VB.h, rx: 18, class: 'glow', style: 'fill:var(--space)', opacity: 0 }, gStatic);
+  el('rect', { x: VB.x, y: VB.y, width: VB.w, height: VB.h, rx: 18, style: 'fill:var(--space)', filter: SH }, gStatic);
+  el('text', { x: VB.x + 16, y: VB.y + 26, class: 't-kick' }, gStatic, 'COPERNICUS & DATA TOOLS');
+  const vRows = VT.map(([name, sub, res], i) => {
+    const y = VROW_Y(i);
+    const hl = el('rect', { x: VB.x + 8, y: y - 16, width: VB.w - 16, height: 22, rx: 8, fill: '#FFFFFF', opacity: 0 }, gStatic);
+    el('text', { x: VB.x + 16, y, class: 't-row' }, gStatic, name);
+    const subT = el('text', { x: VB.x + VB.w - 16, y, class: 't-rsub', 'text-anchor': 'end' }, gStatic, sub);
+    const resT = el('text', { x: VB.x + VB.w - 16, y, class: 't-res', 'text-anchor': 'end', opacity: 0 }, gStatic, `→ ${res}`);
+    return { hl, subT, resT };
+  });
+
+  // verification agent (solid violet circle, stacked copies when it scales)
+  el('text', { x: NX, y: ROW + 74, class: 't-node', 'text-anchor': 'middle' }, gStatic, 'Verification agent');
+  el('text', { x: NX, y: ROW + 95, class: 't-nsub', 'text-anchor': 'middle' }, gStatic, 'one run per alert');
+  const RING_C = 2 * Math.PI * 50;
+  const NODE_EL = SLOTS.map(([x, y], s) => {
+    const g = el('g', { opacity: 0 });
+    const glow = el('circle', { cx: 0, cy: 0, r: NR + 8, class: 'glow', style: 'fill:var(--agent)', opacity: 0 }, g);
+    el('circle', { cx: 0, cy: 0, r: NR, style: `fill:var(${s === 0 ? '--agent' : '--agent-copy'});stroke:var(--sep);stroke-width:2.5`, filter: s === 0 ? SH : null }, g);
+    const ring = el('circle', { cx: 0, cy: 0, r: 50, class: 'ring', transform: 'rotate(-90)', 'stroke-dasharray': `0 ${RING_C}` }, g);
+    if (s === 0) el('text', { x: 0, y: 7, class: 't-ai', 'text-anchor': 'middle' }, g, 'AI');
+    return { g, glow, ring, x, y };
+  });
+  for (let s = NODE_EL.length - 1; s >= 0; s--) gStatic.appendChild(NODE_EL[s].g);
+  const poolBadge = el('g', {}, gTop);
+  el('circle', { cx: NX + 38, cy: ROW - 34, r: 17, style: 'fill:var(--agent-deep);stroke:var(--sep);stroke-width:3' }, poolBadge);
+  const poolCount = el('text', { x: NX + 38, y: ROW - 29.5, class: 't-badge', 'text-anchor': 'middle' }, poolBadge, '×1');
+
+  // gates
+  function gate(c, label1, label2) {
+    const ringEl = el('circle', { cx: c[0], cy: c[1], r: GR + 8, fill: 'none', 'stroke-width': 4, opacity: 0 }, gStatic);
+    el('circle', { cx: c[0], cy: c[1], r: GR, style: 'fill:var(--human)', filter: SH }, gStatic);
+    el('circle', { cx: c[0], cy: c[1] - 12, r: 9.5, style: 'fill:none;stroke:var(--human-ink);stroke-width:3' }, gStatic);
+    el('path', { d: `M ${c[0] - 17} ${c[1] + 21} q 17 -24 34 0`, style: 'fill:none;stroke:var(--human-ink);stroke-width:3;stroke-linecap:round' }, gStatic);
+    el('text', { x: c[0], y: c[1] + 74, class: 't-node', 'text-anchor': 'middle' }, gStatic, label1);
+    el('text', { x: c[0], y: c[1] + 95, class: 't-nsub', 'text-anchor': 'middle' }, gStatic, label2);
+    const glyph = el('text', { x: c[0] + 40, y: c[1] - 32, class: 't-glyph', 'text-anchor': 'middle', opacity: 0 }, gTop, '✓');
+    return { ringEl, glyph };
+  }
+  el('line', { x1: NX, y1: ROW, x2: G1[0], y2: G1[1], class: 'edge' }, gEdges);
+  el('line', { x1: G1[0], y1: G1[1], x2: SUP[0], y2: SUP[1], class: 'edge' }, gEdges);
+  const gate1 = gate(G1, 'Operator · Gate 1', 'approve or dismiss');
+  const cnt = el('g', { opacity: 0 }, gStatic);
+  const cntRows = [['ok', 'approved'], ['warn', 'need more info'], ['bad', 'dismissed']].map(([k, label], i) => {
+    el('circle', { cx: G1[0] - 62, cy: ROW + 128 + i * 23, r: 5.5, style: `fill:var(--${k})` }, cnt);
+    return el('text', { x: G1[0] - 50, y: ROW + 133 + i * 23, class: 't-data' }, cnt, `0 ${label}`);
+  });
+
+  // supervisor (solid deep violet hexagon)
+  const hex = (cx, cy, r) => Array.from({ length: 6 }, (_, i) => {
+    const a = Math.PI / 6 + i * Math.PI / 3; return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+  const supGlow = el('polygon', { points: hex(SUP[0], SUP[1], HEXR + 6), class: 'glow', style: 'fill:var(--agent-deep)', opacity: 0 }, gStatic);
+  el('polygon', { points: hex(SUP[0], SUP[1], HEXR), style: 'fill:var(--agent-deep);stroke:var(--sep);stroke-width:2', filter: SH }, gStatic);
+  el('text', { x: SUP[0], y: SUP[1] + 7, class: 't-ai', 'text-anchor': 'middle' }, gStatic, 'AI');
+  el('text', { x: SUP[0], y: SUP[1] + 82, class: 't-node', 'text-anchor': 'middle' }, gStatic, 'Supervisor');
+  el('text', { x: SUP[0], y: SUP[1] + 103, class: 't-nsub', 'text-anchor': 'middle' }, gStatic, 'routes by hazard');
+
+  // specialists inside the block
+  el('line', { x1: SUP[0], y1: SUP[1], x2: FLOOD.x, y2: ROW, class: 'edge' }, gEdges);
+  [['Wildfire agent', 530], ['Earthquake agent', 580]].forEach(([name, y]) => {
+    el('path', { d: `M ${SUP[0] + 47} ${ROW + 27} C ${SUP[0] + 110} ${ROW + 27}, ${FLOOD.x - 70} ${y + 20}, ${FLOOD.x} ${y + 20}`, style: 'fill:none;stroke:var(--agent-soft);stroke-width:2;stroke-dasharray:6 6' }, gEdges);
+    const g = el('g', { opacity: 0.7 }, gStatic);
+    el('rect', { x: FLOOD.x, y, width: FLOOD.w, height: 40, rx: 12, style: 'fill:var(--card);stroke:var(--agent-soft);stroke-width:2;stroke-dasharray:6 5' }, g);
+    el('text', { x: FLOOD.x + 14, y: y + 25, style: 'font:600 13px var(--font-text);fill:var(--accent-text);fill-opacity:.75' }, g, name);
+    el('text', { x: FLOOD.x + FLOOD.w - 14, y: y + 25, 'text-anchor': 'end', style: 'font:600 9.5px var(--font-text);letter-spacing:.08em;fill:var(--accent-text);fill-opacity:.6' }, g, 'COMING SOON');
+  });
+  el('path', { d: `M ${SUP[0] + 47} ${ROW + 27} C ${SUP[0] + 110} ${ROW + 27}, ${FLOOD.x - 70} ${HUMAN_IN[1]}, ${HUMAN_IN[0]} ${HUMAN_IN[1]}`, style: 'fill:none;stroke:var(--human);stroke-width:2' }, gEdges);
+  const humanGlow = el('rect', { x: HUMAN.x, y: HUMAN.y, width: HUMAN.w, height: HUMAN.h, rx: 16, class: 'glow', style: 'fill:var(--human)', opacity: 0 }, gStatic);
+  el('rect', { x: HUMAN.x, y: HUMAN.y, width: HUMAN.w, height: HUMAN.h, rx: 16, style: 'fill:var(--human-wash);stroke:var(--human);stroke-width:2' }, gStatic);
+  el('text', { x: HUMAN.x + 16, y: HUMAN.y + 21, style: 'font:600 13px var(--font-text);fill:var(--human-text)' }, gStatic, 'Other hazards → human desk');
+  const humanCount = el('text', { x: HUMAN.x + HUMAN.w - 14, y: HUMAN.y + 21, 'text-anchor': 'end', opacity: 0, style: 'font:700 13px var(--font-text);fill:var(--human-text)' }, gStatic, '0');
+
+  // flood agent (solid violet card, stacked copies when it scales)
+  const REP_COPIES = [2, 1].map((r) => ({ r, rect: el('rect', { x: FLOOD.x, y: FLOOD.y - r * 10, width: FLOOD.w, height: FLOOD.h, rx: 16, style: 'fill:var(--agent-copy);stroke:var(--sep);stroke-width:2', opacity: 0 }, gStatic) }));
+  const floodGlow = el('rect', { x: FLOOD.x, y: FLOOD.y, width: FLOOD.w, height: FLOOD.h, rx: 16, class: 'glow', style: 'fill:var(--agent)', opacity: 0 }, gStatic);
+  el('rect', { x: FLOOD.x, y: FLOOD.y, width: FLOOD.w, height: FLOOD.h, rx: 16, style: 'fill:var(--agent);stroke:var(--sep);stroke-width:2', filter: SH }, gStatic);
+  el('text', { x: FLOOD.x + 18, y: FLOOD.y + 30, class: 't-kick', style: 'fill-opacity:.85' }, gStatic, 'AI SUB-AGENT');
+  el('text', { x: FLOOD.x + 18, y: FLOOD.y + 58, style: 'font:700 19px var(--font-head);fill:#FFFFFF' }, gStatic, 'Flood Response');
+  const repBadge = el('g', {}, gTop);
+  el('circle', { cx: FLOOD.x + FLOOD.w - 4, cy: FLOOD.y + 2, r: 17, style: 'fill:var(--agent-deep);stroke:var(--sep);stroke-width:3' }, repBadge);
+  const repCount = el('text', { x: FLOOD.x + FLOOD.w - 4, y: FLOOD.y + 6.5, class: 't-badge', 'text-anchor': 'middle' }, repBadge, '×1');
+
+  // Galileo & response tools block
+  RT.forEach((_, i) => el('line', { x1: R_FROM[0], y1: R_FROM[1], x2: CELL_X(i) + CELL_W / 2, y2: RB.y + RB.h, class: 'edge tooledge' }, gEdges));
+  el('rect', { x: RB.x, y: RB.y, width: RB.w, height: RB.h, rx: 18, style: 'fill:var(--space)', filter: SH }, gStatic);
+  el('text', { x: RB.x + 16, y: RB.y + 24, class: 't-kick' }, gStatic, 'GALILEO & RESPONSE TOOLS');
+  const rCells = RT.map(([name, sub, res], i) => {
+    const x = CELL_X(i), y = RB.y + 38;
+    const glow = el('rect', { x, y, width: CELL_W, height: 54, rx: 12, class: 'glow', fill: '#FFFFFF', opacity: 0 }, gStatic);
+    const bg = el('rect', { x, y, width: CELL_W, height: 54, rx: 12, fill: '#FFFFFF', opacity: 0.16 }, gStatic);
+    el('text', { x: x + 12, y: y + 22, class: 't-row' }, gStatic, name);
+    const subT = el('text', { x: x + 12, y: y + 41, class: 't-rsub' }, gStatic, sub);
+    const resT = el('text', { x: x + 12, y: y + 41, class: 't-res', opacity: 0 }, gStatic, res);
+    return { glow, bg, subT, resT };
+  });
+
+  // gate 2 and rescue units
+  el('line', { x1: FLOOD_OUT[0], y1: ROW, x2: G2[0], y2: G2[1], class: 'edge' }, gEdges);
+  const gate2 = gate(G2, 'Operator · Gate 2', 'review the plan');
+  el('line', { x1: G2[0], y1: G2[1], x2: DB.x, y2: ROW, class: 'edge' }, gEdges);
+  el('rect', { x: DB.x, y: DB.y, width: DB.w, height: DB.h, rx: 18, style: 'fill:var(--ok)', filter: SH }, gStatic);
+  el('text', { x: DB.x + 16, y: DB.y + 28, class: 't-kick' }, gStatic, 'RESCUE UNITS');
+  el('text', { x: DB.x + 16, y: DB.y + 48, class: 't-rsub' }, gStatic, 'OSNMA authenticated');
+  const uRows = UNITS.map((name, u) => {
+    const y = UNIT_Y[u];
+    const hl = el('rect', { x: DB.x + 8, y: y - 15, width: DB.w - 16, height: 30, rx: 10, fill: '#FFFFFF', opacity: 0.16 }, gStatic);
+    el('circle', { cx: DB.x + 24, cy: y, r: 4.5, fill: '#FFFFFF' }, gStatic);
+    el('text', { x: DB.x + 36, y: y + 5, class: 't-row', style: 'font-size:14px' }, gStatic, name);
+    return hl;
+  });
+  const dispTag = el('g', { opacity: 0 }, gTop);
+  el('rect', { x: DB.x, y: DB.y + DB.h + 14, width: DB.w, height: 48, rx: 14, class: 'tagbox', style: 'stroke:var(--ok)' }, dispTag);
+  el('text', { x: DB.x + DB.w / 2, y: DB.y + DB.h + 34, class: 't-tag', 'text-anchor': 'middle', style: 'font-size:13px' }, dispTag, 'R-06 dispatched');
+  el('text', { x: DB.x + DB.w / 2, y: DB.y + DB.h + 53, class: 't-tag', 'text-anchor': 'middle', style: 'fill:var(--ok);font-size:13px' }, dispTag, 'ETA 14.7 min');
+  const rescueCount = el('text', { x: DB.x + DB.w / 2, y: DB.y + DB.h + 42, class: 't-data', 'text-anchor': 'middle', opacity: 0 }, gStatic, '0 rescue steps approved');
+
+  // phase-1 badges
+  const badge = (x, y, text, colorVar) => {
+    const g = el('g', { opacity: 0 }, gTop);
+    const w = text.length * 7.6 + 26;
+    el('rect', { x: x - w / 2, y: y - 15, width: w, height: 28, rx: 14, class: 'tagbox', style: `stroke:var(--${colorVar})` }, g);
+    el('text', { x, y: y + 4, class: 't-tag', 'text-anchor': 'middle' }, g, text);
+    return g;
+  };
+  const bVerdict = badge(G1[0], 382, 'Corroborated · credibility 0.61', 'ok');
+  const bRoute = badge(SUP[0] + 60, 368, 'flood → Flood Response agent', 'agent');
+  const bPlan = badge(G2[0], 382, 'Plan accepted', 'ok');
+
+  // caption
+  el('rect', { x: 40, y: 806, width: 1520, height: 70, rx: 14, class: 'cap-bg' }, gStatic);
+  const stepTxt = el('text', { x: 62, y: 836, class: 't-group', style: 'fill:var(--accent-text)' }, gStatic, '');
+  const stepTxt2 = el('text', { x: 62, y: 856, class: 't-group' }, gStatic, '');
+  const fo = el('foreignObject', { x: 236, y: 812, width: 1306, height: 60 }, gStatic);
+  const capDiv = document.createElementNS(XH, 'div');
+  capDiv.setAttribute('class', 'caption');
+  capDiv.style.display = 'flex'; capDiv.style.alignItems = 'center'; capDiv.style.height = '60px';
+  const capP = document.createElementNS(XH, 'p');
+  capP.setAttribute('class', 'caption');
+  capDiv.appendChild(capP); fo.appendChild(capDiv);
+  el('rect', { x: 40, y: 888, width: 1520, height: 4, rx: 2, class: 'prog-bg' }, gStatic);
+  const prog = el('rect', { x: 40, y: 888, width: 0, height: 4, rx: 2, class: 'prog' }, gStatic);
+  el('rect', { x: 40 + 1520 * PH2 / END - 1, y: 884, width: 2, height: 12, class: 'prog-bg' }, gStatic);
+
+  // pools of moving elements
+  const PKT = Array.from({ length: 150 }, () => {
+    const g = el('g', { opacity: 0 }, gPkt);
+    const halo = el('circle', { r: 10.5, style: 'fill:var(--halo)' }, g);
+    const core = el('circle', { r: 7.5 }, g);
+    return { g, halo, core };
+  });
+  const PUL = Array.from({ length: 140 }, () => el('circle', { r: 4.5, style: 'fill:var(--space);stroke:var(--sep);stroke-width:1.5', opacity: 0 }, gPulse));
+
+  // ---------------------------------------------------------------- render(t)
+  const COLOR = { packet: 'var(--packet)', ok: 'var(--ok)', warn: 'var(--warn)', bad: 'var(--bad)', oos: 'var(--oos)' };
+  const GLYPH = { ok: '✓', oos: '✓', warn: '?', bad: '✕' };
+  const fadeWin = (t, a, b, f = 0.35) => (t < a || t >= b ? 0 : Math.min(1, (t - a) / f, (b - t) / f));
+  let lastCap = -1;
+  const lifeOf = (pool, slot, t, fade) => { let life = null; for (const L of pool) if (L.slot === slot && L.born <= t && t < L.die + fade) life = L; return life; };
+  const lifeK = (life, t, fade) => (t < life.die ? Math.min(1, (t - life.born) / fade) : Math.max(0, 1 - (t - life.die) / fade));
+
+  function render(t) {
+    const ph2 = t >= PH2;
+    phasePill.textContent = ph2 ? 'PHASE 2 · SURGE' : 'PHASE 1 · ONE ALERT';
+
+    let qn = 0, fn = 0;
+    for (const j of JOBS) {
+      if (j.enqT <= t && t < A(j.assignT)) j._qr = qn++;
+      if (j.fA != null && j.fA <= t && t < A(j.fStart)) j._fr = fn++;
+    }
+    qCount.textContent = String(qn);
+
+    let pi = 0;
+    const busySlot = new Map(), busyRep = new Map();
+    let g1Job = null, g2Job = null, supBusy = false, humanBusy = false;
+    const srcHot = [0, 0, 0, 0, 0, 0], unitHot = [0, 0, 0];
+    for (const j of JOBS) {
+      if (j.assignT != null && j.assignT <= t && t < j.vEnd) busySlot.set(j.slot, j);
+      if (j.fStart != null && j.fStart <= t && t < j.fEnd) busyRep.set(j.replica, j);
+      if (t < j.spawnT || t >= A(j.end)) continue;
+      if (t < j.spawnT + 0.6) srcHot[j.src] = 1;
+      let p, c = 'packet', hide = false, burst = 0;
+      if (t < j.enqT) p = lerp(SRC_PT(j.src), QSLOT(qn), (t - j.spawnT) / (j.enqT - j.spawnT));
+      else if (t < A(j.assignT)) p = QSLOT(j._qr);
+      else if (t < j.vStart) p = lerp(QSLOT(0), SLOTS[j.slot], (t - j.assignT) / (j.vStart - j.assignT));
+      else if (t < j.vEnd) { p = SLOTS[j.slot]; hide = true; }
+      else {
+        c = j.verdict;
+        const node = SLOTS[j.slot];
+        if (t < j.g1A) p = lerp(node, G1, (t - j.vEnd) / (j.g1A - j.vEnd));
+        else if (t < j.g1L) { p = G1; g1Job = j; }
+        else if (j.verdict === 'bad' || j.verdict === 'warn') { p = G1; burst = (t - j.g1L) / (j.end - j.g1L); }
+        else if (t < j.supA) p = lerp(G1, SUP, (t - j.g1L) / (j.supA - j.g1L));
+        else if (t < j.supL) { p = SUP; supBusy = true; }
+        else if (j.verdict === 'oos') { if (t < j.humA) p = lerp(SUP, HUMAN_IN, (t - j.supL) / (j.humA - j.supL)); else { p = HUMAN_IN; humanBusy = true; } }
+        else if (t < j.fA) p = lerp(SUP, FLOOD_IN, (t - j.supL) / (j.fA - j.supL));
+        else if (t < A(j.fStart)) p = FWAIT(j._fr);
+        else if (t < j.fEnd) { p = FLOOD_C; hide = true; }
+        else if (t < j.g2A) p = lerp(FLOOD_OUT, G2, (t - j.fEnd) / (j.g2A - j.fEnd));
+        else if (t < j.g2L) { p = G2; g2Job = j; }
+        else if (t < j.dA) p = lerp(G2, UNIT_IN(j.unit), (t - j.g2L) / (j.dA - j.g2L));
+        else { p = UNIT_IN(j.unit); unitHot[j.unit] = 1; }
+      }
+      if (hide || pi >= PKT.length) continue;
+      const e = PKT[pi++];
+      let op = Math.min(1, (t - j.spawnT) / 0.3, (A(j.end) - t) / 0.4);
+      let r = 7.5;
+      if (burst) { r = 7.5 + burst * 11; op = Math.max(0, 1 - burst); }
+      e.g.setAttribute('opacity', op.toFixed(3));
+      e.g.setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`);
+      e.core.setAttribute('r', r.toFixed(1));
+      e.halo.setAttribute('r', (r + 3).toFixed(1));
+      e.core.style.fill = COLOR[c];
+    }
+    for (; pi < PKT.length; pi++) PKT[pi].g.setAttribute('opacity', 0);
+    srcGlow.setAttribute('opacity', srcHot.some(Boolean) ? 0.45 : 0);
+    srcDots.forEach((d, i) => { d.setAttribute('opacity', srcHot[i] ? 1 : 0.6); d.setAttribute('r', srcHot[i] ? 5 : 3.5); });
+    uRows.forEach((hl, i) => hl.setAttribute('opacity', unitHot[i] ? 0.42 : 0.16));
+
+    // verification agent stack
+    let alive = 0;
+    NODE_EL.forEach((n, s) => {
+      const life = lifeOf(SIM.nodes, s, t, 0.6);
+      if (!life) { n.g.setAttribute('opacity', 0); return; }
+      if (t < life.die) alive++;
+      const k = lifeK(life, t, 0.6);
+      n.g.setAttribute('opacity', k.toFixed(3));
+      n.g.setAttribute('transform', `translate(${n.x} ${n.y}) scale(${(0.85 + 0.15 * k).toFixed(3)})`);
+      const j = busySlot.get(s);
+      const prog = j && t >= j.vStart ? clamp((t - j.vStart) / (j.vEnd - j.vStart), 0, 1) : 0;
+      n.ring.setAttribute('stroke-dasharray', `${(prog * RING_C).toFixed(1)} ${RING_C.toFixed(1)}`);
+      n.ring.setAttribute('opacity', s === 0 && prog > 0.01 ? 1 : 0);
+      n.glow.setAttribute('opacity', j && s === 0 ? 0.45 : 0);
+    });
+    poolCount.textContent = `×${alive}`;
+    const topSlot = Math.max(0, ...SIM.nodes.filter((L) => L.born <= t && t < L.die + 0.3).map((L) => L.slot));
+    poolBadge.setAttribute('transform', `translate(0 ${-topSlot * STK})`);
+
+    // flood agent stack
+    let reps = 0;
+    for (const L of SIM.reps) if (L.born <= t && t < L.die) reps++;
+    REP_COPIES.forEach(({ r, rect }) => {
+      const life = lifeOf(SIM.reps, r, t, 0.6);
+      rect.setAttribute('opacity', life ? lifeK(life, t, 0.6).toFixed(3) : 0);
+    });
+    repCount.textContent = `×${Math.max(1, reps)}`;
+    const repTop = Math.max(0, ...SIM.reps.filter((L) => L.born <= t && t < L.die + 0.3).map((L) => L.slot));
+    repBadge.setAttribute('transform', `translate(0 ${-repTop * 10})`);
+    floodGlow.setAttribute('opacity', busyRep.size ? 0.4 : 0);
+    supGlow.setAttribute('opacity', supBusy ? 0.45 : 0);
+    humanGlow.setAttribute('opacity', humanBusy ? 0.5 : 0);
+
+    const setGate = (gt, j) => {
+      if (!j) { gt.ringEl.setAttribute('opacity', 0); gt.glyph.setAttribute('opacity', 0); return; }
+      const col = COLOR[j.verdict];
+      gt.ringEl.style.stroke = col; gt.ringEl.setAttribute('opacity', 0.95);
+      gt.glyph.textContent = GLYPH[j.verdict]; gt.glyph.style.fill = col; gt.glyph.setAttribute('opacity', 1);
+    };
+    setGate(gate1, g1Job); setGate(gate2, g2Job);
+
+    // tool calls: dots travel to the tool block, the called row / cell lights up
+    const vHot = [0, 0, 0, 0], rHot = [0, 0, 0, 0, 0];
+    let ui = 0;
+    for (const p of PULSES) {
+      if (t < p.t0 || t >= p.t0 + p.dur) continue;
+      const f = (t - p.t0) / p.dur;
+      const d = f < 0.5 ? f * 2 : (1 - f) * 2;
+      let a, b;
+      if (p.k === 'v') { a = SLOTS[p.slot]; b = V_END; vHot[p.i]++; }
+      else { a = R_FROM; b = [CELL_X(p.i) + CELL_W / 2, RB.y + RB.h]; rHot[p.i]++; }
+      const pos = [a[0] + (b[0] - a[0]) * d, a[1] + (b[1] - a[1]) * d];
+      if (ui < PUL.length) { const c = PUL[ui++]; c.setAttribute('cx', pos[0].toFixed(1)); c.setAttribute('cy', pos[1].toFixed(1)); c.setAttribute('opacity', 1); }
+    }
+    for (; ui < PUL.length; ui++) PUL[ui].setAttribute('opacity', 0);
+    vRows.forEach((r, i) => r.hl.setAttribute('opacity', vHot[i] ? 0.28 : 0));
+    vbGlow.setAttribute('opacity', vHot.some(Boolean) ? 0.35 : 0);
+    rCells.forEach((c, i) => { c.bg.setAttribute('opacity', rHot[i] ? 0.4 : 0.16); c.glow.setAttribute('opacity', rHot[i] ? 0.35 : 0); });
+
+    // phase-1 results replace the tool subtitles
+    J1P.forEach((p) => {
+      const a = p.t0 + p.dur * 0.5, b = p.k === 'v' ? 10.0 : 22.6;
+      const o = fadeWin(t, a, b, 0.25);
+      const row = p.k === 'v' ? vRows[p.i] : rCells[p.i];
+      row.resT.setAttribute('opacity', o.toFixed(3));
+      row.subT.setAttribute('opacity', (1 - o).toFixed(3));
+    });
+    bVerdict.setAttribute('opacity', fadeWin(t, 7.4, 10.0).toFixed(3));
+    bRoute.setAttribute('opacity', fadeWin(t, 10.8, 12.4).toFixed(3));
+    bPlan.setAttribute('opacity', fadeWin(t, 17.4, 19.2).toFixed(3));
+    dispTag.setAttribute('opacity', fadeWin(t, 19.4, 22.8).toFixed(3));
+
+    const cOp = ph2 ? Math.min(1, (t - PH2) / 0.6) : 0;
+    let nA = 0, nW = 0, nB = 0, nH = 0, nR = 0;
+    if (ph2) for (const j of JOBS) {
+      if (j === J1) continue;
+      if (j.g1L != null && j.g1L <= t) { if (j.verdict === 'ok' || j.verdict === 'oos') nA++; else if (j.verdict === 'warn') nW++; else nB++; }
+      if (j.humA != null && j.humA <= t) nH++;
+      if (j.dA != null && j.dA <= t) nR++;
+    }
+    cnt.setAttribute('opacity', cOp);
+    cntRows[0].textContent = `${nA} approved`; cntRows[1].textContent = `${nW} need more info`; cntRows[2].textContent = `${nB} dismissed`;
+    humanCount.textContent = String(nH); humanCount.setAttribute('opacity', cOp);
+    rescueCount.textContent = `${nR} rescue steps approved`; rescueCount.setAttribute('opacity', cOp);
+
+    let ci = 0; for (let i = 0; i < CH.length; i++) if (t >= CH[i].t) ci = i;
+    if (ci !== lastCap) {
+      const ch = CH[ci];
+      capP.innerHTML = ch.text;
+      stepTxt.textContent = ch.p === 1 ? 'PHASE 1 · ONE ALERT' : 'PHASE 2 · SURGE';
+      stepTxt2.textContent = `STEP ${ch.s} OF ${ch.p === 1 ? 7 : 6}`;
+      lastCap = ci;
+    }
+    prog.setAttribute('width', (1520 * clamp(t / END, 0, 1)).toFixed(1));
+  }
+
+  // ---------------------------------------------------------------- playback
+  // Modes play once and stop: 'one' = single alert, 'surge' = surge only, 'full' = both.
+  const SEGS = { one: [0, 22.6], surge: [PH2, 60], full: [0, 60] };
+  const record = location.hash === '#record';
+  if (record) document.documentElement.classList.add('record');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let mode = 'full';
+  let t = reduced ? 19.6 : 0, playing = !record && !reduced, speed = 1, last = null;
+  const playBtn = document.getElementById('play');
+  const modeBtns = { one: document.getElementById('ph1'), surge: document.getElementById('ph2'), full: document.getElementById('full') };
+  const syncUI = () => {
+    const atEnd = t >= SEGS[mode][1] - 0.01;
+    playBtn.textContent = playing ? 'Pause' : (atEnd ? 'Replay' : 'Play');
+    for (const k in modeBtns) modeBtns[k].setAttribute('aria-pressed', String(k === mode));
+  };
+  function loop(ts) {
+    if (last != null && playing) {
+      t += (ts - last) / 1000 * speed;
+      const segEnd = SEGS[mode][1];
+      if (t >= segEnd) { t = segEnd; playing = false; syncUI(); }
+    }
+    last = ts;
+    render(t);
+    requestAnimationFrame(loop);
+  }
+  syncUI();
+  render(t);
+  if (!record) requestAnimationFrame(loop);
+
+  const seek = (v) => {
+    t = clamp(v, 0, SEGS.full[1]);
+    const [a, b] = SEGS[mode];
+    if (t < a || t > b) mode = 'full';
+    render(t); syncUI();
+  };
+  const playMode = (m) => { mode = m; t = SEGS[m][0]; playing = true; render(t); syncUI(); };
+  const togglePlay = () => {
+    if (!playing && t >= SEGS[mode][1] - 0.01) t = SEGS[mode][0];
+    playing = !playing; syncUI();
+  };
+  const nextStep = () => { const c = CH.find((x) => x.t > t + 0.05); seek(c ? c.t : SEGS[mode][0]); };
+  const prevStep = () => { let c = 0; for (const x of CH) if (x.t < t - 0.6) c = x.t; seek(c); };
+  playBtn.addEventListener('click', togglePlay);
+  document.getElementById('restart').addEventListener('click', () => playMode(mode));
+  modeBtns.one.addEventListener('click', () => playMode('one'));
+  modeBtns.surge.addEventListener('click', () => playMode('surge'));
+  modeBtns.full.addEventListener('click', () => playMode('full'));
+  document.getElementById('next').addEventListener('click', nextStep);
+  document.getElementById('prev').addEventListener('click', prevStep);
+  document.getElementById('speed').addEventListener('change', (e) => { speed = Number(e.target.value) || 1; });
+  document.getElementById('theme').addEventListener('change', (e) => {
+    const v = e.target.value;
+    if (v) document.documentElement.setAttribute('data-theme', v); else document.documentElement.removeAttribute('data-theme');
+  });
+  document.getElementById('fs').addEventListener('click', () => {
+    const st = document.getElementById('stage');
+    if (st.requestFullscreen) st.requestFullscreen().catch(() => {});
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('select')) return;
+    if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'ArrowRight') nextStep();
+    else if (e.key === 'ArrowLeft') prevStep();
+    else if (e.key === '1') playMode('one');
+    else if (e.key === '2') playMode('surge');
+    else if (e.key === '3') playMode('full');
+  });
+
+  window.__seek = (v) => { t = v; render(t); };
+  window.__state = () => ({ t: +t.toFixed(2), playing, mode, label: playBtn.textContent });
+  window.__duration = 60;
+  window.__stats = () => ({ jobs: JOBS.length, maxAgents: Math.max(...SIM.nodes.map((n) => n.slot)) + 1, maxReps: SIM.reps.length,
+    agentsAt: [26, 32, 38, 44, 48, 52, 56].map((x) => [x, aliveAt(SIM.nodes, x), aliveAt(SIM.reps, x)]),
+    lastEnd: Math.max(...JOBS.map((j) => (j.end == null ? Infinity : j.end))) });
+})();
+</script>

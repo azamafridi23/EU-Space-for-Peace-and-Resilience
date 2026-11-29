@@ -10,13 +10,13 @@ Phase 4a built the **simulated citizen phone card** (`MobileDrawer.tsx`) and the
 
 A **Galileo EWSS** (*Emergency Warning Satellite Service*) alert is embedded inside the navigation broadcast signal transmitted **one-way** from Galileo satellites down to GNSS chips in smartphones and receivers inside the target area. Standard phones can *receive* satellite navigation signals, but they have no transmitter capable of talking back to Medium Earth Orbit (`~23,222 km` altitude). Therefore, EWSS solves **"how do we warn everyone when cell towers fail?"**, never **"how do they reply?"**.
 
-To close the loop honestly, AEGIS-EU separates the two directions:
+To close the loop honestly, LIFELINE EU separates the two directions:
 - **Outbound warning (one-way):** Galileo EWSS delivers the area-wide flood alert (`Received via Galileo EWSS (one-way broadcast) · simulated`) with zero per-person ETAs and **no reply button inside the alert message**.
 - **Inbound check-in (return channels):** Replies travel back over whichever return path survives on the ground:
   1. **Surviving cellular SMS** (`Sent via SMS (cell network)`),
   2. **Kinéis satellite IoT tracker** (`Sent via Kinéis satellite tracker` — explicitly labelled in the UI tooltip as a *commercial Low-Earth-Orbit IoT constellation, not part of the EU Space Programme*), or
   3. **Door-to-door civil protection wardens** (`Reported by local warden`).
-- **Device drop-off (`SIGNAL_LOST`):** If a resident's phone drops off the network, AEGIS-EU never guesses that they are "missing" or "injured"—it marks `signal_lost: true` and `uncertainty: "HIGH"` (*status unknown*) so silence inside a flood zone triggers verification rather than being ignored.
+- **Device drop-off (`SIGNAL_LOST`):** If a resident's phone drops off the network, LIFELINE EU never guesses that they are "missing" or "injured"—it marks `signal_lost: true` and `uncertainty: "HIGH"` (*status unknown*) so silence inside a flood zone triggers verification rather than being ignored.
 
 ```mermaid
 flowchart LR

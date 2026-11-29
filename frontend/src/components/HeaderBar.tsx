@@ -119,7 +119,7 @@ export function HeaderBar({
         <div className="flex items-center gap-2 shrink-0">
           <ShieldAlert className="h-5 w-5 text-amber-400" />
           <span className="font-bold tracking-wider text-sm uppercase text-slate-100">
-            AEGIS-EU
+            LIFELINE EU
           </span>
         </div>
         <span className="text-slate-700">|</span>

@@ -1,4 +1,4 @@
-# AEGIS-EU: MVP Specification
+# LIFELINE EU: MVP Specification
 
 > Read `0_project_description.md` first for the what and why. This file defines **exactly what to build** for the 48-hour demo.
 

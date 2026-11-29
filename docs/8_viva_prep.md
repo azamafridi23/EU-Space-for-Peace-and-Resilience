@@ -1,4 +1,4 @@
-# AEGIS-EU · Viva and Q&A Preparation Guide
+# LIFELINE EU · Viva and Q&A Preparation Guide
 
 A plain-language guide to what the demo is, how every feature works, what is real and what is simulated, and how to answer the hard questions. All numbers come from our own run (`metrics.json`, the seed pipeline, the tests). If a number is not here, don't quote it.
 
@@ -6,7 +6,7 @@ A plain-language guide to what the demo is, how every feature works, what is rea
 
 ## 1. The project in one minute
 
-**AEGIS-EU** is an operator console for civil protection agencies and NGOs. During a disaster it answers three questions:
+**LIFELINE EU** (team ARIADNE) is an operator console for civil protection agencies and NGOs. The name: a lifeline is the rope thrown to someone in danger; ours is built on EU space data. During a disaster it answers three questions:
 
 1. **What happened, and where?** Flooded area, blocked roads and when water reaches each street (Copernicus satellite radar + elevation model).
 2. **Who needs help first?** A ranked rescue queue with the reasons for each rank (a rule-based priority score).
