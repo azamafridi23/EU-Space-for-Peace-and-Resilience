@@ -1,11 +1,20 @@
 import type {
+  AgentStatusResponse,
   CheckinResponse,
+  CitizenStatusRequest,
+  CitizenStatusResponse,
   DispatchRequest,
   DispatchResponse,
+  ExecutePlanResponse,
   HealthResponse,
+  IncidentDecisionResponse,
+  PlanResponse,
   ResetResponse,
   ScanResponse,
   SectorResponse,
+  StepDecisionRequest,
+  StepDecisionResponse,
+  VerifyResponse,
 } from './types'
 
 export class ApiError extends Error {
@@ -63,6 +72,16 @@ export function postCheckin(): Promise<CheckinResponse> {
   return requestJson<CheckinResponse>('/api/checkin', { method: 'POST' })
 }
 
+export function postCitizenStatus(
+  req: CitizenStatusRequest,
+): Promise<CitizenStatusResponse> {
+  return requestJson<CitizenStatusResponse>('/api/citizen-status', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+}
+
 export function postDispatch(personId: string): Promise<DispatchResponse> {
   const payload: DispatchRequest = { person_id: personId }
   return requestJson<DispatchResponse>('/api/dispatch', {
@@ -74,4 +93,50 @@ export function postDispatch(personId: string): Promise<DispatchResponse> {
 
 export function postReset(): Promise<ResetResponse> {
   return requestJson<ResetResponse>('/api/reset', { method: 'POST' })
+}
+
+export function getAgentsStatus(): Promise<AgentStatusResponse> {
+  return requestJson<AgentStatusResponse>('/api/agents/status')
+}
+
+export function postAgentsVerify(): Promise<VerifyResponse> {
+  return requestJson<VerifyResponse>('/api/agents/verify', { method: 'POST' })
+}
+
+export function postIncidentDecision(
+  alertId: string,
+  decision: 'approve' | 'dismiss',
+): Promise<IncidentDecisionResponse> {
+  return requestJson<IncidentDecisionResponse>(
+    `/api/agents/incidents/${encodeURIComponent(alertId)}/decision`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ decision }),
+    },
+  )
+}
+
+export function postAgentsPlan(): Promise<PlanResponse> {
+  return requestJson<PlanResponse>('/api/agents/plan', { method: 'POST' })
+}
+
+export function postPlanStepDecision(
+  stepId: string,
+  payload: StepDecisionRequest,
+): Promise<StepDecisionResponse> {
+  return requestJson<StepDecisionResponse>(
+    `/api/agents/plan/steps/${encodeURIComponent(stepId)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  )
+}
+
+export function postPlanExecute(): Promise<ExecutePlanResponse> {
+  return requestJson<ExecutePlanResponse>('/api/agents/plan/execute', {
+    method: 'POST',
+  })
 }

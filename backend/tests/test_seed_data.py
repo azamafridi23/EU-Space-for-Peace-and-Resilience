@@ -23,6 +23,9 @@ REQUIRED_FILES = [
     "sector.json",
     "s1_before.png",
     "s1_after.png",
+    "s1_vv_db.tif",
+    "urban_mask.tif",
+    "dem_spill.tif",
     "hazard.geojson",
     "t_impact.tif",
     "evac_dist_m.tif",
@@ -31,6 +34,7 @@ REQUIRED_FILES = [
     "facilities.geojson",
     "registered_people.json",
     "responders.json",
+    "alerts.json",
     "metrics.json",
 ]
 
@@ -92,6 +96,33 @@ def test_required_files_exist_and_parse() -> None:
         with rasterio.open(KHERSON_DIR / tif_name) as src:
             assert (src.width, src.height, src.count) == (1150, 1110, 1)
             assert src.nodata == -1.0
+
+    with rasterio.open(KHERSON_DIR / "s1_vv_db.tif") as src:
+        assert (src.width, src.height, src.count) == (1150, 1110, 2)
+        assert src.dtypes == ("int16", "int16")
+        assert src.nodata == -32768.0
+
+    with rasterio.open(KHERSON_DIR / "urban_mask.tif") as src:
+        assert (src.width, src.height, src.count) == (1150, 1110, 1)
+        assert src.dtypes == ("uint8",)
+        arr_u = src.read(1)
+        assert set(np.unique(arr_u)).issubset({0, 1})
+        assert int(np.count_nonzero(arr_u == 1)) > 0
+
+    with rasterio.open(KHERSON_DIR / "dem_spill.tif") as src:
+        assert (src.width, src.height, src.count) == (1150, 1110, 2)
+        assert src.dtypes == ("int16", "int16")
+        assert src.nodata == -32768.0
+
+    alerts = _load_json("alerts.json")
+    assert isinstance(alerts, list) and len(alerts) == 6
+    assert [a["alert_id"] for a in alerts] == ["A-01", "A-02", "A-03", "A-04", "A-05", "A-06"]
+    for a in alerts:
+        assert a["synthetic"] is True
+        assert a["source_type"] in {"official", "sensor", "citizen_app", "social_media"}
+        assert a["hazard_type"] in {"flood", "fire"}
+        assert a["radius_m"] > 0
+        assert isinstance(a["placement_rule"], str) and len(a["placement_rule"]) > 0
 
 
 def test_sector_schema_and_levels() -> None:

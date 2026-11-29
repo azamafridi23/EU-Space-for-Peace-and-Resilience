@@ -9,7 +9,7 @@ import rasterio
 import rasterio.transform as rt
 
 from app.data import PersonRecord, PersonStatic, SectorData
-from app.triage import SCORE_BIAS, evaluate_person, run_triage, sigmoid
+from app.triage import FACTOR_WEIGHTS, SCORE_BIAS, evaluate_person, run_triage, sigmoid
 
 KHERSON_DIR = Path(__file__).resolve().parent.parent / "data" / "kherson"
 
@@ -52,6 +52,7 @@ def test_queue_membership_reasons_logit_and_counts(sector_data: SectorData) -> N
     for item in queue:
         assert item.status != "SAFE_CONFIRMED"
         assert person_map[item.person_id].in_zone is True
+        assert {r.factor for r in item.reasons} == set(FACTOR_WEIGHTS.keys())
         contribs = [r.contribution for r in item.reasons]
         assert contribs == sorted(contribs, reverse=True)
 
@@ -73,7 +74,7 @@ def test_queue_membership_reasons_logit_and_counts(sector_data: SectorData) -> N
 
 
 def test_hand_built_tie_break_and_status_branches() -> None:
-    # 1. Tie-break: NEED_HELP ranks ahead of NO_RESPONSE at equal score.
+    # 1a. Same person: NEED_HELP vs NO_RESPONSE with 0 min silent -> equal score, NEED_HELP ranks first.
     static_a = PersonStatic(
         person_id="P-B",
         in_zone=True,
@@ -101,15 +102,15 @@ def test_hand_built_tie_break_and_status_branches() -> None:
     p_no_resp = PersonRecord(
         person_id="P-A",
         name="Silent Resident",
-        age=45,
-        vulnerability_tags=(),
-        walking_speed_mps=1.2,
+        age=75,
+        vulnerability_tags=("wheelchair",),
+        walking_speed_mps=0.5,
         lat=46.61,
         lon=32.58,
         position_accuracy_m=5.0,
         checkin_status="NO_RESPONSE",
         checkin_channel="none",
-        minutes_silent=15,
+        minutes_silent=0,
         synthetic=True,
     )
     p_need_help = PersonRecord(
@@ -130,6 +131,29 @@ def test_hand_built_tie_break_and_status_branches() -> None:
     assert len(queue) == 2
     assert queue[0].score == queue[1].score
     assert queue[0].person_id == "P-B"
+
+    # 1b. Same in-zone person: NEED_HELP scores strictly above SAFE.
+    p_safe_same = PersonRecord(
+        person_id="P-B",
+        name="Replied Resident",
+        age=75,
+        vulnerability_tags=("wheelchair",),
+        walking_speed_mps=0.5,
+        lat=46.61,
+        lon=32.58,
+        position_accuracy_m=5.0,
+        checkin_status="SAFE",
+        checkin_channel="cell_sms",
+        minutes_silent=0,
+        synthetic=True,
+    )
+    full_help, q_help = evaluate_person(p_need_help, static_a)
+    full_safe, q_safe = evaluate_person(p_safe_same, static_a)
+    assert full_help.score > full_safe.score
+    assert q_help is not None
+    assert any(r.factor == "need_help" and r.contribution == 1.0 for r in q_help.reasons)
+    assert full_safe.triage_status == "SAFE_CONFIRMED"
+    assert q_safe is None
 
     # 2. Out-of-zone -> SAFE_CONFIRMED and excluded from queue even if NEED_HELP.
     out_static = PersonStatic(

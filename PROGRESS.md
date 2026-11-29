@@ -1,10 +1,13 @@
 # Progress
 
 - **Last Updated:** 2026-11-28
-- **Current Phase:** Phase 4 — SHOULD / STRETCH (MUST checkpoint passed Sat 28 Nov, ~11:30, tagged `checkpoint-must`)
-- **Next Up (code):** (1) SHOULD: citizen phone card (`MobileDrawer.tsx`) + `POST /api/citizen-status` live re-score; (2) then at most one STRETCH item (choice pending; suggested: Sentinel-2 before/after optical layer).
-- **Next Up (admin, user):** At the 18:10 briefing, confirm the judging criteria, whether pre-weekend code is allowed, and Kinéis sandbox access. Confirm all teammates are registered under `Italy` on TAIKAI. Confirm the Kherson gauge hours (6 June 04:00 at 0.31 m, 8 June 03:00 at 5.68 m) from a source we can read (ResearchGate 373313347 blocked automated fetches; Truth Hounds rate-limited).
-
+- **Branch:** `phase4` (`main` = demo-safe; tag `checkpoint-must` = MUST tier verified)
+- **Current Phase:** Phase 5 — Pitch, freeze & submission. Phase 4b (STRETCH, AI agent layer) is done, reviewed and committed (`bc5f547`); Phase 4a (SHOULD) committed (`81d1682`)
+- **Next Up (code):** Phase 5 merge (`phase4` → `main`, tag `demo-final`) after a full verification of both modes; Phase 4c only if time allows. Then pitch deck and submission.
+- **Next Up (admin, user):**
+  - put an `ANTHROPIC_API_KEY` in `.env` for development and the demo (without one, agents run in rule-based fallback mode);
+  - confirm the judging criteria, whether pre-weekend code is allowed, and Kinéis sandbox access; confirm all teammates are registered under `Italy` on TAIKAI;
+  - confirm the Kherson gauge hours (6 June 04:00 at 0.31 m, 8 June 03:00 at 5.68 m) from a source we can read (ResearchGate 373313347 blocked automated fetches; Truth Hounds rate-limited).
 ---
 
 ## Demo Plan (decided 2026-11-27)
@@ -19,7 +22,7 @@
 | **Triage** | Explainable rule-based priority score with survivability gap | Built & tested (`P-001` ranks #1 at `0.964`, `26` queued, `4` `UNREACHABLE_HIGH_PRIORITY`) |
 | **Routing** | Red (full graph) vs. green (blocked edges removed) for the nearest OSNMA-trusted responder | Built & tested (`R-06 → P-001 → F-10`, `eta_min = 14.7 min`, median `6.5 ms`) |
 
-**Scope tiers:** MUST = warning, hazard scan, triage, routing, 4-step flow · SHOULD = citizen phone card · STRETCH (max one) = convoy search zone / Sentinel-2 / 3D camera / LLM summary.
+**Scope tiers:** MUST = warning, hazard scan, triage, routing, 4-step flow · SHOULD = citizen phone card · STRETCH (max one) = **AI agent layer** (chosen 28 Nov; replaced the convoy search zone / Sentinel-2 / 3D camera / LLM summary options).
 
 **Dropped (not in the demo):**
 - Turin as a demo sector: no event in current imagery. Italy stays on the business slide as the pilot market.
@@ -32,6 +35,22 @@
 - **Fri night:** If the Kherson data pipeline is blocked, switch to Emilia-Romagna (May 2023) with the same pipeline. Don't build both.
 - **Sat ~22:00:** checkpoint. If MUST isn't done, no SHOULD/STRETCH work.
 - **Sun 12:00:** code freeze. **Sun 14:00:** TAIKAI published (hard deadline 15:00). **Sun 15:05:** pitch.
+
+---
+
+## Decisions (28 Nov)
+
+| | Decision | Why |
+| :--- | :--- | :--- |
+| **STRETCH slot** | **AI agent layer** replaces the Sentinel-2 option | It realises the platform vision (`new_idea.md`: verify alerts → specialist agents → plan → human approval) on our existing flood data |
+| **Architecture** | Alert Verification Agent → operator approves incidents → Supervisor Agent → Flood Response Agent → Supervisor plan → operator accepts/modifies/rejects → existing dispatch | Two human gates; AI prepares, humans decide |
+| **Principle** | Agents **orchestrate and explain**; verdicts, scores, ETAs and routes come from deterministic tools | Explainable, auditable, consistent with "priority score, not AI prediction" |
+| **Verdicts** | Corroborated / Unconfirmed / Contradicted / Out of scope, never "fake" | Radar is blind between buildings, so missing evidence ≠ false |
+| **Stack** | LangChain `create_agent` ("subagents as tools" supervisor pattern) on LangGraph + `langchain-anthropic`, model `claude-opus-5-5`, self-hosted in FastAPI. **Not** `langgraph-supervisor` (archived 20 Sep 2026; maintainers recommend the tool-based pattern) | Officially recommended pattern; new specialists plug in via a registry; resolves on Python 3.14 (`langchain 1.5.2`, `langgraph 1.2.24`, `langchain-anthropic 1.7.13`) |
+| **Resilience** | Every agent node has a rule-based fallback; works with no key or no internet; the manual 4-step mode stays as a fallback | The demo must never fail on stage |
+| **Real-time story** | Tools are swappable data sources: demo = precomputed Kherson 2023 replay; live = the same tool interfaces backed by Sentinel Hub, CEMS, gauges, Galileo and Kinéis feeds | Honest generalization answer for judges |
+| **Fire** | Fire alerts are shown as "Out of scope: no fire specialist yet"; the Fire Response Agent (EFFIS + Sentinel-2) is roadmap | No fire data in our sector; don't fake it |
+| **Honesty fix** | Label that the 9 June radar image post-dates the 6 June 18:00 scenario time ("replay") | Applies to the manual Scan step too; add to spec §15 |
 
 ---
 
@@ -79,26 +98,64 @@
 - [x] `TriageQueue`: filters, cards with the "why" breakdown, Dispatch button
 - [x] `App.tsx` state machine `IDLE → WARNING_RECEIVED → HAZARD_CONFIRMED → CHECK_IN_ACTIVE → RESCUE_DISPATCHED`; Reset works
 - [x] "SYNTHETIC DATA" badge visible
-- [x] **Sat ~22:00 checkpoint:** all MUST acceptance criteria in the spec pass (signed off Sat 28 Nov ~11:30, ahead of schedule)
+- [x] **Sat ~22:00 checkpoint:** all MUST acceptance criteria in the spec pass (signed off Sat 28 Nov ~11:30, ahead of schedule; tag `checkpoint-must`)
 
-## Phase 4 — SHOULD / STRETCH (only after the checkpoint passes)
-- [ ] SHOULD: citizen phone card (EWSS alert text; replies labelled by channel; "Signal lost") + `POST /api/citizen-status` live re-score
-- [ ] STRETCH (pick at most one): convoy search zone / Sentinel-2 layer / 3D fly-to / LLM triage summary
+## Phase 4a — Citizen Phone Card (SHOULD)
+- [x] SHOULD: citizen phone card (EWSS alert text; replies labelled by channel; "Signal lost") + `POST /api/citizen-status` live re-score
+- [x] Review fixes (signal-lost silence, resident phone picker) and commit on `phase4` (`81d1682`)
+
+## Phase 4b — AI Agent Layer (STRETCH, replaces Sentinel-2)
+- [x] **4b.1 Data:** seed Step 11 (`s1_vv_db.tif`, `urban_mask.tif`, `dem_spill.tif`) with existing outputs byte-identical; `seed_alerts.py` → `alerts.json` (6 simulated alerts covering every verdict)
+- [x] **4b.2 Tools:** `backend/app/agents/tools.py`: 5 verification tools + 5 response tools, each with a "live mode" docstring
+- [x] **4b.3 Alert Verification Agent:** parallel per-alert graph, rule-based verdict + credibility score, LLM explanation, honesty notes, duplicate grouping
+- [x] **4b.4 Supervisor + Flood Response Agent:** supervisor `create_agent` with the Flood Response Agent wrapped as a `@tool` (specialist registry), `route_to_human` for other hazards, code-side conflict-free unit allocation, plan with tool-computed numbers
+- [x] **4b.5 API:** `/api/agents/status|verify|incidents/{id}/decision|plan|plan/steps/{id}|plan/execute`; `plan_dispatch(..., unit_id=None)` backwards-compatible
+- [x] **4b.6 Frontend:** Manual / AI Agents mode switch, `AlertInbox`, verdict map markers, `PlanReview` (accept/modify/reject, execute), `AgentActivityLog`, engine badge
+- [x] **4b.7 Tests & checks:** offline test suite (rules mode + fake model), manual-flow regression, wording grep, secret check
+- [x] **4b.8 Docs:** spec §16 (+ §3, §12, §15), `AGENTS.md`, `README.md`, explainer `docs/7_phase4b_ai_agents.md` with the "what's real-time" table
+- [x] **4b.9 Review:** Claude review + browser click-through of AI Agents mode (rules mode and, if a key is present, LLM mode)
+
+## Phase 4c — Optional (only if 4b is done and stable)
+- [ ] SSE live streaming of the agent activity log
+- [ ] Phone-card replies trigger a supervisor re-plan
+- [ ] Decide on the open polish items: ambulance-only road dispatch; named destination hospital; step banner truncation
 
 ## Phase 5 — Pitch, Freeze & Submission (Sun 10:00–14:00)
-- [ ] Pitch deck: problem, live demo, EU Space architecture, business model (Italy pilot market), roadmap, team
-- [ ] Slides for judge questions: GDPR & security, real-world competitors, "is the triage really AI?"
-- [ ] Rehearse the 3-minute pitch with the live demo 3×
+- [ ] **Merge:** `phase4` → `main` only after a full verification (manual mode + AI Agents mode); tag `demo-final`
+- [ ] Pitch deck:
+  - **vision slide** (multi-hazard, many alerts, specialist agents, live data);
+  - **live demo** (flood, end to end);
+  - **"what's real-time" slide** (Galileo live, Kinéis minutes, Copernicus at the next pass, DEM static, CEMS products);
+  - EU Space architecture, business model (Italy pilot market), roadmap (Fire Agent with EFFIS, live-mode tool backends), team
+- [ ] Judge Q&A slides:
+  - "Can it run in real time?";
+  - "Is the AI deciding who gets rescued?";
+  - "What if the AI is wrong or offline?";
+  - GDPR & security;
+  - competitors
+- [ ] Rehearse the 3-minute pitch with the live demo 3× (AI Agents mode, with the manual mode as backup)
 - [ ] 🔒 Code freeze at 12:00
-- [ ] Record a 60–90 s backup video + screenshots
-- [ ] Push to GitHub (no secrets; `.env.example` present)
-- [ ] TAIKAI page: `Italy` tag, `Challenge #2`, EU Space technologies section, video, **Publish by 14:00**
-
+- [ ] Record a 60–90 s backup video + screenshots (both modes)
+- [ ] Push to GitHub (no secrets; `.env.example` lists `client_id`, `client_secret`, `ANTHROPIC_API_KEY`)
+- [ ] TAIKAI page: `Italy` tag, `Challenge #2`, EU Space technologies section, video, **publish by 14:00**
 ---
 
 ## Changelog
+- **2026-11-28:** AI Agents UI made concise for the pitch: a working card (agent name, live elapsed timer, placeholder cards; no invented progress percentage) replaces the panel while verification or planning runs, and approved incidents pulse on the map during planning; alert cards collapse to verdict, quote, evidence chips built from tool numbers, and Approve/Dismiss, with the LLM explanation, score breakdown, raw evidence and honesty notes under **Details**; the plan shows a one-line code-built headline and one line per step (unit, ETA, flooded roads avoided), with reasons, facility and unit picker under **Details**. Frontend only; build and lint clean; click-through verified in rules mode.
+- **2026-11-28:** **Phase 4b done.** `4b.9` signed off: Claude review fixes committed in `bc5f547`, and the user completed the browser click-through of AI Agents mode. Next: Phase 5.
+- **2026-11-28:** Phase 4b review fixes: `allocate_plan_steps()` now always assigns the nearest still-available OSNMA-authenticated unit in priority order (an agent-suggested unit is only recorded in `allocation_notes`; a live run had picked the slower `R-08` over `R-01` for `P-034`); `/api/agents/plan/execute` pre-checks every accepted step and returns `409 "Plan is out of date"` with nothing dispatched instead of half-executing; the rules-mode `UNCONFIRMED` explanation is built from the evidence values; the ICEYE timing note is corrected to ~21 h after `scenario_now` / ~11 h before the crest (also spec §4); spec §16 aligned with the implemented verdict thresholds, weights, merge rule, effort levels and endpoint guards; explainer inbox table (radii, `A-01` = `official`) and judge answers corrected. `34` tests pass.
+- **2026-11-28:** Completed **Phase 4b — AI Agent Layer (STRETCH tier)** ([docs/7_phase4b_ai_agents.md](docs/7_phase4b_ai_agents.md)) on branch `phase4`: added Step 11 evidence rasters (`s1_vv_db.tif`, `urban_mask.tif`, `dem_spill.tif`) with all `13` existing `backend/data/kherson/` files verified `shasum -a 256` byte-identical, plus `seed_alerts.py` → `alerts.json` (`6` simulated alerts `A-01`..`A-06`); implemented `backend/app/agents/` (`10` tools with live-mode docstrings, deterministic verdict/credibility/allocation rules, parallel `VerificationNote` agent, `create_agent` Supervisor + `@tool` Flood Response specialist registry on `claude-opus-5-5` with `ProviderStrategy` and automatic `rules` fallback, and `6` `/api/agents/*` endpoints); and built the `Manual | AI Agents` UI (`HeaderBar`, `AlertInbox`, `PlanReview`, `AgentActivityLog`, `AgentsPanel`, verdict map markers + radius circles, S1 replay note). Verified via `32` offline `pytest` tests (`7.03 s`), `npm run build` (`226 ms`) + `oxlint` (`0 warnings, 0 errors`), wording/secret checks, `rules`-mode transcript, and a live `claude-opus-5-5` (`llm`-mode) proxy run (`POST /api/agents/verify` in `5.62 s` and `POST /api/agents/plan` in `28.14 s` with `0` fallbacks, executing `S-1` `R-06 → P-001 → F-10`).
+- **2026-11-28:** Merged the Phase 4b plan (`PROGRESS2.md`) into this file after Phase 4a was reviewed and committed; `PROGRESS2.md` deleted.
+- **2026-11-28:** Updated the Phase 4b guide to the officially recommended supervisor pattern (LangChain `create_agent` with sub-agents as tools; `ProviderStrategy` native structured output; `ToolRuntime` context) after confirming `langgraph-supervisor` is archived. Verified the APIs in `langchain 1.5.2` / `langchain-anthropic 1.7.13` on Python 3.14.
+- **2026-11-28:** Drafted the updated plan: the AI agent layer (verification → supervisor → flood specialist, two human gates, rule-based fallbacks, swappable live/demo tool backends) takes the STRETCH slot; wrote `docs/phase4b_agents_implementation_guide.md`; flagged the replay timing of the 9 June radar image vs. the 6 June scenario time for spec §15.
+- **2026-11-28:** Phase 4a review fixes:
+  - `SIGNAL_LOST` now keeps the existing `minutes_silent` for people who never replied, so it never lowers urgency (Olena stays #1 at `0.964` with 22 min silent), with a new regression test (`24` tests pass);
+  - added a **📱 Resident phone** dropdown above the queue to open any in-zone resident's phone (demo: `P-008` Dmytro → `#2` after "I need help" via Kinéis), verified in headless Chrome at 1280×720 with no console errors;
+  - added the judge Q&A on why a silent resident who asks for help can move down the queue;
+  - `.gitignore` now uses the `phase*_implementation.log` pattern.
+- **2026-11-28:** Completed **Phase 4a — Citizen Phone Card & Live Re-score (SHOULD tier)** ([docs/6_phase4a_citizen_phone_card.md](docs/6_phase4a_citizen_phone_card.md)) on branch `phase4`: added `need_help` (`1.0` weight) to `triage.py`, `signal_lost` + `CitizenStatusRequest`/`CitizenStatusResponse` to `schemas.py`, per-person overrides + `POST /api/citizen-status` in `routes.py`, `MobileDrawer.tsx` (`~272 px` simulated phone over bottom-right map with one-way Galileo EWSS alert bubble, SMS/Kinéis/warden return-channel selector, and signal-lost action), and live right-panel toast (`App.tsx`, `TriageQueue.tsx`, `TacticalMap.tsx`). Verified via `23` passing `pytest` tests (`test_citizen_status.py`), `npm run build` (`211 ms`) + `oxlint` (`0 warnings, 0 errors`), wording grep (`0` matches), and live `:5173` proxy `curl` flow (`P-008` Dmytro Tkachuk moves from `SAFE_CONFIRMED` not-in-queue → `#2` at `score = 0.875` on `NEED_HELP`/`kineis`, and `UNREACHABLE_HIGH_PRIORITY` `uncertainty = HIGH` with `unreachable_high_priority = 5` on `SIGNAL_LOST`, while `P-001` stays `#1` at `0.964` throughout).
 - **2026-11-28:** **MUST checkpoint passed** (Sat ~11:30, ahead of the 22:00 target). All spec §14 criteria were verified in headless Chrome against the live backend: the 4 steps plus Reset with no console errors (dev and production build); radar vs. hatched terrain evidence; the S1 overlay aligned with the basemap river; KPIs and status bar from the API; Olena `P-001` #1 with the survivability gap and "why" breakdown; the red route crossing a flooded road while the green route avoids it and ends at a facility; the `P-046` boat-needed card; the offline basemap fallback; the 1280×720 layout. The user ran the app locally. Snapshot tagged `checkpoint-must`; Phase 4 work starts on branch `phase4`.
-- **2026-11-27:** Completed **Phase 3 — Frontend: Map & 4-Step Flow** ([docs/5_phase3_frontend.md](docs/5_phase3_frontend.md)): built strict TypeScript contracts and API client (`types.ts`, `api.ts`, `format.ts`), operator UI components (`HeaderBar.tsx`, `KpiStrip.tsx`, `MapLegend.tsx`, `DispatchPanel.tsx`, `TriageQueue.tsx`, `TacticalMap.tsx`), and the 5-state `useReducer` console (`App.tsx`) with mount-time backend reset sync and offline CARTO basemap fallback. Verified via `npm run build` (`180 ms`), `oxlint` (`0 warnings, 0 errors`), `pytest` (`18 passed`), full 4-step + `P-046` boat-fallback `curl` proxy checks through `:5173`, and zero matches on forbidden wording or hard-coded metric literals. Review fix: the map rendered blank because MapLibre's Web Worker failed to load under Vite; it is now served as a static file (`vite.config.ts` plugin + `setWorkerUrl`). Verified in headless Chrome (dev and production build): all layers render through all 4 steps, with no console errors. Also collapsed the legend by default, drew the red route above the green one, and fixed the Unreachable KPI subtitle.
+- **2026-11-27:** Completed **Phase 3 — Frontend: Map & 4-Step Flow** ([docs/5_phase3_frontend.md](docs/5_phase3_frontend.md)): built strict TypeScript contracts and API client (`types.ts`, `api.ts`, `format.ts`), operator UI components (`HeaderBar.tsx`, `KpiStrip.tsx`, `MapLegend.tsx`, `DispatchPanel.tsx`, `TriageQueue.tsx`, `TacticalMap.tsx`), and the 5-state `useReducer` console (`App.tsx`) with mount-time backend reset sync and offline CARTO basemap fallback. Verified via `npm run build` (`180 ms`), `oxlint` (`0 warnings, 0 errors`), `pytest` (`18 passed`), full 4-step + `P-046` boat-fallback `curl` proxy checks through `:5173`, and zero matches on forbidden wording or hard-coded metric literals.
 - **2026-11-27:** Completed **Phase 2 — Backend: Triage & Routing** ([docs/4_phase2_backend.md](docs/4_phase2_backend.md)): implemented startup loader (`data.py`, `453.9 ms`), Pydantic v2 contracts (`schemas.py`), pure explainable priority scoring (`triage.py`), damage-aware OSNMA-filtered routing (`router.py`), and stateful `/api/*` endpoints with 409/404 guards (`routes.py`, `main.py`), verified by `18` offline tests (`~2.0 s`). Measured results: hero `P-001` ranks `#1` (`score = 0.964`, `T_impact = 58.5 min`, `T_evacuate = 105.5 min`, `UNREACHABLE_HIGH_PRIORITY`); `26` residents queued (`4` `UNREACHABLE_HIGH_PRIORITY`, `22` `AT_RISK_REACHABLE`, `124` `SAFE_CONFIRMED`); `P-001` dispatch selects `R-06` (`6,113.1 m` safe leg / `14.7 min` ETA at 25 km/h, `11,902.0 m` total / `28.6 min` → `F-10`, vs. `5,955.1 m` red route crossing `1` blocked edge) in `6.52 ms` median (`6.68 ms` max).
 - **2026-11-27:** Completed **Phase 1 — Offline Seed Pipeline: Kherson** ([docs/3_phase1_seed_pipeline.md](docs/3_phase1_seed_pipeline.md)): built `backend/scripts/seed_kherson.py` and `backend/tests/test_seed_data.py` (`8 passed` in `1.46 s`; warm-cache rerun `22.6 s` with zero network calls). Key run numbers: pinned S1 raw new water `18.28 km²` (`2.39 km²` city bank), cleaned `R` `6.65 km²` (`0.32 km²` city bank); `normal_level_m = 0.00 m`, `peak_level_m = 5.37 m` (AWS GLO-30 + 5.37 m gauge rise), `radar_recall_city_bank = 1.000`; combined hazard `65.94 km²` (`14.39 km²` city bank), independent UNOSAT ICEYE `reference_iou = 0.893` (`0.736` city bank); hourly search picked `scenario_now = 2023-06-06T18:00:00+03:00` (`61.5%` flooded now, `16` blocked road edges / `4.39 km`, `95` facilities); hero `P-001` (`t_impact = 58.5 min`, `T_evacuate = 105.5 min`, 37 m from her route's end node, responder `R-06` reaches her in ~15 min on the safe route, red crosses `1` blocked edge, green `11.90 km` → `F-10`). Review fixes: the hero must be ≤ 100 m from a road node (she was 453 m away), so the hero `T_impact` window widened from 15–45 to 10–60 min; the green-route test now checks nodes against `t_impact.tif`; explainer overclaims corrected.
 - **2026-11-27:** Completed **Phase 0 — Scaffolding** ([docs/2_phase0_scaffolding.md](docs/2_phase0_scaffolding.md)): initialized Python 3.14 `uv` workspace with geospatial + FastAPI stack (`backend/app/main.py` with `GET /api/health` and `/static` mount, plus `pytest` checks), scaffolded Vite + React + TypeScript + Tailwind CSS v4 + MapLibre GL frontend with `/api` and `/static` proxies, verified both servers and builds, and wrote `README.md`.

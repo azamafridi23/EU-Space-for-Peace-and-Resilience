@@ -1,0 +1,80 @@
+[
+  {
+    "alert_id": "A-01",
+    "source_type": "official",
+    "hazard_type": "flood",
+    "text": "Regional civil protection duty desk: Dnipro quay overtopped along low-lying city-bank riverfront; water advancing inland.",
+    "lat": 46.625901,
+    "lon": 32.582935,
+    "radius_m": 200,
+    "received_min_before_now": 26,
+    "synthetic": true,
+    "expected_verdict": "CORROBORATED",
+    "placement_rule": "City-bank pixel inside radar/both flood polygon with t_impact == 0 and new_water_share >= 0.25 within 200 m"
+  },
+  {
+    "alert_id": "A-02",
+    "source_type": "citizen_app",
+    "hazard_type": "flood",
+    "text": "Water is coming into the houses on our street in Ostriv/Korabel, my elderly neighbour uses a wheelchair and cannot evacuate alone.",
+    "lat": 46.601818,
+    "lon": 32.556053,
+    "radius_m": 320,
+    "received_min_before_now": 12,
+    "synthetic": true,
+    "expected_verdict": "CORROBORATED",
+    "placement_rule": "Residential building in Ostriv/Korabel on city bank with t_impact == 0 inside terrain flood polygon nearest to P-001 cluster"
+  },
+  {
+    "alert_id": "A-03",
+    "source_type": "social_media",
+    "hazard_type": "flood",
+    "text": "Street video from southwest Korabel block showing rising floodwater across residential courtyard and access lane.",
+    "lat": 46.602477,
+    "lon": 32.555804,
+    "radius_m": 320,
+    "received_min_before_now": 9,
+    "synthetic": true,
+    "expected_verdict": "CORROBORATED",
+    "placement_rule": "Flooded terrain-evidence city-bank point 75..140 m from A-02 (duplicate report in same neighbourhood)"
+  },
+  {
+    "alert_id": "A-04",
+    "source_type": "citizen_app",
+    "hazard_type": "flood",
+    "text": "Caller two streets uphill from the shoreline reports dampness near courtyard drain; unclear whether floodwater has reached this block.",
+    "lat": 46.663739,
+    "lon": 32.56337,
+    "radius_m": 150,
+    "received_min_before_now": 16,
+    "synthetic": true,
+    "expected_verdict": "UNCONFIRMED",
+    "placement_rule": "Built-up city-bank point (urban_mask == 1, radar_blind_share >= 0.45) outside hazard polygon but 80..260 m from flood boundary"
+  },
+  {
+    "alert_id": "A-05",
+    "source_type": "social_media",
+    "hazard_type": "flood",
+    "text": "Viral post claiming open upland road junction in northern Kherson is submerged under deep river water.",
+    "lat": 46.679054,
+    "lon": 32.590239,
+    "radius_m": 150,
+    "received_min_before_now": 6,
+    "synthetic": true,
+    "expected_verdict": "CONTRADICTED",
+    "placement_rule": "Open city-bank point (urban_mask == 0, radar_blind_share < 0.10) outside hazard where spill_level_m > peak_level_m + 6 m and Sentinel-1 after VV >= -16 dB"
+  },
+  {
+    "alert_id": "A-06",
+    "source_type": "citizen_app",
+    "hazard_type": "fire",
+    "text": "Smoke plume spotted over industrial yard in northern Kherson; possible transformer fire.",
+    "lat": 46.679054,
+    "lon": 32.572761,
+    "radius_m": 200,
+    "received_min_before_now": 4,
+    "synthetic": true,
+    "expected_verdict": "OUT_OF_SCOPE",
+    "placement_rule": "City-bank industrial/built-up point > 800 m outside flood hazard reported as fire"
+  }
+]

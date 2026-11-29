@@ -1,10 +1,17 @@
 import type {
+  AgentEngine,
+  AlertSourceType,
+  AlertVerdict,
   CheckinChannel,
+  CredibilityFactorName,
   FacilityType,
   FactorName,
   HazardEvidence,
   PersonHazardEvidence,
+  PlanActionType,
+  ReplyChannel,
   ResponderType,
+  SectorInfo,
   TriageStatus,
   VulnerabilityTag,
 } from './types'
@@ -14,6 +21,7 @@ export const FACTOR_MAX_WEIGHTS: Record<FactorName, number> = {
   vulnerability: 1.5,
   silence: 1.0,
   no_reply: 1.0,
+  need_help: 1.0,
   survivability_gap: 2.0,
 }
 
@@ -28,6 +36,9 @@ export const SCENARIO_TIME_TOOLTIP =
 
 export const EWSS_ACTION_TOOLTIP =
   'EWSS warning broadcast to the hazard area; replies arrive via SMS, Kinéis tracker or wardens'
+
+export const KINEIS_TOOLTIP =
+  'Kinéis satellite IoT tracker (commercial, not part of the EU Space Programme)'
 
 const MONTHS = [
   'Jan',
@@ -122,6 +133,8 @@ export function formatFactorLabel(
       return 'In flood zone'
     case 'vulnerability':
       return 'Vulnerability'
+    case 'need_help':
+      return 'Asked for help'
     case 'no_reply':
       return 'No reply'
     case 'silence':
@@ -139,6 +152,43 @@ export function formatChannelLabel(channel: CheckinChannel): string {
       return 'via warden'
     case 'none':
       return 'no reply'
+  }
+}
+
+export function formatReplySentLabel(
+  channel: ReplyChannel | CheckinChannel,
+): string {
+  switch (channel) {
+    case 'cell_sms':
+      return 'Sent via SMS (cell network)'
+    case 'kineis':
+      return 'Sent via Kinéis satellite tracker'
+    case 'warden':
+      return 'Reported by local warden'
+    case 'none':
+      return 'No return channel'
+  }
+}
+
+export interface EwssAlertContent {
+  headline: string
+  bodyLines: readonly [string, string, string]
+  issuedLine: string
+}
+
+export function formatEwssAlert(
+  sector: SectorInfo | null | undefined,
+): EwssAlertContent {
+  const sectorName = sector?.name ?? 'Kherson Sector'
+  const issuedTime = formatScenarioTime(sector?.event.scenario_now)
+  return {
+    headline: `⚠ FLOOD WARNING — ${sectorName}`,
+    bodyLines: [
+      'Water is rising along the Dnipro after the Kakhovka dam breach.',
+      'Move to higher ground or upper floors now. Do not walk or drive through water.',
+      'If you need help, reply by SMS, press SOS on your Kinéis tracker, or tell your local warden.',
+    ],
+    issuedLine: `Issued ${issuedTime}`,
   }
 }
 
@@ -208,4 +258,79 @@ export function formatResponderTypeLabel(type: ResponderType): string {
     case 'ngo_team':
       return 'NGO field team'
   }
+}
+
+export function formatShortSceneDay(iso: string | null | undefined): string {
+  if (!iso) return '—'
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso)
+  if (!match) return iso
+  const monthIdx = Number(match[2]) - 1
+  const day = Number(match[3])
+  const month = MONTHS[monthIdx] ?? match[2]
+  return `${day} ${month}`
+}
+
+export function formatAlertVerdictLabel(verdict: AlertVerdict): string {
+  switch (verdict) {
+    case 'CORROBORATED':
+      return 'Corroborated'
+    case 'UNCONFIRMED':
+      return 'Unconfirmed'
+    case 'CONTRADICTED':
+      return 'Contradicted'
+    case 'OUT_OF_SCOPE':
+      return 'Out of scope'
+  }
+}
+
+export function formatAlertSourceLabel(source: AlertSourceType): string {
+  switch (source) {
+    case 'official':
+      return 'Official authority'
+    case 'sensor':
+      return 'Field sensor'
+    case 'citizen_app':
+      return 'Citizen app'
+    case 'social_media':
+      return 'Social media'
+  }
+}
+
+export function formatCredibilityFactorLabel(
+  factor: CredibilityFactorName,
+): string {
+  switch (factor) {
+    case 'satellite':
+      return 'Satellite / DEM'
+    case 'source':
+      return 'Source reliability'
+    case 'corroboration':
+      return 'Nearby reports'
+    case 'contradiction':
+      return 'Open-ground dry'
+  }
+}
+
+export function formatPlanActionLabel(action: PlanActionType): string {
+  switch (action) {
+    case 'dispatch_road_unit':
+      return 'Dispatch road unit'
+    case 'request_boat':
+      return 'Request rescue boat'
+    case 'monitor':
+      return 'Monitor'
+  }
+}
+
+export function formatEngineBadgeLabel(
+  engine: AgentEngine,
+  model: string,
+): string {
+  if (engine === 'rules') {
+    return 'AI offline: rule-based fallback'
+  }
+  if (model === 'claude-opus-5-5') {
+    return 'AI: Claude Opus 5.5'
+  }
+  return `AI: ${model}`
 }

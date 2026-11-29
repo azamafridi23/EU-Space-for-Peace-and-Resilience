@@ -21,8 +21,10 @@ import type {
 // self-contained worker into public/ unmodified; point MapLibre at that copy.
 setWorkerUrl(`${import.meta.env.BASE_URL}maplibre-gl-worker.mjs`)
 import {
+  AlertTriangle,
   Ambulance,
   Eye,
+  Flame,
   ShieldAlert,
   ShieldCheck,
   Ship,
@@ -30,6 +32,8 @@ import {
   Users,
 } from 'lucide-react'
 import {
+  formatAlertSourceLabel,
+  formatAlertVerdictLabel,
   formatApproxMinutes,
   formatChannelLabel,
   formatEvidenceLabel,
@@ -38,6 +42,7 @@ import {
   formatSceneDate,
   formatSharePercent,
   formatTriageStatusLabel,
+  KINEIS_TOOLTIP,
   T_IMPACT_TOOLTIP,
 } from '../format'
 import type {
@@ -55,6 +60,7 @@ import type {
   ScanResponse,
   SectorInfo,
   TriageStatus,
+  VerifiedAlertItem,
 } from '../types'
 import { isUnlockedPerson } from '../types'
 import { MapLegend } from './MapLegend'
@@ -85,14 +91,22 @@ interface TacticalMapProps {
   metrics: Metrics | null
   selectedPersonId: string | null
   selectedDispatch: DispatchResponse | undefined
+  alerts: VerifiedAlertItem[]
+  selectedAlertId: string | null
   s1Mode: 'after' | 'before'
   s1Opacity: number
   flyToSeq: number
+  flyToAlertSeq: number
+  /** True while the Supervisor is building a plan: approved incidents pulse on the map. */
+  planningPulse?: boolean
   fitRoutesSeq: number
   resetSeq: number
+  canOpenPhone: boolean
   onS1ModeChange: (mode: 'after' | 'before') => void
   onS1OpacityChange: (opacity: number) => void
   onSelectPerson: (personId: string) => void
+  onSelectAlert: (alertId: string) => void
+  onOpenPhone: (personId: string) => void
 }
 
 type MapPopupState =
@@ -106,6 +120,7 @@ type MapPopupState =
       triageStatus: TriageStatus | 'NOT_ASKED'
       checkinStatus: CheckinStatus
       checkinChannel: CheckinChannel
+      signalLost: boolean
       accuracyM: number
     }
   | {
@@ -125,6 +140,10 @@ type MapPopupState =
   | {
       kind: 'responder'
       responder: Responder
+    }
+  | {
+      kind: 'alert'
+      alert: VerifiedAlertItem
     }
 
 function ensureHatchPattern(map: MapLibreMap): void {
@@ -178,14 +197,21 @@ export function TacticalMap({
   metrics,
   selectedPersonId,
   selectedDispatch,
+  alerts,
+  selectedAlertId,
   s1Mode,
   s1Opacity,
   flyToSeq,
+  flyToAlertSeq,
+  planningPulse = false,
   fitRoutesSeq,
   resetSeq,
+  canOpenPhone,
   onS1ModeChange,
   onS1OpacityChange,
   onSelectPerson,
+  onSelectAlert,
+  onOpenPhone,
 }: TacticalMapProps) {
   const mapRef = useRef<MapRef | null>(null)
   const styleLoadedRef = useRef(false)
@@ -257,6 +283,17 @@ export function TacticalMap({
       duration: 900,
     })
   }, [flyToSeq, selectedPersonId, people])
+
+  useEffect(() => {
+    if (flyToAlertSeq === 0 || !selectedAlertId || !mapRef.current) return
+    const targetAlert = alerts.find((a) => a.alert_id === selectedAlertId)
+    if (!targetAlert) return
+    mapRef.current.flyTo({
+      center: [targetAlert.lon, targetAlert.lat],
+      zoom: 14.4,
+      duration: 850,
+    })
+  }, [flyToAlertSeq, selectedAlertId, alerts])
 
   useEffect(() => {
     if (fitRoutesSeq === 0 || !selectedDispatch || !mapRef.current) return
@@ -336,6 +373,41 @@ export function TacticalMap({
     ] as unknown as number
   }, [centerLat])
 
+  const alertRadiusExpr = useMemo(() => {
+    const pxPerMeterZ0 =
+      1 / (156543.03 * Math.cos((centerLat * Math.PI) / 180))
+    const pxPerMeterZ20 = Math.pow(2, 20) * pxPerMeterZ0
+    return [
+      'interpolate',
+      ['exponential', 2],
+      ['zoom'],
+      0,
+      ['*', ['get', 'radius_m'], pxPerMeterZ0],
+      20,
+      ['*', ['get', 'radius_m'], pxPerMeterZ20],
+    ] as unknown as number
+  }, [centerLat])
+
+  const alertsGeoJson = useMemo<GeoJSONSourceSpecification['data']>(
+    () => ({
+      type: 'FeatureCollection',
+      features: alerts.map((a) => ({
+        type: 'Feature',
+        geometry: {
+          type: 'Point',
+          coordinates: [a.lon, a.lat],
+        },
+        properties: {
+          alert_id: a.alert_id,
+          radius_m: a.radius_m,
+          verdict: a.verdict,
+          dismissed: a.decision === 'dismissed',
+        },
+      })),
+    }),
+    [alerts],
+  )
+
   const peopleGeoJson = useMemo<GeoJSONSourceSpecification['data']>(
     () => ({
       type: 'FeatureCollection',
@@ -356,6 +428,7 @@ export function TacticalMap({
             triage_status: unlocked ? p.triage_status : 'NOT_ASKED',
             name: unlocked ? p.name : '',
             checkin_channel: unlocked ? p.checkin_channel : 'none',
+            signal_lost: unlocked ? p.signal_lost : false,
           },
         }
       }),
@@ -410,6 +483,7 @@ export function TacticalMap({
           checkinChannel: String(
             props.checkin_channel ?? 'none',
           ) as CheckinChannel,
+          signalLost: Boolean(props.signal_lost),
           accuracyM: Number(props.position_accuracy_m ?? 0),
         })
         return
@@ -596,6 +670,54 @@ export function TacticalMap({
           </Source>
         )}
 
+        {/* 4b. Simulated alert radius circles (when verified alerts present) */}
+        {alerts.length > 0 && (
+          <Source id="alerts-radius-source" type="geojson" data={alertsGeoJson}>
+            <Layer
+              id="alerts-radius-circle"
+              type="circle"
+              paint={{
+                'circle-radius': alertRadiusExpr,
+                'circle-color': [
+                  'match',
+                  ['get', 'verdict'],
+                  'CORROBORATED',
+                  '#10b981',
+                  'UNCONFIRMED',
+                  '#f59e0b',
+                  'CONTRADICTED',
+                  '#ef4444',
+                  '#94a3b8',
+                ],
+                'circle-opacity': [
+                  'case',
+                  ['==', ['get', 'dismissed'], true],
+                  0.04,
+                  0.12,
+                ],
+                'circle-stroke-color': [
+                  'match',
+                  ['get', 'verdict'],
+                  'CORROBORATED',
+                  '#34d399',
+                  'UNCONFIRMED',
+                  '#fbbf24',
+                  'CONTRADICTED',
+                  '#f87171',
+                  '#94a3b8',
+                ],
+                'circle-stroke-width': 1.5,
+                'circle-stroke-opacity': [
+                  'case',
+                  ['==', ['get', 'dismissed'], true],
+                  0.25,
+                  0.65,
+                ],
+              }}
+            />
+          </Source>
+        )}
+
         {/* 5. Selected dispatch routes (red dashed + green solid) */}
         {selectedDispatch?.green_route && (
           <Source
@@ -772,14 +894,71 @@ export function TacticalMap({
           )
         })}
 
+        {/* 7b. Verified alert markers (coloured by verdict) */}
+        {alerts.map((a) => {
+          const isSel = selectedAlertId === a.alert_id
+          const isDismissed = a.decision === 'dismissed'
+          const toneCls =
+            a.verdict === 'CORROBORATED'
+              ? 'bg-emerald-950 border-emerald-400 text-emerald-200'
+              : a.verdict === 'UNCONFIRMED'
+                ? 'bg-amber-950 border-amber-400 text-amber-200'
+                : a.verdict === 'CONTRADICTED'
+                  ? 'bg-rose-950 border-rose-400 text-rose-200'
+                  : 'bg-slate-900 border-slate-400 text-slate-200'
+
+          return (
+            <Marker
+              key={a.alert_id}
+              longitude={a.lon}
+              latitude={a.lat}
+              anchor="center"
+              onClick={(e) => {
+                e.originalEvent.stopPropagation()
+                onSelectAlert(a.alert_id)
+                setPopup({ kind: 'alert', alert: a })
+              }}
+            >
+              {planningPulse && a.decision === 'approved' && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-3 rounded-full border-2 border-indigo-400 animate-ping"
+                />
+              )}
+              <button
+                type="button"
+                title={`${a.alert_id} · ${formatAlertVerdictLabel(a.verdict)} (score ${a.credibility_score.toFixed(2)})`}
+                className={`flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-bold shadow-md cursor-pointer transition-opacity ${toneCls} ${
+                  isSel ? 'ring-2 ring-white' : ''
+                } ${isDismissed ? 'opacity-45' : 'opacity-100'}`}
+              >
+                {a.hazard_type === 'fire' ? (
+                  <Flame className="h-3 w-3 shrink-0" />
+                ) : (
+                  <AlertTriangle className="h-3 w-3 shrink-0" />
+                )}
+                <span>{a.alert_id}</span>
+              </button>
+            </Marker>
+          )
+        })}
+
         {/* Interactive Popup */}
         {popup && (
           <Popup
             longitude={
-              popup.kind === 'responder' ? popup.responder.lon : popup.lon
+              popup.kind === 'responder'
+                ? popup.responder.lon
+                : popup.kind === 'alert'
+                  ? popup.alert.lon
+                  : popup.lon
             }
             latitude={
-              popup.kind === 'responder' ? popup.responder.lat : popup.lat
+              popup.kind === 'responder'
+                ? popup.responder.lat
+                : popup.kind === 'alert'
+                  ? popup.alert.lat
+                  : popup.lat
             }
             anchor="bottom"
             offset={10}
@@ -811,14 +990,32 @@ export function TacticalMap({
                         {formatTriageStatusLabel(popup.triageStatus)}
                       </div>
                     )}
-                    <div className="text-slate-300">
+                    <div
+                      className="text-slate-300"
+                      title={
+                        popup.checkinChannel === 'kineis'
+                          ? KINEIS_TOOLTIP
+                          : undefined
+                      }
+                    >
                       {popup.checkinStatus === 'NO_RESPONSE'
-                        ? 'No reply'
+                        ? popup.signalLost
+                          ? 'Signal lost: device no longer reachable, status unknown'
+                          : 'No reply'
                         : `Replied ${formatChannelLabel(popup.checkinChannel)}`}
                     </div>
                     <div className="text-slate-400">
                       position ±{popup.accuracyM} m
                     </div>
+                    {canOpenPhone && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenPhone(popup.personId)}
+                        className="mt-1 inline-flex items-center gap-1 rounded border border-sky-500/40 bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300 hover:bg-sky-500/25 transition-colors"
+                      >
+                        📱 Open phone
+                      </button>
+                    )}
                   </>
                 )}
               </div>
@@ -876,6 +1073,27 @@ export function TacticalMap({
                 <div className="text-slate-400">
                   position ±{popup.responder.position_accuracy_m} m ·{' '}
                   {popup.responder.status}
+                </div>
+              </div>
+            )}
+
+            {popup.kind === 'alert' && (
+              <div className="text-xs space-y-1 pr-3 max-w-[240px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-slate-100">
+                    {popup.alert.alert_id} ·{' '}
+                    {formatAlertSourceLabel(popup.alert.source_type)}
+                  </span>
+                  <span className="font-semibold text-sky-300">
+                    {formatAlertVerdictLabel(popup.alert.verdict)}
+                  </span>
+                </div>
+                <div className="text-slate-200 leading-snug">
+                  &ldquo;{popup.alert.text}&rdquo;
+                </div>
+                <div className="text-[11px] text-slate-400">
+                  Credibility {popup.alert.credibility_score.toFixed(2)} ·
+                  radius {popup.alert.radius_m} m · simulated alert
                 </div>
               </div>
             )}
@@ -946,6 +1164,10 @@ export function TacticalMap({
                 className="flex-1 accent-sky-400 cursor-pointer"
               />
             </label>
+            <div className="text-[10px] italic text-slate-400">
+              Replay note: 9 Jun radar pass was acquired after the 6 Jun 18:00
+              scenario time.
+            </div>
           </div>
         )}
       </div>
@@ -956,7 +1178,7 @@ export function TacticalMap({
           metrics ? 'bottom-11' : 'bottom-3'
         }`}
       >
-        <MapLegend />
+        <MapLegend showAlerts={alerts.length > 0} />
       </div>
 
       {/* Bottom Status Bar (shown after scan) */}

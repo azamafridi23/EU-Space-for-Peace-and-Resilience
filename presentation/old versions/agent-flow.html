@@ -1,0 +1,516 @@
+<title>AEGIS-EU Agent Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap">
+<style>
+/* Layout: one bright 16:9 stage (SVG 1600x900), a single left-to-right row of colour-coded blocks, presenter strip below.
+   Deliberately single-theme (white): it is made to sit on presentation slides. */
+:root {
+  --bg: #FFFFFF; --page: #F4F6FB; --ink: #14182B; --muted: #69718C; --line: #CFD5E3;
+  --alert: #FF7A45; --agent: #7C5CFF; --agent-deep: #4B32D6; --agent-soft: #B9A9FF;
+  --human: #FFC233; --human-ink: #3B2A00; --space: #1E9BFF; --go: #16B47E; --stop: #F04438; --packet: #22305A;
+  --font-head: "Sora", "Inter", system-ui, sans-serif;
+  --font-text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+body {
+  background: var(--page); color: var(--ink); font-family: var(--font-text);
+  padding-block: 20px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1600px; margin: 0 auto; display: grid; gap: 14px; }
+.stage { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; background: var(--bg); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.stage svg { display: block; width: 100%; height: 100%; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.controls button, .controls select {
+  font: 500 14px var(--font-text); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer;
+}
+.controls button:hover, .controls select:hover { border-color: var(--agent); }
+.controls button:focus-visible, .controls select:focus-visible { outline: 2px solid var(--agent); outline-offset: 2px; }
+.controls button[aria-pressed="true"] { background: var(--agent); border-color: var(--agent); color: #FFFFFF; }
+.controls label { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 14px; }
+.controls .spacer { flex: 1 1 auto; }
+.hint { color: var(--muted); font-size: 13px; }
+.note { color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 75ch; margin: 0; }
+
+.t-title { font: 700 40px var(--font-head); fill: var(--ink); }
+.t-sub { font: 400 19px var(--font-text); fill: var(--muted); }
+.t-kicker { font: 600 12px var(--font-text); letter-spacing: .12em; fill: #FFFFFF; fill-opacity: .85; }
+.t-name { font: 600 23px var(--font-head); fill: #FFFFFF; }
+.t-row { font: 500 16px var(--font-text); fill: #FFFFFF; }
+.t-label { font: 600 18px var(--font-head); fill: var(--ink); }
+.t-small { font: 400 14px var(--font-text); fill: var(--muted); }
+.t-badge { font: 700 15px var(--font-head); fill: #FFFFFF; }
+.t-tag { font: 600 15px var(--font-text); fill: var(--ink); }
+.t-caption { font: 600 36px var(--font-head); fill: var(--ink); }
+.t-pill { font: 600 15px var(--font-head); fill: var(--agent-deep); letter-spacing: .04em; }
+.t-glyph { font: 800 24px var(--font-text); }
+.edge { stroke: var(--line); stroke-width: 3; fill: none; }
+.tool-edge { stroke: var(--space); stroke-width: 2.5; stroke-dasharray: 3 7; stroke-linecap: round; fill: none; opacity: .55; }
+.ghost { fill: #FFFFFF; stroke: var(--agent-soft); stroke-width: 2; stroke-dasharray: 7 6; }
+.tagbox { fill: #FFFFFF; stroke-width: 2; }
+
+.record body { padding: 0; background: var(--bg); }
+.record .wrap { max-width: none; display: block; }
+.record .controls, .record .note { display: none; }
+.record .stage { position: fixed; inset: 0; border: 0; border-radius: 0; aspect-ratio: auto; height: 100vh; }
+</style>
+
+<div class="wrap">
+  <div class="stage" id="stage">
+    <svg id="flow" viewBox="0 0 1600 900" role="img" aria-labelledby="flowTitle flowDesc" preserveAspectRatio="xMidYMid meet">
+      <title id="flowTitle">How AEGIS-EU agents turn alerts into rescues</title>
+      <desc id="flowDesc">Animated diagram. Phase 1: one simulated alert is verified by an AI agent with Copernicus satellite data, approved by an operator, routed by a supervisor agent to the flood expert agent, which plans a rescue with Galileo and Kinéis data, approved again, and a rescue team is dispatched. Phase 2: during a surge the verification and flood agents scale out into more copies, then scale back down.</desc>
+      <defs>
+        <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#1B2240" flood-opacity=".16"/></filter>
+        <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#CFD5E3"/></marker>
+      </defs>
+    </svg>
+  </div>
+  <div class="controls" role="group" aria-label="Animation controls">
+    <button id="play" type="button">Pause</button>
+    <button id="restart" type="button">Restart</button>
+    <button id="ph1" type="button" aria-pressed="true">1 · One alert</button>
+    <button id="ph2" type="button" aria-pressed="false">2 · Surge</button>
+    <button id="prev" type="button" aria-label="Previous step">◀ Step</button>
+    <button id="next" type="button" aria-label="Next step">Step ▶</button>
+    <label for="speed">Speed
+      <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    </label>
+    <button id="fs" type="button">Full screen</button>
+    <span class="spacer"></span>
+    <span class="hint">Space: play/pause · ← →: step · 1 / 2: phase</span>
+  </div>
+  <p class="note">All alerts and load are simulated. Agents orchestrate and explain; deterministic tools compute every verdict, score and route, and an operator approves at both gates. Phase 2 shows the production scaling design: the hackathon demo runs on one server and verifies up to 6 alerts in parallel.</p>
+</div>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('flow');
+  const el = (tag, attrs, parent, text) => {
+    const e = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const layer = () => el('g', {}, svg);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ease = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+  const lerp = (a, b, u) => { u = ease(u); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+  const fadeWin = (t, a, b, f = 0.35) => (t < a || t >= b ? 0 : Math.min(1, (t - a) / f, (b - t) / f));
+
+  // ------------------------------------------------------------ layout
+  const END = 45, PH2 = 19, ROW = 430;
+  const CARD_W = 170, CARD_H = 120;
+  const ALERTS = { x: 60, y: 318, w: 214, h: 224 };
+  const VERIFY = 430, G1 = 620, SUP = 810, FLOOD = 1030, G2 = 1225, DISP = 1420;
+  const MAXV = 10, MAXF = 3, STACK = 9;
+
+  // ------------------------------------------------------------ story
+  const CH = [
+    { t: 0, p: 1, text: 'Alerts arrive from many channels' },
+    { t: 2.0, p: 1, text: 'AI verifies each alert with satellite data' },
+    { t: 5.0, p: 1, text: 'The operator approves the verified alert' },
+    { t: 7.2, p: 1, text: 'The supervisor picks the right expert agent' },
+    { t: 9.6, p: 1, text: 'The flood agent plans a safe rescue route' },
+    { t: 12.6, p: 1, text: 'The operator approves the rescue plan' },
+    { t: 14.4, p: 1, text: 'The rescue team is dispatched' },
+    { t: 19, p: 2, text: 'Surge: hundreds of alerts per minute' },
+    { t: 23.5, p: 2, text: 'More alerts, so more AI agents start' },
+    { t: 30, p: 2, text: 'Every alert still passes a human decision' },
+    { t: 36.5, p: 2, text: 'Surge over: agents scale back down' },
+  ];
+
+  // ------------------------------------------------------------ deterministic simulation
+  function mulberry32(a) {
+    return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function lambda(t) {
+    if (t < PH2) return 0;
+    if (t < 21) return 0.8;
+    if (t < 24) return 0.8 + (t - 21) / 3 * 3.2;
+    if (t < 32) return 4;
+    if (t < 35) return 4 - (t - 32) / 3 * 3.6;
+    if (t < 37) return 0.4;
+    return 0;
+  }
+  const J1 = { verdict: 'ok', spawnT: 0.8, enqT: 1.6, assignT: 1.6, slot: 0, vStart: 2.0, vEnd: 5.0,
+    g1A: 6.0, g1L: 7.2, supA: 8.0, supL: 8.8, fA: 9.6, fStart: 9.6, fEnd: 12.6, replica: 0,
+    g2A: 13.4, g2L: 14.4, dA: 15.4, end: 18.4 };
+
+  function simulate() {
+    const rng = mulberry32(20261128);
+    const jobs = [J1];
+    const nodes = [{ slot: 0, born: -10, ready: -10, die: Infinity, busyUntil: J1.vEnd }];
+    const reps = [{ slot: 0, born: -10, ready: -10, die: Infinity, busyUntil: J1.fEnd }];
+    const DT = 0.05;
+    const scale = (pool, max, want, t, st) => {
+      const live = pool.filter((n) => n.die === Infinity);
+      if (want > live.length && t >= st.up) {
+        const used = new Set(pool.filter((n) => n.die === Infinity || t < n.die + 0.7).map((n) => n.slot));
+        let s = 0; while (used.has(s)) s++;
+        if (s < max) { pool.push({ slot: s, born: t, ready: t + 0.5, die: Infinity, busyUntil: 0 }); st.up = t + 0.3; }
+        st.low = null;
+      } else if (want < live.length) {
+        if (st.low == null) st.low = t;
+        if (t - st.low >= 1.2 && t - st.down >= 0.3) {
+          const idle = live.filter((n) => n.slot !== 0 && n.busyUntil <= t && n.ready <= t).sort((a, b) => b.slot - a.slot)[0];
+          if (idle) { idle.die = t; st.down = t; }
+        }
+      } else st.low = null;
+    };
+    const nst = { up: PH2, low: null, down: -1 }, rst = { up: PH2, low: null, down: -1 };
+    for (let k = 0, t = PH2; t < END; k++, t = PH2 + k * DT) {
+      if (rng() < lambda(t) * DT) {
+        jobs.push({ verdict: rng() < 0.82 ? 'ok' : 'bad', spawnT: t, enqT: t + 0.8, svc: 2.0 + rng() * 0.5 });
+      }
+      for (const n of [...nodes].sort((a, b) => a.slot - b.slot)) {
+        if (n.die !== Infinity || n.ready > t || n.busyUntil > t) continue;
+        const j = jobs.find((x) => x.assignT == null && x.enqT <= t);
+        if (!j) break;
+        j.assignT = t; j.slot = n.slot; j.vStart = t + 0.35; j.vEnd = j.vStart + j.svc; n.busyUntil = j.vEnd;
+        j.g1A = j.vEnd + 0.6; j.g1L = j.g1A + 0.3;
+        if (j.verdict === 'bad') j.end = j.g1L + 0.5;
+        else { j.supA = j.g1L + 0.55; j.supL = j.supA + 0.25; j.fA = j.supL + 0.55; }
+      }
+      for (const r of [...reps].sort((a, b) => a.slot - b.slot)) {
+        if (r.die !== Infinity || r.ready > t || r.busyUntil > t) continue;
+        const j = jobs.find((x) => x.fA != null && x.fA <= t && x.fStart == null);
+        if (!j) break;
+        j.fStart = t; j.fEnd = t + 1.0; j.replica = r.slot; r.busyUntil = j.fEnd;
+        j.g2A = j.fEnd + 0.6; j.g2L = j.g2A + 0.3; j.dA = j.g2L + 0.6; j.end = j.dA + 0.5;
+      }
+      const waiting = jobs.filter((x) => x.assignT == null && x.spawnT <= t).length;
+      const busy = nodes.filter((n) => n.die === Infinity && n.busyUntil > t).length;
+      scale(nodes, MAXV, clamp(waiting + busy, 1, MAXV), t, nst);
+      const fWaiting = jobs.filter((x) => x.fA != null && x.fA <= t + 0.5 && x.fStart == null).length;
+      const fBusy = reps.filter((n) => n.die === Infinity && n.busyUntil > t).length;
+      scale(reps, MAXF, clamp(fWaiting + fBusy, 1, MAXF), t, rst);
+    }
+    return { jobs, nodes, reps };
+  }
+  const SIM = simulate();
+  const JOBS = SIM.jobs;
+  const A = (v) => (v == null ? Infinity : v);
+  const aliveAt = (pool, t) => pool.filter((n) => n.born <= t && t < n.die).length;
+
+  const PULSES = [];
+  for (const j of JOBS) {
+    const nv = j === J1 ? 3 : 2;
+    if (j.vStart != null) { const sp = (j.vEnd - j.vStart) / nv; for (let i = 0; i < nv; i++) PULSES.push({ k: 'v', t0: j.vStart + i * sp, dur: Math.min(0.9, sp) }); }
+    if (j.fStart != null) { const sp = (j.fEnd - j.fStart) / nv; for (let i = 0; i < nv; i++) PULSES.push({ k: 'f', t0: j.fStart + i * sp, dur: Math.min(0.9, sp) }); }
+  }
+
+  // ------------------------------------------------------------ static drawing
+  const gEdge = layer(), gCards = layer(), gPulse = layer(), gPkt = layer(), gTop = layer();
+
+  // header
+  el('text', { x: 60, y: 82, class: 't-title' }, gCards, 'How AEGIS-EU agents turn alerts into rescues');
+  el('text', { x: 60, y: 118, class: 't-sub' }, gCards, 'AI agents explain and coordinate · tools compute every result · a human approves every step');
+  el('rect', { x: 1330, y: 52, width: 210, height: 40, rx: 20, fill: '#EFEBFF' }, gCards);
+  const phasePill = el('text', { x: 1435, y: 78, class: 't-pill', 'text-anchor': 'middle' }, gCards, 'PHASE 1 · ONE ALERT');
+
+  // main edges (behind cards)
+  const arrow = (x1, x2) => el('line', { x1, y1: ROW, x2, y2: ROW, class: 'edge', 'marker-end': 'url(#arrow)' }, gEdge);
+  arrow(ALERTS.x + ALERTS.w + 6, VERIFY - CARD_W / 2 - 10);
+  arrow(VERIFY + CARD_W / 2 + 6, G1 - 54);
+  arrow(G1 + 52, SUP - CARD_W / 2 - 10);
+  arrow(SUP + CARD_W / 2 + 6, FLOOD - CARD_W / 2 - 10);
+  arrow(FLOOD + CARD_W / 2 + 6, G2 - 54);
+  arrow(G2 + 52, DISP - 95 - 10);
+
+  // alerts card
+  el('rect', { x: ALERTS.x, y: ALERTS.y, width: ALERTS.w, height: ALERTS.h, rx: 22, fill: 'var(--alert)', filter: 'url(#shadow)' }, gCards);
+  el('text', { x: ALERTS.x + 22, y: ALERTS.y + 36, class: 't-kicker' }, gCards, 'INCOMING ALERTS');
+  ['112 emergency calls', 'Citizen app', 'Authorities', 'Sensors & IoT', 'Social media'].forEach((r, i) => {
+    const y = ALERTS.y + 74 + i * 31;
+    el('circle', { cx: ALERTS.x + 28, cy: y - 5, r: 4, fill: '#FFFFFF' }, gCards);
+    el('text', { x: ALERTS.x + 42, y, class: 't-row' }, gCards, r);
+  });
+  const rateTxt = el('text', { x: ALERTS.x + ALERTS.w / 2, y: ALERTS.y + ALERTS.h + 36, class: 't-label', 'text-anchor': 'middle', opacity: 0, style: 'fill:var(--alert)' }, gCards, '');
+
+  // agent card with stacked copies
+  function agentCard(cx, color, kicker, name, maxCopies) {
+    const g = el('g', {}, gCards);
+    const copies = [];
+    for (let s = maxCopies - 1; s >= 1; s--) {
+      const c = el('rect', { x: cx - CARD_W / 2, y: ROW - CARD_H / 2 - s * STACK, width: CARD_W, height: CARD_H, rx: 20, fill: color, stroke: '#FFFFFF', 'stroke-width': 2, opacity: 0 }, g);
+      copies[s] = c;
+    }
+    const glow = el('rect', { x: cx - CARD_W / 2, y: ROW - CARD_H / 2, width: CARD_W, height: CARD_H, rx: 20, fill: color, filter: 'url(#glow)', opacity: 0 }, g);
+    el('rect', { x: cx - CARD_W / 2, y: ROW - CARD_H / 2, width: CARD_W, height: CARD_H, rx: 20, fill: color, filter: 'url(#shadow)' }, g);
+    el('text', { x: cx, y: ROW - 12, class: 't-kicker', 'text-anchor': 'middle' }, g, kicker);
+    el('text', { x: cx, y: ROW + 22, class: 't-name', 'text-anchor': 'middle' }, g, name);
+    let badge = null;
+    if (maxCopies > 1) {
+      const bg = el('g', {}, gTop);
+      el('circle', { cx: cx + CARD_W / 2 - 4, cy: ROW - CARD_H / 2 + 4, r: 20, fill: 'var(--agent-deep)', stroke: '#FFFFFF', 'stroke-width': 3 }, bg);
+      const bt = el('text', { x: cx + CARD_W / 2 - 4, y: ROW - CARD_H / 2 + 9.5, class: 't-badge', 'text-anchor': 'middle' }, bg, '×1');
+      badge = { g: bg, text: bt, cx };
+    }
+    return { copies, glow, badge };
+  }
+  const vCard = agentCard(VERIFY, 'var(--agent)', 'AI AGENT', 'Verification', MAXV);
+  const sCard = agentCard(SUP, 'var(--agent-deep)', 'AI AGENT', 'Supervisor', 1);
+  const fCard = agentCard(FLOOD, 'var(--agent)', 'AI SUB-AGENT', 'Flood expert', MAXF);
+
+  // human gates
+  function gate(cx, sub) {
+    const ring = el('circle', { cx, cy: ROW, r: 58, fill: 'none', 'stroke-width': 5, opacity: 0 }, gCards);
+    el('circle', { cx, cy: ROW, r: 48, fill: 'var(--human)', filter: 'url(#shadow)' }, gCards);
+    el('circle', { cx, cy: ROW - 11, r: 10, fill: 'none', stroke: 'var(--human-ink)', 'stroke-width': 3 }, gCards);
+    el('path', { d: `M ${cx - 18} ${ROW + 22} q 18 -24 36 0`, fill: 'none', stroke: 'var(--human-ink)', 'stroke-width': 3, 'stroke-linecap': 'round' }, gCards);
+    el('text', { x: cx, y: ROW + 86, class: 't-label', 'text-anchor': 'middle' }, gCards, 'Operator');
+    el('text', { x: cx, y: ROW + 108, class: 't-small', 'text-anchor': 'middle' }, gCards, sub);
+    const glyph = el('text', { x: cx + 40, y: ROW - 38, class: 't-glyph', 'text-anchor': 'middle', opacity: 0 }, gTop, '✓');
+    return { ring, glyph };
+  }
+  const gate1 = gate(G1, 'approves the alert');
+  const gate2 = gate(G2, 'approves the plan');
+
+  // dispatch card
+  const dGlow = el('rect', { x: DISP - 95, y: ROW - CARD_H / 2, width: 190, height: CARD_H, rx: 20, fill: 'var(--go)', filter: 'url(#glow)', opacity: 0 }, gCards);
+  el('rect', { x: DISP - 95, y: ROW - CARD_H / 2, width: 190, height: CARD_H, rx: 20, fill: 'var(--go)', filter: 'url(#shadow)' }, gCards);
+  el('text', { x: DISP, y: ROW - 12, class: 't-kicker', 'text-anchor': 'middle' }, gCards, 'RESPONSE');
+  el('text', { x: DISP, y: ROW + 22, class: 't-name', 'text-anchor': 'middle' }, gCards, 'Rescue team');
+
+  // space-data pills
+  function toolPill(cx, w, title, sub) {
+    const cy = 212;
+    el('line', { x1: cx, y1: cy + 34, x2: cx, y2: ROW - CARD_H / 2 - 4, class: 'tool-edge' }, gEdge);
+    const glow = el('rect', { x: cx - w / 2, y: cy - 32, width: w, height: 64, rx: 32, fill: 'var(--space)', filter: 'url(#glow)', opacity: 0 }, gCards);
+    el('rect', { x: cx - w / 2, y: cy - 32, width: w, height: 64, rx: 32, fill: 'var(--space)', filter: 'url(#shadow)' }, gCards);
+    el('text', { x: cx + 12, y: 300, class: 't-small', style: 'fill:var(--space);font-weight:600' }, gEdge, 'tool calls');
+    el('text', { x: cx, y: cy - 6, class: 't-kicker', 'text-anchor': 'middle' }, gCards, 'AGENT TOOLS · SPACE DATA');
+    el('text', { x: cx, y: cy + 18, class: 't-row', 'text-anchor': 'middle', style: 'font-weight:600' }, gCards, `${title} · ${sub}`);
+    return { glow, x: cx, y0: cy + 34, y1: ROW - CARD_H / 2 - 6 - 0 };
+  }
+  const vTool = toolPill(VERIFY, 360, 'Copernicus', 'radar, elevation, flood maps');
+  const fTool = toolPill(FLOOD, 360, 'Galileo · Kinéis', 'warning, trusted position');
+
+  // future specialists
+  const BLK = { x: 700, y: 326, w: 440, h: 364 };
+  const blkRect = el('rect', { x: BLK.x, y: BLK.y, width: BLK.w, height: BLK.h, rx: 26, fill: '#F4F1FF', stroke: 'var(--agent-soft)', 'stroke-width': 2 });
+  gEdge.insertBefore(blkRect, gEdge.firstChild);
+  el('text', { x: BLK.x + 24, y: BLK.y + BLK.h - 20, class: 't-small', style: 'fill:var(--agent-deep);font-weight:600;letter-spacing:.08em' }, gEdge, 'SUPERVISOR + SPECIALIST SUB-AGENTS');
+  el('text', { x: SUP, y: ROW + CARD_H / 2 + 34, class: 't-small', 'text-anchor': 'middle' }, gEdge, 'routes each incident');
+  el('text', { x: SUP, y: ROW + CARD_H / 2 + 54, class: 't-small', 'text-anchor': 'middle' }, gEdge, 'to the right expert');
+  [['Fire expert', 518], ['Earthquake expert', 580]].forEach(([name, y]) => {
+    el('path', { d: `M ${SUP + CARD_W / 2} ${ROW + 30} C ${SUP + CARD_W / 2 + 30} ${ROW + 30}, ${FLOOD - CARD_W / 2 - 30} ${y + 25}, ${FLOOD - CARD_W / 2} ${y + 25}`, fill: 'none', stroke: 'var(--agent-soft)', 'stroke-width': 2.5, 'stroke-dasharray': '6 6' }, gEdge);
+    const g = el('g', { opacity: 0.55 }, gCards);
+    el('rect', { x: FLOOD - CARD_W / 2, y, width: CARD_W, height: 50, rx: 14, class: 'ghost' }, g);
+    el('text', { x: FLOOD - CARD_W / 2 + 16, y: y + 21, style: 'font:600 11px var(--font-text);letter-spacing:.1em;fill:var(--agent-deep)' }, g, 'COMING SOON');
+    el('text', { x: FLOOD - CARD_W / 2 + 16, y: y + 40, style: 'font:600 15px var(--font-head);fill:var(--agent-deep)' }, g, name);
+  });
+
+  // phase-1 tags
+  function tag(x, y, text, color) {
+    const g = el('g', { opacity: 0 }, gTop);
+    const w = text.length * 8.6 + 30;
+    el('rect', { x: x - w / 2, y: y - 18, width: w, height: 36, rx: 18, class: 'tagbox', stroke: color }, g);
+    el('text', { x, y: y + 5, class: 't-tag', 'text-anchor': 'middle' }, g, text);
+    return g;
+  }
+  const tVerdict = tag(G1, 330, 'Corroborated · credibility 0.61', 'var(--go)');
+  const tRoute = tag(G2, 330, 'Safe route found', 'var(--space)');
+  const tEta = tag(DISP, 550, 'ETA 14.7 min', 'var(--go)');
+
+  // caption, step dots, progress, footnote
+  const caption = el('text', { x: 800, y: 760, class: 't-caption', 'text-anchor': 'middle' }, gCards, '');
+  const dots = CH.map((c, i) => {
+    const x = 800 + (i - (CH.length - 1) / 2) * 26 + (c.p === 2 ? 14 : -14);
+    return el('circle', { cx: x, cy: 802, r: 6, fill: '#DDE2EE' }, gCards);
+  });
+  el('rect', { x: 60, y: 836, width: 1480, height: 5, rx: 2.5, fill: '#E6EAF3' }, gCards);
+  const prog = el('rect', { x: 60, y: 836, width: 0, height: 5, rx: 2.5, fill: 'var(--agent)' }, gCards);
+  el('text', { x: 60, y: 874, class: 't-small' }, gCards, 'Simulated alerts · synthetic data');
+  const foot = el('text', { x: 1540, y: 874, class: 't-small', 'text-anchor': 'end' }, gCards, '');
+
+  // moving element pools
+  const PKT = Array.from({ length: 120 }, () => {
+    const g = el('g', { opacity: 0 }, gPkt);
+    el('circle', { r: 11, fill: '#FFFFFF' }, g);
+    const core = el('circle', { r: 8 }, g);
+    return { g, core };
+  });
+  const PUL = Array.from({ length: 60 }, () => el('circle', { r: 5, fill: 'var(--space)', opacity: 0 }, gPulse));
+
+  // ------------------------------------------------------------ render(t)
+  const COLOR = { packet: 'var(--packet)', ok: 'var(--go)', bad: 'var(--stop)' };
+  const SRC_OUT = [ALERTS.x + ALERTS.w, ROW];
+  const WAIT = (k) => { const n = Math.min(k, 12); const side = n % 2 ? -1 : 1; return [306, ROW + side * Math.ceil(n / 2) * 14]; };
+  const V_IN = [VERIFY - CARD_W / 2, ROW], V_OUT = [VERIFY + CARD_W / 2, ROW];
+  const G1P = [G1, ROW], SUP_IN = [SUP - CARD_W / 2, ROW], SUP_OUT = [SUP + CARD_W / 2, ROW], F_IN = [FLOOD - CARD_W / 2, ROW], F_OUT = [FLOOD + CARD_W / 2, ROW];
+  const FWAIT = (k) => { const n = Math.min(k, 6); const side = n % 2 ? -1 : 1; return [922, ROW + side * Math.ceil(n / 2) * 14]; };
+  const G2P = [G2, ROW], D_IN = [DISP - 95, ROW];
+  let lastCap = -1;
+
+  function stackRender(card, pool, max, t) {
+    let alive = 0;
+    for (let s = 1; s < max; s++) {
+      let life = null;
+      for (const L of pool) if (L.slot === s && L.born <= t && t < L.die + 0.5) life = L;
+      const c = card.copies[s];
+      if (!life) { c.setAttribute('opacity', 0); continue; }
+      const k = t < life.die ? Math.min(1, (t - life.born) / 0.5) : Math.max(0, 1 - (t - life.die) / 0.5);
+      c.setAttribute('opacity', (k * (1 - s * 0.05)).toFixed(3));
+    }
+    for (const L of pool) if (L.born <= t && t < L.die) alive++;
+    if (card.badge) {
+      card.badge.text.textContent = `×${Math.max(1, alive)}`;
+      const top = Math.max(0, ...pool.filter((L) => L.born <= t && t < L.die + 0.25).map((L) => L.slot));
+      card.badge.g.setAttribute('transform', `translate(0 ${-top * STACK})`);
+    }
+    return alive;
+  }
+
+  function render(t) {
+    const ph2 = t >= PH2;
+    phasePill.textContent = ph2 ? 'PHASE 2 · SURGE' : 'PHASE 1 · ONE ALERT';
+    rateTxt.textContent = `${Math.round(lambda(t) * 60)} alerts / min`;
+    rateTxt.setAttribute('opacity', ph2 && lambda(t) > 0 ? Math.min(1, (t - PH2) / 0.6) : 0);
+    foot.textContent = ph2 ? 'Simulated load · production scaling design (demo verifies up to 6 alerts in parallel)' : '';
+
+    let qn = 0, fn = 0;
+    for (const j of JOBS) {
+      if (j.enqT <= t && t < A(j.assignT)) j._qr = qn++;
+      if (j.fA != null && j.fA <= t && t < A(j.fStart)) j._fr = fn++;
+    }
+
+    let pi = 0, vBusy = false, fBusy = false, supBusy = false, dHot = false, g1Job = null, g2Job = null;
+    for (const j of JOBS) {
+      if (j.assignT != null && j.assignT <= t && t < j.vEnd) vBusy = true;
+      if (j.fStart != null && j.fStart <= t && t < j.fEnd) fBusy = true;
+      if (t < j.spawnT || t >= A(j.end)) continue;
+      let p, c = 'packet', hide = false, burst = 0;
+      if (t < j.enqT) p = lerp(SRC_OUT, j === J1 ? V_IN : WAIT(qn), (t - j.spawnT) / (j.enqT - j.spawnT));
+      else if (t < A(j.assignT)) p = WAIT(j._qr);
+      else if (t < j.vStart) { if (j === J1) hide = true; else p = lerp(WAIT(0), V_IN, (t - j.assignT) / Math.max(0.01, j.vStart - j.assignT)); }
+      else if (t < j.vEnd) { hide = true; }
+      else {
+        c = j.verdict;
+        if (t < j.g1A) p = lerp(V_OUT, G1P, (t - j.vEnd) / (j.g1A - j.vEnd));
+        else if (t < j.g1L) { p = G1P; g1Job = j; }
+        else if (j.verdict === 'bad') { p = G1P; burst = (t - j.g1L) / (j.end - j.g1L); }
+        else if (t < j.supA) p = lerp(G1P, SUP_IN, (t - j.g1L) / (j.supA - j.g1L));
+        else if (t < j.supL) { hide = true; supBusy = true; }
+        else if (t < j.fA) p = lerp(SUP_OUT, F_IN, (t - j.supL) / (j.fA - j.supL));
+        else if (t < A(j.fStart)) p = FWAIT(j._fr);
+        else if (t < j.fEnd) hide = true;
+        else if (t < j.g2A) p = lerp(F_OUT, G2P, (t - j.fEnd) / (j.g2A - j.fEnd));
+        else if (t < j.g2L) { p = G2P; g2Job = j; }
+        else if (t < j.dA) p = lerp(G2P, D_IN, (t - j.g2L) / (j.dA - j.g2L));
+        else { p = D_IN; dHot = true; }
+      }
+      if (hide || pi >= PKT.length) continue;
+      const e = PKT[pi++];
+      let op = Math.min(1, (t - j.spawnT) / 0.3, (A(j.end) - t) / 0.4);
+      let r = 8;
+      if (burst) { r = 8 + burst * 14; op = Math.max(0, 1 - burst); }
+      e.g.setAttribute('opacity', op.toFixed(3));
+      e.g.setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`);
+      e.core.setAttribute('r', r.toFixed(1));
+      e.core.style.fill = COLOR[c];
+    }
+    for (; pi < PKT.length; pi++) PKT[pi].g.setAttribute('opacity', 0);
+
+    stackRender(vCard, SIM.nodes, MAXV, t);
+    stackRender(fCard, SIM.reps, MAXF, t);
+    vCard.glow.setAttribute('opacity', vBusy ? 0.55 : 0);
+    fCard.glow.setAttribute('opacity', fBusy ? 0.55 : 0);
+    sCard.glow.setAttribute('opacity', supBusy ? 0.55 : 0);
+    dGlow.setAttribute('opacity', dHot ? 0.5 : 0);
+
+    const setGate = (gt, j) => {
+      if (!j) { gt.ring.setAttribute('opacity', 0); gt.glyph.setAttribute('opacity', 0); return; }
+      const col = COLOR[j.verdict];
+      gt.ring.setAttribute('stroke', col); gt.ring.setAttribute('opacity', 0.9);
+      gt.glyph.textContent = j.verdict === 'bad' ? '✕' : '✓'; gt.glyph.style.fill = col; gt.glyph.setAttribute('opacity', 1);
+    };
+    setGate(gate1, g1Job); setGate(gate2, g2Job);
+
+    // satellite-data pulses flowing down into the agents
+    let ui = 0, vHot = 0, fHot = 0;
+    for (const p of PULSES) {
+      if (t < p.t0 || t >= p.t0 + p.dur) continue;
+      const f = (t - p.t0) / p.dur;
+      const tool = p.k === 'v' ? vTool : fTool;
+      if (p.k === 'v') vHot++; else fHot++;
+      if (ui < PUL.length) {
+        const c = PUL[ui++];
+        c.setAttribute('cx', tool.x); c.setAttribute('cy', (tool.y0 + (tool.y1 - tool.y0) * f).toFixed(1));
+        c.setAttribute('opacity', Math.min(1, (1 - f) * 4).toFixed(2));
+      }
+    }
+    for (; ui < PUL.length; ui++) PUL[ui].setAttribute('opacity', 0);
+    vTool.glow.setAttribute('opacity', vHot ? 0.45 : 0);
+    fTool.glow.setAttribute('opacity', fHot ? 0.45 : 0);
+
+    tVerdict.setAttribute('opacity', fadeWin(t, 5.0, 7.4).toFixed(3));
+    tRoute.setAttribute('opacity', fadeWin(t, 11.4, 13.4).toFixed(3));
+    tEta.setAttribute('opacity', fadeWin(t, 15.4, 18.6).toFixed(3));
+
+    let ci = 0; for (let i = 0; i < CH.length; i++) if (t >= CH[i].t) ci = i;
+    if (ci !== lastCap) {
+      caption.textContent = CH[ci].text;
+      dots.forEach((d, i) => d.setAttribute('fill', i === ci ? 'var(--agent)' : (i < ci ? '#B9A9FF' : '#DDE2EE')));
+      document.getElementById('ph1').setAttribute('aria-pressed', String(CH[ci].p === 1));
+      document.getElementById('ph2').setAttribute('aria-pressed', String(CH[ci].p === 2));
+      lastCap = ci;
+    }
+    const capOp = Math.min(1, (t - CH[ci].t) / 0.35);
+    caption.setAttribute('opacity', capOp.toFixed(3));
+    prog.setAttribute('width', (1480 * clamp(t / END, 0, 1)).toFixed(1));
+  }
+
+  // ------------------------------------------------------------ playback
+  const record = location.hash === '#record';
+  if (record) document.documentElement.classList.add('record');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t = reduced ? 16 : 0, playing = !record && !reduced, speed = 1, last = null;
+  const playBtn = document.getElementById('play');
+  const syncPlay = () => { playBtn.textContent = playing ? 'Pause' : 'Play'; };
+  syncPlay();
+  function loop(ts) {
+    if (last != null && playing) { t += (ts - last) / 1000 * speed; if (t >= END) t -= END; }
+    last = ts; render(t); requestAnimationFrame(loop);
+  }
+  render(t);
+  if (!record) requestAnimationFrame(loop);
+
+  const jump = (v) => { t = clamp(v, 0, END - 0.01); render(t); };
+  const nextStep = () => { const c = CH.find((x) => x.t > t + 0.05); jump(c ? c.t : 0); };
+  const prevStep = () => { let c = 0; for (const x of CH) if (x.t < t - 0.6) c = x.t; jump(c); };
+  playBtn.addEventListener('click', () => { playing = !playing; syncPlay(); });
+  document.getElementById('restart').addEventListener('click', () => { jump(0); playing = true; syncPlay(); });
+  document.getElementById('ph1').addEventListener('click', () => jump(0));
+  document.getElementById('ph2').addEventListener('click', () => jump(PH2));
+  document.getElementById('next').addEventListener('click', nextStep);
+  document.getElementById('prev').addEventListener('click', prevStep);
+  document.getElementById('speed').addEventListener('change', (e) => { speed = Number(e.target.value) || 1; });
+  document.getElementById('fs').addEventListener('click', () => {
+    const st = document.getElementById('stage');
+    if (st.requestFullscreen) st.requestFullscreen().catch(() => {});
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('select')) return;
+    if (e.key === ' ') { e.preventDefault(); playing = !playing; syncPlay(); }
+    else if (e.key === 'ArrowRight') nextStep();
+    else if (e.key === 'ArrowLeft') prevStep();
+    else if (e.key === '1') jump(0);
+    else if (e.key === '2') jump(PH2);
+  });
+
+  window.__seek = (v) => { t = v; render(t); };
+  window.__duration = END;
+  window.__stats = () => ({ jobs: JOBS.length, maxAgents: Math.max(...SIM.nodes.map((n) => n.slot)) + 1, maxReps: SIM.reps.length,
+    agentsAt: [20, 24, 28, 32, 35, 37, 39, 41, 43].map((x) => [x, aliveAt(SIM.nodes, x), aliveAt(SIM.reps, x)]),
+    lastEnd: Math.max(...JOBS.map((j) => (j.end == null ? Infinity : j.end))) });
+})();
+</script>

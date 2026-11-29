@@ -27,6 +27,10 @@ NO_SAFE_ROUTE_REASON: str = "No safe road route — boat unit needed"
 NO_ELIGIBLE_UNIT_REASON: str = "No available OSNMA-authenticated road responder"
 
 
+class InvalidUnitError(ValueError):
+    """Raised when an explicitly requested responder unit_id is unavailable or ineligible."""
+
+
 @dataclass(frozen=True)
 class RoutingState:
     """Read-only routing inputs passed into plan_dispatch (no file I/O, no graph copy)."""
@@ -109,10 +113,31 @@ def _nearest_authenticated_boat(
     return SuggestedBoatUnit(unit_id=best[1], straight_line_m=round(best[0], 1))
 
 
-def plan_dispatch(person_id: str, state: RoutingState) -> DispatchResponse:
+def plan_dispatch(
+    person_id: str,
+    state: RoutingState,
+    unit_id: str | None = None,
+) -> DispatchResponse:
     """Plan red (full graph) and green (safe graph) rescue routes for person_id."""
     p_static = state.person_static[person_id]
     p_node = p_static.node_id
+
+    if unit_id is not None:
+        matched = next((r for r in state.responders if r.unit_id == unit_id), None)
+        if matched is None:
+            raise InvalidUnitError(f"Unknown responder unit '{unit_id}'.")
+        if matched.type not in ELIGIBLE_ROAD_TYPES:
+            raise InvalidUnitError(
+                f"Unit '{unit_id}' ({matched.type}) is not an eligible road responder."
+            )
+        if matched.osnma_status != "AUTHENTICATED":
+            raise InvalidUnitError(
+                f"Unit '{unit_id}' is not OSNMA-authenticated (status: {matched.osnma_status})."
+            )
+        if matched.status != "AVAILABLE":
+            raise InvalidUnitError(
+                f"Unit '{unit_id}' is not AVAILABLE (current status: {matched.status})."
+            )
 
     avail_road = [
         r
@@ -149,13 +174,20 @@ def plan_dispatch(person_id: str, state: RoutingState) -> DispatchResponse:
     )
 
     best_safe_resp: tuple[float, str, Responder] | None = None
-    for r in eligible_auth:
-        r_node = state.responder_static[r.unit_id].node_id
-        d_safe = safe_dist_to_person.get(r_node)
-        if d_safe is not None:
-            cand = (float(d_safe), r.unit_id, r)
-            if best_safe_resp is None or cand[:2] < best_safe_resp[:2]:
-                best_safe_resp = cand
+    if unit_id is not None:
+        explicit_resp = next(r for r in eligible_auth if r.unit_id == unit_id)
+        explicit_node = state.responder_static[unit_id].node_id
+        d_explicit = safe_dist_to_person.get(explicit_node)
+        if d_explicit is not None:
+            best_safe_resp = (float(d_explicit), unit_id, explicit_resp)
+    else:
+        for r in eligible_auth:
+            r_node = state.responder_static[r.unit_id].node_id
+            d_safe = safe_dist_to_person.get(r_node)
+            if d_safe is not None:
+                cand = (float(d_safe), r.unit_id, r)
+                if best_safe_resp is None or cand[:2] < best_safe_resp[:2]:
+                    best_safe_resp = cand
 
     # Forward Dijkstra on G_safe from p_node finds nearest reachable destination facility.
     safe_dist_from_person: dict[int, float] = dict(
@@ -168,6 +200,11 @@ def plan_dispatch(person_id: str, state: RoutingState) -> DispatchResponse:
             cand_f = (float(d_fac), fac.facility_id, fac)
             if best_fac is None or cand_f[:2] < best_fac[:2]:
                 best_fac = cand_f
+
+    if unit_id is not None and (best_safe_resp is None or best_fac is None):
+        raise InvalidUnitError(
+            f"Unit '{unit_id}' has no flood-safe road route to resident '{person_id}'."
+        )
 
     # Fallback when person is cut off from eligible responders or facilities on G_safe.
     if best_safe_resp is None or best_fac is None:

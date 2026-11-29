@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Set as AbstractSet
 from typing import Sequence
 
 from app.data import PersonRecord, PersonStatic
@@ -31,6 +32,7 @@ FACTOR_WEIGHTS: dict[FactorName, float] = {
     "vulnerability": 1.5,
     "silence": 1.0,
     "no_reply": 1.0,
+    "need_help": 1.0,
     "survivability_gap": 2.0,
 }
 
@@ -40,6 +42,7 @@ _FACTOR_ORDER: tuple[FactorName, ...] = (
     "survivability_gap",
     "hazard",
     "vulnerability",
+    "need_help",
     "no_reply",
     "silence",
 )
@@ -55,6 +58,8 @@ def sigmoid(x: float) -> float:
 def evaluate_person(
     person: PersonRecord,
     static: PersonStatic,
+    *,
+    signal_lost: bool = False,
 ) -> tuple[Person, TriageItem | None]:
     """Compute a resident's explainable priority score, triage status, and queue item."""
     hazard_val = static.hazard_factor
@@ -64,6 +69,7 @@ def evaluate_person(
     )
     silence_val = min(max(person.minutes_silent, 0) / 30.0, 1.0)
     no_reply_val = 1.0 if person.checkin_status == "NO_RESPONSE" else 0.0
+    need_help_val = 1.0 if person.checkin_status == "NEED_HELP" else 0.0
     surv_gap_val = 1.0 if static.t_evacuate_min > static.t_impact_min else 0.0
 
     raw_factors: dict[FactorName, float] = {
@@ -71,6 +77,7 @@ def evaluate_person(
         "vulnerability": vuln_val,
         "silence": silence_val,
         "no_reply": no_reply_val,
+        "need_help": need_help_val,
         "survivability_gap": surv_gap_val,
     }
 
@@ -114,6 +121,7 @@ def evaluate_person(
         checkin_status=person.checkin_status,
         checkin_channel=person.checkin_channel,
         minutes_silent=person.minutes_silent,
+        signal_lost=signal_lost,
         synthetic=person.synthetic,
         triage_status=status,
         in_zone=static.in_zone,
@@ -138,6 +146,7 @@ def evaluate_person(
         minutes_silent=person.minutes_silent,
         checkin_channel=person.checkin_channel,
         checkin_status=person.checkin_status,
+        signal_lost=signal_lost,
         lat=person.lat,
         lon=person.lon,
         hazard_evidence=static.hazard_evidence,
@@ -148,13 +157,18 @@ def evaluate_person(
 def run_triage(
     people: Sequence[PersonRecord],
     static_by_id: dict[str, PersonStatic],
+    signal_lost_ids: AbstractSet[str] = frozenset(),
 ) -> tuple[list[Person], list[TriageItem], Counts]:
     """Score all residents, build the sorted rescue queue, and compute summary counts."""
     scored_people: list[Person] = []
     queue: list[TriageItem] = []
 
     for p in people:
-        full_p, q_item = evaluate_person(p, static_by_id[p.person_id])
+        full_p, q_item = evaluate_person(
+            p,
+            static_by_id[p.person_id],
+            signal_lost=(p.person_id in signal_lost_ids),
+        )
         scored_people.append(full_p)
         if q_item is not None:
             queue.append(q_item)

@@ -7,13 +7,14 @@ import math
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import geopandas as gpd
 import networkx as nx
 import numpy as np
 import osmnx as ox
 import rasterio
+import rasterio.features as rf
 import rasterio.transform as rt
 import shapely
 from scipy import ndimage
@@ -33,6 +34,28 @@ from app.schemas import (
 METRIC_CRS = "EPSG:32636"
 WGS84_CRS = "EPSG:4326"
 NEAR_ZONE_M = 300.0
+
+AlertSourceType = Literal["official", "sensor", "citizen_app", "social_media"]
+AlertHazardType = Literal["flood", "fire"]
+
+
+@dataclass(frozen=True)
+class SimulatedAlert:
+    """Simulated incoming multi-source alert loaded from alerts.json."""
+
+    alert_id: str
+    source_type: AlertSourceType
+    hazard_type: AlertHazardType
+    text: str
+    lat: float
+    lon: float
+    radius_m: float
+    received_min_before_now: int
+    synthetic: bool
+    placement_rule: str
+    expected_verdict: str | None
+    utm_x: float
+    utm_y: float
 
 
 @dataclass(frozen=True)
@@ -109,6 +132,20 @@ class SectorData:
     graph: nx.MultiDiGraph
     safe_graph: nx.MultiDiGraph
     blocked_edges: frozenset[tuple[int, int, int]]
+    grid_transform: rasterio.Affine
+    t_impact_arr: np.ndarray
+    s1_before_db: np.ndarray
+    s1_after_db: np.ndarray
+    urban_mask: np.ndarray
+    dem_m: np.ndarray
+    spill_level_m: np.ndarray
+    reference_flood_mask: np.ndarray
+    both_union_wgs84: Any
+    radar_union_wgs84: Any
+    terrain_union_wgs84: Any
+    all_hazard_wgs84: Any
+    alerts: tuple[SimulatedAlert, ...]
+    alert_by_id: dict[str, SimulatedAlert]
     startup_load_ms: float
 
 
@@ -225,6 +262,115 @@ def load_sector_data(data_dir: Path) -> SectorData:
 
     if not (t_impact_arr >= 0.0).any():
         raise RuntimeError("No valid hazard pixels found in 't_impact.tif'")
+
+    # Load Phase 4b evidence rasters (s1_vv_db.tif, urban_mask.tif, dem_spill.tif) and alerts.json.
+    s1_vv_path = _require_file(data_dir, "s1_vv_db.tif")
+    try:
+        with rasterio.open(s1_vv_path) as src:
+            if src.count != 2 or src.dtypes[0] != "int16":
+                raise ValueError("expected 2 int16 bands")
+            if (src.height, src.width) != (height, width) or not np.allclose(
+                tuple(src.transform)[:6], tuple(t_transform)[:6], atol=1e-9
+            ):
+                raise ValueError("grid mismatch with t_impact.tif")
+            b1 = src.read(1)
+            b2 = src.read(2)
+            s1_before_db = np.where(b1 == -32768, np.nan, b1.astype(np.float32) / 100.0)
+            s1_after_db = np.where(b2 == -32768, np.nan, b2.astype(np.float32) / 100.0)
+    except Exception as exc:
+        raise RuntimeError(f"Invalid raster 's1_vv_db.tif': {exc}") from exc
+
+    urban_path = _require_file(data_dir, "urban_mask.tif")
+    try:
+        with rasterio.open(urban_path) as src:
+            if src.count != 1 or src.dtypes[0] != "uint8":
+                raise ValueError("expected 1 uint8 band")
+            if (src.height, src.width) != (height, width) or not np.allclose(
+                tuple(src.transform)[:6], tuple(t_transform)[:6], atol=1e-9
+            ):
+                raise ValueError("grid mismatch with t_impact.tif")
+            urban_mask = src.read(1)
+    except Exception as exc:
+        raise RuntimeError(f"Invalid raster 'urban_mask.tif': {exc}") from exc
+
+    dem_spill_path = _require_file(data_dir, "dem_spill.tif")
+    try:
+        with rasterio.open(dem_spill_path) as src:
+            if src.count != 2 or src.dtypes[0] != "int16":
+                raise ValueError("expected 2 int16 bands")
+            if (src.height, src.width) != (height, width) or not np.allclose(
+                tuple(src.transform)[:6], tuple(t_transform)[:6], atol=1e-9
+            ):
+                raise ValueError("grid mismatch with t_impact.tif")
+            d_raw = src.read(1)
+            sp_raw = src.read(2)
+            dem_m = np.where(d_raw == -32768, np.nan, d_raw.astype(np.float32) / 100.0)
+            spill_level_m = np.where(
+                sp_raw == -32768, np.nan, sp_raw.astype(np.float32) / 100.0
+            )
+    except Exception as exc:
+        raise RuntimeError(f"Invalid raster 'dem_spill.tif': {exc}") from exc
+
+    raw_alerts = _load_json_file(data_dir, "alerts.json")
+    if not isinstance(raw_alerts, list) or len(raw_alerts) == 0:
+        raise RuntimeError("Invalid or empty list in 'alerts.json'")
+    try:
+        a_pts_utm = (
+            gpd.GeoSeries(
+                shapely.points([float(a["lon"]) for a in raw_alerts], [float(a["lat"]) for a in raw_alerts]),
+                crs=WGS84_CRS,
+            )
+            .to_crs(METRIC_CRS)
+            .to_numpy()
+        )
+        alerts_list: list[SimulatedAlert] = []
+        for idx, a in enumerate(raw_alerts):
+            st = a["source_type"]
+            ht = a["hazard_type"]
+            if st not in ("official", "sensor", "citizen_app", "social_media"):
+                raise ValueError(f"Unsupported alert source_type '{st}'")
+            if ht not in ("flood", "fire"):
+                raise ValueError(f"Unsupported alert hazard_type '{ht}'")
+            alerts_list.append(
+                SimulatedAlert(
+                    alert_id=str(a["alert_id"]),
+                    source_type=st,
+                    hazard_type=ht,
+                    text=str(a["text"]),
+                    lat=float(a["lat"]),
+                    lon=float(a["lon"]),
+                    radius_m=float(a["radius_m"]),
+                    received_min_before_now=int(a["received_min_before_now"]),
+                    synthetic=bool(a["synthetic"]),
+                    placement_rule=str(a.get("placement_rule", "")),
+                    expected_verdict=(
+                        str(a["expected_verdict"]) if a.get("expected_verdict") is not None else None
+                    ),
+                    utm_x=float(a_pts_utm[idx].x),
+                    utm_y=float(a_pts_utm[idx].y),
+                )
+            )
+        alerts = tuple(alerts_list)
+        alert_by_id = {a.alert_id: a for a in alerts}
+    except Exception as exc:
+        raise RuntimeError(f"Invalid alert entry in 'alerts.json': {exc}") from exc
+
+    ref_flood_path = data_dir / "reference_flood.geojson"
+    if ref_flood_path.is_file():
+        ref_fc = _load_json_file(data_dir, "reference_flood.geojson")
+        ref_feats = ref_fc.get("features") if isinstance(ref_fc, dict) else None
+        if ref_feats:
+            reference_flood_mask = rf.rasterize(
+                [(shape(f["geometry"]), 1) for f in ref_feats],
+                out_shape=(height, width),
+                transform=t_transform,
+                fill=0,
+                dtype="uint8",
+            ).astype(bool)
+        else:
+            reference_flood_mask = np.zeros((height, width), dtype=bool)
+    else:
+        reference_flood_mask = np.zeros((height, width), dtype=bool)
 
     # Precompute nearest valid hazard-pixel indices for near-zone points where t_impact < 0.
     _, nearest_hazard_idx = ndimage.distance_transform_edt(
@@ -440,5 +586,19 @@ def load_sector_data(data_dir: Path) -> SectorData:
         graph=G,
         safe_graph=G_safe,
         blocked_edges=blocked_edges,
+        grid_transform=t_transform,
+        t_impact_arr=t_impact_arr,
+        s1_before_db=s1_before_db,
+        s1_after_db=s1_after_db,
+        urban_mask=urban_mask,
+        dem_m=dem_m,
+        spill_level_m=spill_level_m,
+        reference_flood_mask=reference_flood_mask,
+        both_union_wgs84=both_union,
+        radar_union_wgs84=radar_union,
+        terrain_union_wgs84=terrain_union,
+        all_hazard_wgs84=all_hazard_wgs84,
+        alerts=alerts,
+        alert_by_id=alert_by_id,
         startup_load_ms=elapsed_ms,
     )
