@@ -8,7 +8,7 @@ An operator console for civil protection agencies and humanitarian NGOs, built o
 
 **Team ARIADNE** · 12th CASSINI Hackathon *(EU Space for Peace and Resilience)* · **Challenge #2: Space-enabled crisis response and civil resilience** · Turin, 27–29 November 2026
 
-[**▶ Live demo**](https://aegis-eu-demo-1047660479056.europe-west1.run.app/) · [**Project report (PDF)**](presentation/LIFELINE-EU-Report.pdf) · [**Pitch deck (PDF)**](presentation/LIFELINE%20EU%20Pitch%20Deck-%20V2%20PDF.pdf) · [**Architecture animation**](presentation/lifeline-agent-flow-light-1080p.mp4)
+[**▶ Demo video**](https://youtu.be/NJhoNNuuEN4) · [**Project report (PDF)**](presentation/LIFELINE-EU-Report.pdf) · [**Pitch deck (PDF)**](presentation/LIFELINE%20EU%20Pitch%20Deck-%20V2%20PDF.pdf) · [**Architecture animation**](presentation/lifeline-agent-flow-light-1080p.mp4)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="presentation/lifeline-agent-flow-dark-1280.gif">
