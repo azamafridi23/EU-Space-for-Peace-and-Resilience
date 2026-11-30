@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LIFELINE EU Report</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 12mm; }
+  :root {
+    --ink: #14182B; --body: #3D4358; --muted: #6B7189; --line: #D8DDEA; --bg2: #F3F5FA;
+    --violet: #4B32D6; --violet-soft: #EDE9FF; --orange: #FF7A45; --orange-soft: #FFE6DB;
+    --blue: #1E9BFF; --blue-soft: #DCEEFF; --green: #16B47E; --green-soft: #D6F5EA;
+    --amber: #FFC233; --amber-soft: #FFF1CC;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 9.4pt; line-height: 1.42; color: var(--body); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1, h2, h3 { color: var(--ink); margin: 0; }
+  h1 { font-size: 25pt; letter-spacing: -0.5px; line-height: 1.05; }
+  h2 { font-size: 11.5pt; margin: 12px 0 5px; padding-bottom: 3px; border-bottom: 1.5px solid var(--line); }
+  h2 .n { color: var(--violet); margin-right: 6px; }
+  p { margin: 0 0 6px; }
+  a { color: var(--violet); text-decoration: none; font-weight: 700; }
+  ul { margin: 0 0 6px; padding-left: 15px; }
+  li { margin-bottom: 2.5px; }
+  b, strong { color: var(--ink); }
+
+  .eyebrow { font-size: 7.6pt; font-weight: 700; letter-spacing: 1.6px; color: var(--violet); text-transform: uppercase; }
+  .tagline { font-size: 12pt; color: var(--body); margin-top: 4px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; border-left: 5px solid var(--violet); padding-left: 12px; }
+  .demo { background: var(--violet-soft); border-radius: 10px; padding: 9px 12px; width: 265px; flex-shrink: 0; }
+  .demo .lbl { font-size: 7.4pt; font-weight: 700; letter-spacing: 1.2px; color: var(--violet); text-transform: uppercase; }
+  .demo a { font-size: 8.2pt; word-break: break-all; display: block; margin-top: 2px; }
+  .demo .hint { font-size: 7.4pt; color: var(--muted); margin-top: 3px; }
+
+  .q3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 4px; }
+  .q { border-radius: 9px; padding: 8px 10px; }
+  .q .t { font-weight: 700; color: var(--ink); font-size: 9.6pt; margin-bottom: 2px; }
+  .q .s { font-size: 8.6pt; line-height: 1.38; }
+  .q.blue { background: var(--blue-soft); } .q.violet { background: var(--violet-soft); } .q.green { background: var(--green-soft); }
+
+  figure { margin: 8px 0 0; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 8pt; color: var(--muted); margin-top: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8.6pt; margin-bottom: 4px; }
+  th { text-align: left; color: var(--ink); background: var(--bg2); padding: 4px 7px; font-size: 8pt; }
+  td { padding: 4px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tag { display: inline-block; font-size: 7.4pt; font-weight: 700; padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+  .real { background: var(--green-soft); color: #0E7A55; }
+  .sim { background: var(--amber-soft); color: #7A5000; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 4px 0 6px; }
+  .kpi { background: var(--bg2); border-radius: 8px; padding: 6px 8px; }
+  .kpi .v { font-size: 13.5pt; font-weight: 700; color: var(--violet); line-height: 1.1; }
+  .kpi .l { font-size: 7.5pt; line-height: 1.3; color: var(--body); }
+  .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .team .nm { font-weight: 700; color: var(--ink); }
+  .team .rl { font-size: 8pt; font-weight: 700; color: var(--violet); }
+  .team .bio { font-size: 8pt; }
+  .sources { font-size: 7.2pt; color: var(--muted); margin-top: 10px; border-top: 1px solid var(--line); padding-top: 5px; line-height: 1.35; }
+  .page2 { break-before: page; }
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1 ============ -->
+<div class="head">
+  <div>
+    <p class="eyebrow">Team ARIADNE · CASSINI Hackathon · Challenge #2</p>
+    <h1>LIFELINE EU</h1>
+    <p class="tagline">From hundreds of requests to a verified rescue plan in seconds.</p>
+  </div>
+  <div class="demo">
+    <p class="lbl">Try the live demo</p>
+    <a href="https://aegis-eu-demo-1047660479056.europe-west1.run.app/">aegis-eu-demo-1047660479056.europe-west1.run.app</a>
+    <p class="hint">Runs in the browser, no login needed. Kherson flood, 6 June 2023.</p>
+  </div>
+</div>
+
+<h2><span class="n">1</span>The problem</h2>
+<p>When a disaster strikes, emergency centres receive hundreds of requests at once: 112 calls, citizen apps, social media and sensors. Many are duplicates and some are wrong. Operators check each request by hand against maps and reports, then plan by hand who goes first, which team goes, and which road is still open. Every minute spent checking and planning is a minute in which people wait. Floods alone caused 47% of the EU’s €822 bn of weather and climate losses between 1980 and 2024 (EEA), and the same overload hits fires and earthquakes.</p>
+
+<h2><span class="n">2</span>Our solution</h2>
+<p><b>LIFELINE EU</b> is an operator console for civil protection agencies and NGOs. It answers three questions, using free EU space data:</p>
+<div class="q3">
+  <div class="q blue"><p class="t">1 · What happened, where?</p><p class="s">Flood area from Copernicus radar and terrain, blocked roads, and the time until water reaches each street.</p></div>
+  <div class="q violet"><p class="t">2 · Who needs help first?</p><p class="s">A rule-based priority score ranks residents and shows every factor, including people who can’t get out before the water arrives.</p></div>
+  <div class="q green"><p class="t">3 · How do we reach them?</p><p class="s">A safe route for the nearest trusted rescue team, avoiding flooded roads that normal GPS would drive through.</p></div>
+</div>
+<p>In <b>AI agents mode</b>, a verification agent checks every incoming request against satellite and terrain evidence and labels it <i>corroborated, unconfirmed, contradicted</i> or <i>out of scope</i>. A supervisor then sends approved incidents to a specialist agent (flood today; wildfire and earthquake next), which drafts a rescue plan. <b>The AI organises the work and explains it; fixed, tested rules compute every verdict, score, route and unit assignment; and an operator approves twice before anything is dispatched.</b></p>
+
+<figure>
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A6"/></marker>
+  </defs>
+  <!-- main flow -->
+  <rect x="4" y="8" width="112" height="96" rx="10" fill="#FF7A45"/>
+  <text x="12" y="27" font-size="10.5" font-weight="700" fill="#14182B">Incoming requests</text>
+  <text x="14" y="44" font-size="9.5" fill="#14182B">112 calls</text>
+  <text x="14" y="57" font-size="9.5" fill="#14182B">Citizen app</text>
+  <text x="14" y="70" font-size="9.5" fill="#14182B">Social media</text>
+  <text x="14" y="83" font-size="9.5" fill="#14182B">IoT sensors</text>
+  <text x="14" y="96" font-size="9.5" fill="#14182B">Kinéis SOS</text>
+
+  <line x1="118" y1="56" x2="140" y2="56" stroke="#8A90A6" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="142" y="26" width="118" height="60" rx="10" fill="#4B32D6"/>
+  <text x="201" y="50" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">Verification agent</text>
+  <text x="201" y="66" font-size="9" fill="#E4DEFF" text-anchor="middle">checks each request</text>
+
+  <line x1="262" y1="56" x2="282" y2="56" stroke="#8A90A6" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="284" y="26" width="86" height="60" rx="10" fill="#FFC233"/>
+  <text x="327" y="50" font-size="11" font-weight="700" fill="#14182B" text-anchor="middle">Operator</text>
+  <text x="327" y="66" font-size="9" fill="#14182B" text-anchor="middle">Gate 1: approve</text>
+
+  <line x1="372" y1="56" x2="392" y2="56" stroke="#8A90A6" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="394" y="8" width="150" height="96" rx="10" fill="#EDE9FF" stroke="#B9AEF5" stroke-width="1.2"/>
+  <text x="469" y="27" font-size="11.5" font-weight="700" fill="#14182B" text-anchor="middle">Supervisor agent</text>
+  <text x="469" y="40" font-size="8.6" fill="#4A5068" text-anchor="middle">routes by hazard type</text>
+  <rect x="408" y="48" width="122" height="26" rx="7" fill="#4B32D6"/>
+  <text x="469" y="65" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">Flood specialist agent</text>
+  <text x="469" y="92" font-size="8.6" fill="#6B7189" text-anchor="middle">Wildfire · Earthquake: next</text>
+
+  <line x1="546" y1="56" x2="566" y2="56" stroke="#8A90A6" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="568" y="26" width="86" height="60" rx="10" fill="#FFC233"/>
+  <text x="611" y="50" font-size="11" font-weight="700" fill="#14182B" text-anchor="middle">Operator</text>
+  <text x="611" y="66" font-size="9" fill="#14182B" text-anchor="middle">Gate 2: review plan</text>
+
+  <line x1="656" y1="56" x2="672" y2="56" stroke="#8A90A6" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="674" y="8" width="82" height="96" rx="10" fill="#16B47E"/>
+  <text x="715" y="38" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">Dispatch</text>
+  <text x="715" y="56" font-size="8.8" fill="#EFFFF8" text-anchor="middle">trusted rescue</text>
+  <text x="715" y="68" font-size="8.8" fill="#EFFFF8" text-anchor="middle">units (OSNMA)</text>
+  <text x="715" y="86" font-size="8.8" fill="#EFFFF8" text-anchor="middle">+ safe routes</text>
+
+  <!-- tools row -->
+  <line x1="201" y1="88" x2="201" y2="134" stroke="#1E9BFF" stroke-width="1.4" stroke-dasharray="4 3" marker-start="url(#ar)"/>
+  <line x1="469" y1="106" x2="469" y2="134" stroke="#1E9BFF" stroke-width="1.4" stroke-dasharray="4 3" marker-start="url(#ar)"/>
+  <rect x="4" y="136" width="370" height="70" rx="10" fill="#DCEEFF"/>
+  <text x="16" y="154" font-size="10.5" font-weight="700" fill="#0B4F8F">EVIDENCE TOOLS (deterministic)</text>
+  <text x="16" y="170" font-size="9.4" fill="#14182B">• Sentinel-1 radar before/after   • terrain vs flood level (DEM)</text>
+  <text x="16" y="184" font-size="9.4" fill="#14182B">• UNOSAT reference flood map    • related reports nearby</text>
+  <text x="16" y="198" font-size="9.4" fill="#14182B">• people at risk around the reported point</text>
+  <rect x="386" y="136" width="370" height="70" rx="10" fill="#DCEEFF"/>
+  <text x="398" y="154" font-size="10.5" font-weight="700" fill="#0B4F8F">PLANNING TOOLS (deterministic)</text>
+  <text x="398" y="170" font-size="9.4" fill="#14182B">• rule-based priority score     • safe router (avoids flooded roads)</text>
+  <text x="398" y="184" font-size="9.4" fill="#14182B">• responder pool, Galileo OSNMA status   • nearest rescue boat</text>
+  <text x="398" y="198" font-size="9.4" fill="#14182B">• situation summary · Galileo EWSS warning (one-way broadcast)</text>
+
+  <!-- data row -->
+  <line x1="189" y1="238" x2="189" y2="210" stroke="#8A90A6" stroke-width="1.6" marker-end="url(#ar)"/>
+  <line x1="571" y1="238" x2="571" y2="210" stroke="#8A90A6" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="4" y="240" width="752" height="56" rx="10" fill="#F3F5FA" stroke="#D8DDEA"/>
+  <text x="16" y="258" font-size="10.5" font-weight="700" fill="#14182B">OFFLINE SEED PIPELINE → precomputed Kherson data</text>
+  <text x="16" y="276" font-size="9.4" fill="#4A5068">Copernicus Sentinel-1 (CDSE / openEO) + Copernicus DEM GLO-30 + OpenStreetMap roads  →  hazard map · time-to-impact grid · blocked roads</text>
+  <text x="16" y="290" font-size="9.4" fill="#4A5068">Synthetic residents and responders (labelled “SYNTHETIC DATA”) · no satellite calls while the app runs</text>
+</svg>
+<figcaption><b>Figure 1. Architecture.</b> AI agents (Claude Opus 5.5 via LangChain) choose which tools to call and explain the results. Deterministic Python tools compute every verdict, score and route. Two human gates sit before planning and before dispatch. Without an API key, the same flow runs in rules-only mode. Stack: FastAPI backend, React + MapLibre console, deployed on Google Cloud Run.</figcaption>
+</figure>
+
+<!-- ============ PAGE 2 ============ -->
+<div class="page2">
+<h2 style="margin-top:0"><span class="n">3</span>EU space technologies</h2>
+<table>
+  <tr><th style="width:24%">Technology</th><th>How LIFELINE EU uses it</th><th style="width:15%">In the prototype</th></tr>
+  <tr><td><b>Copernicus Sentinel-1</b></td><td>Radar images before (28 May) and after (9 Jun 2023) show new water through clouds and at night. Used to map the flood and to check requests.</td><td><span class="tag real">Real data</span></td></tr>
+  <tr><td><b>Copernicus DEM GLO-30</b></td><td>Elevation shows which streets lie below the flood level, including city areas the radar sees poorly, and when water reaches them.</td><td><span class="tag real">Real data</span></td></tr>
+  <tr><td><b>Reference flood maps</b></td><td>UNOSAT’s independent flood map (7 Jun 2023) validates our flood area and gives a second check on requests. In production, Copernicus EMS rapid maps fill this role.</td><td><span class="tag real">Real data</span></td></tr>
+  <tr><td><b>Galileo OSNMA</b></td><td>Authenticated positions for rescue vehicles: only teams whose position is authenticated are dispatched. A trust signal against spoofed locations.</td><td><span class="tag sim">Simulated</span></td></tr>
+  <tr><td><b>Galileo HAS</b></td><td>About 20 cm positioning for equipped responder vehicles, for accurate routing. Citizens’ phones use a 3–10 m accuracy radius.</td><td><span class="tag sim">Simulated</span></td></tr>
+  <tr><td><b>Galileo EWSS</b></td><td>Broadcasts the public warning to phones in the area (one-way). Replies come back by SMS, Kinéis satellite IoT or local wardens.</td><td><span class="tag sim">Simulated</span></td></tr>
+</table>
+<p style="font-size:8.6pt">All of these services are free to use, so agencies need no new satellites or hardware.</p>
+
+<h2><span class="n">4</span>Results on a real disaster: Kakhovka dam breach → Kherson, 6 June 2023</h2>
+<div class="kpis">
+  <div class="kpi"><p class="v">65.9 km²</p><p class="l">flood hazard area (14.4 km² in the city)</p></div>
+  <div class="kpi"><p class="v">89%</p><p class="l">overlap (IoU 0.893) with the UNOSAT flood map; 74% in the city</p></div>
+  <div class="kpi"><p class="v">16 roads</p><p class="l">blocked (4.4 km) at demo time</p></div>
+  <div class="kpi"><p class="v">76 of 150</p><p class="l">synthetic residents inside the flood zone</p></div>
+</div>
+<ul>
+  <li><b>Speed (AI agents mode):</b> about 6 s to check 6 requests, about 30 s to draft the rescue plan, under 0.2 s for a safe route.</li>
+  <li><b>Routing:</b> the “normal GPS” route (red) crosses a flooded road; our safe route (green) crosses none and ends at a facility.</li>
+  <li><b>Triage:</b> the most urgent resident ranks #1, with a factor-by-factor explanation. 6 of 8 responder units are OSNMA-authenticated and eligible for dispatch.</li>
+</ul>
+
+<div class="two">
+  <div>
+    <h2><span class="n">5</span>Honest limits</h2>
+    <ul>
+      <li>Satellite data is <b>replayed</b> from June 2023 and processed offline, not live.</li>
+      <li>Residents, responders and requests are <b>synthetic</b>; Galileo signals are <b>simulated</b>.</li>
+      <li>Radar sees little new water inside the city (buildings scatter the signal), so terrain fills the gap. The DEM includes buildings.</li>
+      <li>One test area (Kherson); flood timing comes from published sources.</li>
+    </ul>
+  </div>
+  <div>
+    <h2><span class="n">6</span>Business model and next steps</h2>
+    <ul>
+      <li><b>Market:</b> incident and emergency management is forecast to reach $196 bn by 2030, and the public sector is the largest buyer (MarketsandMarkets).</li>
+      <li><b>Model:</b> an annual software licence per region or agency, a one-off setup fee, and a discounted edition for humanitarian NGOs.</li>
+      <li><b>Roadmap:</b> a flood pilot with an Italian regional civil protection agency → a wildfire agent (Copernicus EFFIS) → an earthquake agent and more EU regions.</li>
+    </ul>
+  </div>
+</div>
+
+<h2><span class="n">7</span>Team ARIADNE</h2>
+<div class="team">
+  <div><p class="nm">Azam Afridi</p><p class="rl">Development</p><p class="bio">BSc in Artificial Intelligence (GIKI); Erasmus Mundus studies in Linguistic Data Science.</p></div>
+  <div><p class="nm">Asim Nabil</p><p class="rl">Planning &amp; technical work</p><p class="bio">MSc in Clinical Psychology (University of Rajshahi); Erasmus Mundus studies in Linguistic Data Science.</p></div>
+  <div><p class="nm">Umberto Boldrin</p><p class="rl">Business planning</p><p class="bio">Final-year Advertising &amp; Marketing student, IUSVE, Venice.</p></div>
+</div>
+
+<p class="sources"><b>Live demo:</b> <a href="https://aegis-eu-demo-1047660479056.europe-west1.run.app/">https://aegis-eu-demo-1047660479056.europe-west1.run.app/</a><br>
+<b>Sources:</b> Copernicus Sentinel-1 via CDSE/openEO; Copernicus DEM GLO-30; UNOSAT FL20230606UKR (ICEYE flood extent, 7 Jun 2023); European Environment Agency, economic losses from weather- and climate-related extremes 1980–2024 (2024 prices); MarketsandMarkets, Incident and Emergency Management Market 2024–2030.</p>
+</div>
+
+</body>
+</html>
